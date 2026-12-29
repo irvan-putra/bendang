@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 0,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 28.1,
@@ -28,499 +28,499 @@
       "in": null
     },
     {
-      "k": "nav#1",
+      "k": "nav@top",
       "tag": "nav",
       "x": 14,
       "y": 66.1,
       "w": 383,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@top",
       "tag": "h1",
       "x": 14,
       "y": 119.2,
       "w": 383,
       "h": 107.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#1",
+      "k": "h2#vocabulary",
       "tag": "h2",
       "x": 14,
       "y": 892.5,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#1",
+      "k": "table@vocabulary",
       "tag": "table",
       "x": 14,
       "y": 1047.7,
       "w": 383,
       "h": 731.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#2",
+      "k": "h2#loops",
       "tag": "h2",
       "x": 14,
       "y": 2001.1,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@loops",
       "tag": "ul",
       "x": 14,
       "y": 2367.4,
       "w": 383,
       "h": 279.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#2",
+      "k": "table@loops",
       "tag": "table",
       "x": 14,
       "y": 2996,
       "w": 383,
       "h": 582.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#3",
+      "k": "h2#decisions",
       "tag": "h2",
       "x": 14,
       "y": 3626.6,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#2",
+      "k": "ul@decisions",
       "tag": "ul",
       "x": 14,
       "y": 3843.1,
       "w": 383,
       "h": 541.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#4",
+      "k": "h2#feedback",
       "tag": "h2",
       "x": 14,
       "y": 4432.6,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#3",
+      "k": "ul@feedback",
       "tag": "ul",
       "x": 14,
       "y": 4622.7,
       "w": 383,
       "h": 271.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#5",
+      "k": "h2#bendang-today",
       "tag": "h2",
       "x": 14,
       "y": 5169.8,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ol#1",
+      "k": "ol@bendang-today",
       "tag": "ol",
       "x": 14,
       "y": 5333.5,
       "w": 383,
       "h": 1016.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#6",
+      "k": "h2#guidance",
       "tag": "h2",
       "x": 14,
       "y": 6598.7,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ol#2",
+      "k": "ol@guidance",
       "tag": "ol",
       "x": 14,
       "y": 6780.3,
       "w": 383,
       "h": 2719.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#7",
+      "k": "h2#open",
       "tag": "h2",
       "x": 14,
       "y": 9547.4,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#4",
+      "k": "ul@open",
       "tag": "ul",
       "x": 14,
       "y": 9607.4,
       "w": 383,
       "h": 367.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#8",
+      "k": "h2#unverified",
       "tag": "h2",
       "x": 14,
       "y": 10022.4,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#5",
+      "k": "ul@unverified",
       "tag": "ul",
       "x": 14,
       "y": 10082.4,
       "w": 383,
       "h": 454.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#9",
+      "k": "h2#sources",
       "tag": "h2",
       "x": 14,
       "y": 10584.7,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#6",
+      "k": "ul@sources",
       "tag": "ul",
       "x": 14,
       "y": 10644.7,
       "w": 383,
       "h": 847.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#10",
+      "k": "h2#realms-of-1949",
       "tag": "h2",
       "x": 14,
       "y": 11620.4,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#1",
+      "k": "h3@realms-of-1949",
       "tag": "h3",
       "x": 14,
       "y": 12032.9,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#3",
+      "k": "table@realms-of-1949",
       "tag": "table",
       "x": 14,
       "y": 12368.5,
       "w": 383,
       "h": 278.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#2",
+      "k": "h3#what-the-game-carries",
       "tag": "h3",
       "x": 14,
       "y": 13348.2,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#7",
+      "k": "ul@what-the-game-carries",
       "tag": "ul",
       "x": 14,
       "y": 13499,
       "w": 383,
       "h": 271.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#3",
+      "k": "h3#realm-by-realm",
       "tag": "h3",
       "x": 14,
       "y": 13928.5,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#4",
+      "k": "table@realm-by-realm",
       "tag": "table",
       "x": 14,
       "y": 14018.7,
       "w": 383,
       "h": 1449.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#4",
+      "k": "h3#what-it-costs",
       "tag": "h3",
       "x": 14,
       "y": 15625.8,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#8",
+      "k": "ul@what-it-costs",
       "tag": "ul",
       "x": 14,
       "y": 15829.4,
       "w": 383,
       "h": 340.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#5",
+      "k": "h3#options",
       "tag": "h3",
       "x": 14,
       "y": 16206.1,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#6",
+      "k": "h3#review",
       "tag": "h3",
       "x": 14,
       "y": 17715.4,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#7",
+      "k": "h3#moved-sources",
       "tag": "h3",
       "x": 14,
       "y": 18526.5,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#9",
+      "k": "ul@moved-sources",
       "tag": "ul",
       "x": 14,
       "y": 18582.1,
       "w": 383,
       "h": 79.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#11",
+      "k": "h2#irvans-decisions",
       "tag": "h2",
       "x": 14,
       "y": 18709.3,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#10",
+      "k": "ul@irvans-decisions",
       "tag": "ul",
       "x": 14,
       "y": 18917.3,
       "w": 383,
       "h": 789.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#12",
+      "k": "h2#settling-outside-open",
       "tag": "h2",
       "x": 14,
       "y": 19754.6,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#8",
+      "k": "h3#known",
       "tag": "h3",
       "x": 14,
       "y": 19991.1,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#9",
+      "k": "h3#where",
       "tag": "h3",
       "x": 14,
       "y": 20468.3,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#10",
+      "k": "h3#when",
       "tag": "h3",
       "x": 14,
       "y": 21152.3,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#11",
+      "k": "h3#reach",
       "tag": "h3",
       "x": 14,
       "y": 21755.5,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#12",
+      "k": "h3#yield",
       "tag": "h3",
       "x": 14,
       "y": 22241.5,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#13",
+      "k": "h2#spare-time-stance",
       "tag": "h2",
       "x": 14,
       "y": 22739.6,
       "w": 383,
       "h": 35,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#13",
+      "k": "h3#spare",
       "tag": "h3",
       "x": 14,
       "y": 22888.4,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#14",
+      "k": "h2#first-view-open",
       "tag": "h2",
       "x": 14,
       "y": 23506.8,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#14",
+      "k": "h3#moved-known",
       "tag": "h3",
       "x": 14,
       "y": 23716.9,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#15",
+      "k": "h3#peak",
       "tag": "h3",
       "x": 14,
       "y": 24323.9,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#16",
+      "k": "h3#layers",
       "tag": "h3",
       "x": 14,
       "y": 24915.5,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#11",
+      "k": "ul@layers",
       "tag": "ul",
       "x": 14,
       "y": 25074.5,
       "w": 383,
       "h": 612.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#17",
+      "k": "h3#card",
       "tag": "h3",
       "x": 14,
       "y": 26456.4,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#18",
+      "k": "h3#look",
       "tag": "h3",
       "x": 14,
       "y": 26934.2,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#19",
+      "k": "h3#button",
       "tag": "h3",
       "x": 14,
       "y": 27533,
       "w": 383,
       "h": 34.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#15",
+      "k": "h2#first-view-build",
       "tag": "h2",
       "x": 14,
       "y": 27970,
       "w": 383,
       "h": 70,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#20",
+      "k": "h3#plan",
       "tag": "h3",
       "x": 14,
       "y": 28153.7,
       "w": 383,
       "h": 69.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ol#3",
+      "k": "ol@plan",
       "tag": "ol",
       "x": 14,
       "y": 28244,
       "w": 383,
       "h": 1140.4,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }

@@ -3972,6 +3972,120 @@ async function visualTests() {
     });
   });
 
+  // The collector, run against a document of plain objects: no browser, so the keying rule and the
+  // comparison it feeds are both testable here.
+  const collectorFor = (elements) => {
+    const body = { parentElement: null };
+    for (const el of elements) el.parentElement = el.parentElement ?? body;
+    const doc = {
+      title: "A page",
+      documentElement: { scrollWidth: 411 },
+      querySelectorAll: () => elements,
+      createTreeWalker: () => ({ nextNode: () => null }),
+      body,
+    };
+    const win = { scrollX: 0, scrollY: 0, innerWidth: 411 };
+    return new Function(
+      "document",
+      "window",
+      "NodeFilter",
+      "return " + visual.COLLECTOR,
+    )(doc, win, { SHOW_TEXT: 4 });
+  };
+  const landmark = (tag, id, rect, text = "") => ({
+    tagName: tag.toUpperCase(),
+    id,
+    textContent: text,
+    getBoundingClientRect: () => rect,
+  });
+
+  await t(
+    "a page that gains a section leaves the boxes after it keyed as they were",
+    () => {
+      const before = collectorFor([
+        landmark("h2", "budget", {
+          left: 27,
+          top: 100,
+          width: 357,
+          height: 20,
+        }),
+        landmark("ul", "", { left: 27, top: 130, width: 357, height: 60 }),
+        landmark("h3", "picks", { left: 27, top: 200, width: 357, height: 20 }),
+        landmark("table", "", { left: 27, top: 230, width: 357, height: 80 }),
+      ]);
+      // A heading and a list inserted under the first heading, with nothing else touched: the boxes
+      // after it keep their keys and their places, and the check has nothing to say.
+      const after = collectorFor([
+        landmark("h2", "budget", {
+          left: 27,
+          top: 100,
+          width: 357,
+          height: 20,
+        }),
+        landmark("ul", "", { left: 27, top: 130, width: 357, height: 60 }),
+        landmark("h3", "land", { left: 27, top: 200, width: 357, height: 20 }),
+        landmark("ul", "", { left: 27, top: 230, width: 357, height: 40 }),
+        landmark("h3", "picks", { left: 27, top: 280, width: 357, height: 20 }),
+        landmark("table", "", { left: 27, top: 310, width: 357, height: 80 }),
+      ]);
+      assert.deepStrictEqual(
+        after.boxes.map((b) => b.k),
+        [
+          "h2#budget",
+          "ul@budget",
+          "h3#land",
+          "ul@land",
+          "h3#picks",
+          "table@picks",
+        ],
+      );
+      // The two boxes that were there before still sit where they did, so nothing moved: only the
+      // page grew.
+      const moved = visual.compare({ name: "a.html" }, before, after, {
+        width: 411,
+        height: 891,
+      });
+      assert.deepStrictEqual(
+        moved.map((f) => f.reason),
+        [],
+      );
+    },
+  );
+
+  await t(
+    "a real overlap fails and names the two elements by their ids",
+    () => {
+      const page = collectorFor([
+        landmark("h3", "options", {
+          left: 27,
+          top: 200,
+          width: 357,
+          height: 20,
+        }),
+        landmark("table", "card-options", {
+          left: 27,
+          top: 210,
+          width: 357,
+          height: 80,
+        }),
+      ]);
+      const want = {
+        page: "a.html",
+        boxes: [],
+        texts: [],
+        overlaps: [],
+        covers: [],
+      };
+      const found = visual
+        .compare({ name: "a.html" }, want, page, { width: 411, height: 891 })
+        .map((f) => f.reason);
+      const overlap = found.find((r) => r.includes(" overlaps "));
+      assert.ok(overlap, found.join(" | "));
+      assert.match(overlap, /h3#options/);
+      assert.match(overlap, /table#card-options/);
+    },
+  );
+
   await t("visual_check serves the pages it reads", async () => {
     const root = visualRoot();
     write(path.join(root, "site", "sub", "index.html"), "<p>sub</p>\n");
@@ -4077,7 +4191,10 @@ async function visualTests() {
       { width: 411, height: 891 },
     );
     assert.strictEqual(right.length, 1);
-    assert.match(right[0].reason, /table "A heading" moved 40 pixels right/);
+    assert.match(
+      right[0].reason,
+      /table "A heading" \(table#\d+\) moved 40 pixels right/,
+    );
     const left = visual.compare(
       { name: "index.html" },
       want,
@@ -4093,7 +4210,10 @@ async function visualTests() {
       width: 411,
       height: 891,
     });
-    assert.match(r[0].reason, /h1 "A heading" is 200 pixels wide, not 411/);
+    assert.match(
+      r[0].reason,
+      /h1 "A heading" \(h1#\d+\) is 200 pixels wide, not 411/,
+    );
   });
 
   await t("visual_check names a landmark that is gone", () => {
@@ -4104,7 +4224,7 @@ async function visualTests() {
       width: 411,
       height: 891,
     });
-    assert.match(r[0].reason, /its h2 number 1 is gone/);
+    assert.match(r[0].reason, /h2 at h2#\d+ is gone/);
   });
 
   await t("visual_check names the landmarks that changed places", () => {
@@ -4152,7 +4272,10 @@ async function visualTests() {
       width: 411,
       height: 891,
     });
-    assert.match(r[0].reason, /h1 "A heading" overlaps h2 "A heading"/);
+    assert.match(
+      r[0].reason,
+      /h1 "A heading" \(h1#\d+\) overlaps h2 "A heading" \(h2#\d+\)/,
+    );
   });
 
   await t("visual_check leaves an overlap the page already had", () => {
@@ -4483,7 +4606,7 @@ async function visualTests() {
       width: 411,
       height: 891,
     });
-    assert.match(r[0].reason, /h1 at h1#1 is 200 pixels wide/);
+    assert.match(r[0].reason, /h1#\d+ is 200 pixels wide/);
   });
 
   await t("visual_check names words that belong to no landmark", () => {
@@ -4495,7 +4618,10 @@ async function visualTests() {
     const said = visual
       .compare({ name: "index.html" }, want, got, { width: 411, height: 891 })
       .map((f) => f.reason);
-    assert.match(said[0], /nav "A heading" covers words that are not its own/);
+    assert.match(
+      said[0],
+      /nav "A heading" \(nav#\d+\) covers words that are not its own/,
+    );
   });
 
   await t("visual_check's command line answers with an exit code", async () => {

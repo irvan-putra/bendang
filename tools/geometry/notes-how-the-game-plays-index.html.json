@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 0,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 28.1,
@@ -28,418 +28,418 @@
       "in": null
     },
     {
-      "k": "nav#1",
+      "k": "nav@top",
       "tag": "nav",
       "x": 14,
       "y": 66.1,
       "w": 383,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@top",
       "tag": "h1",
       "x": 14,
       "y": 119.2,
       "w": 383,
       "h": 27.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#1",
+      "k": "h2#how-it-plays",
       "tag": "h2",
       "x": 14,
       "y": 182.8,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#1",
+      "k": "h3@how-it-plays",
       "tag": "h3",
       "x": 14,
       "y": 231.3,
       "w": 383,
       "h": 22.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@how-it-plays",
       "tag": "ul",
       "x": 14,
       "y": 1960.8,
       "w": 383,
       "h": 1531.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#2",
+      "k": "ul@how-it-plays/2",
       "tag": "ul",
       "x": 14,
       "y": 6164.3,
       "w": 383,
       "h": 132,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#3",
+      "k": "ul@how-it-plays/3",
       "tag": "ul",
       "x": 14,
       "y": 7012.9,
       "w": 383,
       "h": 639,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#4",
+      "k": "ul@how-it-plays/4",
       "tag": "ul",
       "x": 14,
       "y": 8797.9,
       "w": 383,
       "h": 2154.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#2",
+      "k": "h3@how-it-plays/2",
       "tag": "h3",
       "x": 14,
       "y": 11351.1,
       "w": 383,
       "h": 22.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#5",
+      "k": "ul@how-it-plays/5",
       "tag": "ul",
       "x": 14,
       "y": 11633.9,
       "w": 383,
       "h": 1634.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#6",
+      "k": "ul@how-it-plays/6",
       "tag": "ul",
       "x": 14,
       "y": 13502.9,
       "w": 383,
       "h": 2453.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#7",
+      "k": "ul@how-it-plays/7",
       "tag": "ul",
       "x": 14,
       "y": 16970.6,
       "w": 383,
       "h": 367.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#3",
+      "k": "h3@how-it-plays/3",
       "tag": "h3",
       "x": 14,
       "y": 19778.1,
       "w": 383,
       "h": 22.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#8",
+      "k": "ul@how-it-plays/8",
       "tag": "ul",
       "x": 14,
       "y": 20840.7,
       "w": 383,
       "h": 1098.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#9",
+      "k": "ul@how-it-plays/9",
       "tag": "ul",
       "x": 14,
       "y": 22840.9,
       "w": 383,
       "h": 594.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#10",
+      "k": "ul@how-it-plays/10",
       "tag": "ul",
       "x": 14,
       "y": 23669.5,
       "w": 383,
       "h": 1006.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#4",
+      "k": "h3@how-it-plays/4",
       "tag": "h3",
       "x": 14,
       "y": 24697.5,
       "w": 383,
       "h": 22.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#1",
+      "k": "table@how-it-plays",
       "tag": "table",
       "x": 14,
       "y": 25899.3,
       "w": 383,
       "h": 1389.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#2",
+      "k": "h2#districts-and-wonders",
       "tag": "h2",
       "x": 14,
       "y": 28421.4,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#3",
+      "k": "h2#travel-and-lateness",
       "tag": "h2",
       "x": 14,
       "y": 30648.8,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "figure#1",
+      "k": "figure@travel-and-lateness",
       "tag": "figure",
       "x": 14,
       "y": 31277.5,
       "w": 383,
       "h": 477.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "figure#2",
+      "k": "figure@travel-and-lateness/2",
       "tag": "figure",
       "x": 14,
       "y": 32024.6,
       "w": 383,
       "h": 355.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#4",
+      "k": "h2#eras-fate-calendar",
       "tag": "h2",
       "x": 14,
       "y": 32774.7,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#5",
+      "k": "h2#far-settlements",
       "tag": "h2",
       "x": 14,
       "y": 35054.8,
       "w": 383,
       "h": 52.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "figure#3",
+      "k": "figure@far-settlements",
       "tag": "figure",
       "x": 14,
       "y": 36849.9,
       "w": 383,
       "h": 305.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "figure#4",
+      "k": "figure@far-settlements/2",
       "tag": "figure",
       "x": 14,
       "y": 37171.3,
       "w": 383,
       "h": 242.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#6",
+      "k": "h2#no-randomness",
       "tag": "h2",
       "x": 14,
       "y": 39001.7,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#7",
+      "k": "h2#card-dependencies",
       "tag": "h2",
       "x": 14,
       "y": 40405.3,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#8",
+      "k": "h2#m-code-tools",
       "tag": "h2",
       "x": 14,
       "y": 43456.4,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#5",
+      "k": "h3#code-tools",
       "tag": "h3",
       "x": 14,
       "y": 43501.6,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#11",
+      "k": "ul@code-tools",
       "tag": "ul",
       "x": 14,
       "y": 43551.2,
       "w": 383,
       "h": 644.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#12",
+      "k": "ul@code-tools/2",
       "tag": "ul",
       "x": 14,
       "y": 44211.8,
       "w": 383,
       "h": 707.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#13",
+      "k": "ul@code-tools/3",
       "tag": "ul",
       "x": 14,
       "y": 44935.6,
       "w": 383,
       "h": 527.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#14",
+      "k": "ul@code-tools/4",
       "tag": "ul",
       "x": 14,
       "y": 45479.4,
       "w": 383,
       "h": 87.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#15",
+      "k": "ul@code-tools/5",
       "tag": "ul",
       "x": 14,
       "y": 45582.5,
       "w": 383,
       "h": 245.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#6",
+      "k": "h3#rules-graph",
       "tag": "h3",
       "x": 14,
       "y": 45846.8,
       "w": 383,
       "h": 61.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#7",
+      "k": "h3#greyed-option-guard",
       "tag": "h3",
       "x": 14,
       "y": 48031.7,
       "w": 383,
       "h": 61.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#9",
+      "k": "h2#simulations",
       "tag": "h2",
       "x": 14,
       "y": 48791.1,
       "w": 383,
       "h": 52.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#8",
+      "k": "h3#simulations-core",
       "tag": "h3",
       "x": 14,
       "y": 49142.2,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#16",
+      "k": "ul@simulations-core",
       "tag": "ul",
       "x": 14,
       "y": 49191.8,
       "w": 383,
       "h": 894.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#9",
+      "k": "h3#simulations-page",
       "tag": "h3",
       "x": 14,
       "y": 50105.4,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#17",
+      "k": "ul@simulations-page",
       "tag": "ul",
       "x": 14,
       "y": 50155,
       "w": 383,
       "h": 1034.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#10",
+      "k": "h3#simulations-cannot",
       "tag": "h3",
       "x": 14,
       "y": 51208.6,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#18",
+      "k": "ul@simulations-cannot",
       "tag": "ul",
       "x": 14,
       "y": 51258.2,
       "w": 383,
       "h": 385.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#10",
+      "k": "h2#computer-simulations",
       "tag": "h2",
       "x": 14,
       "y": 51679.6,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#11",
+      "k": "h3#sims",
       "tag": "h3",
       "x": 14,
       "y": 51872.8,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }

@@ -65,12 +65,26 @@ const COLLECTOR = `(function () {
   var counts = {};
   var boxes = [];
   var round = function (n) { return Math.round(n * 10) / 10; };
+  // A landmark's key has to survive a section being inserted above it, so it is not a position. An
+  // element with an id is keyed by that id, and a heading's id becomes the anchor for what follows
+  // it: a list or a table under "Your picks" is keyed by that heading, not by being the twelfth
+  // list on the page. Positional keys were the fault on 29 December 2026: a new section on the
+  // economy notes shifted every heading and list after it, so each was compared with its
+  // neighbour's box and the check named elements that had not moved.
+  var anchor = "top";
   for (var i = 0; i < els.length; i++) {
     var el = els[i];
     var r = el.getBoundingClientRect();
     var tag = el.tagName.toLowerCase();
-    counts[tag] = (counts[tag] || 0) + 1;
-    var k = tag + "#" + counts[tag];
+    var k;
+    if (el.id) {
+      k = tag + "#" + el.id;
+      if (/^h[1-6]$/.test(tag)) anchor = el.id;
+    } else {
+      var under = anchor + " " + tag;
+      counts[under] = (counts[under] || 0) + 1;
+      k = tag + "@" + anchor + (counts[under] > 1 ? "/" + counts[under] : "");
+    }
     var parent = null;
     for (var p = el.parentElement; p && !parent; p = p.parentElement) {
       if (keyOf.has(p)) parent = keyOf.get(p);
@@ -212,7 +226,10 @@ function readPages(o) {
 
 /** How one box reads in a failure message: what it is, where it is, and its first words. */
 function name(box) {
-  return box.t ? box.tag + ' "' + box.t + '"' : box.tag + " at " + box.k;
+  // The key goes in the message as well as the words: a failure that says only "h3 ... overlaps
+  // table ..." leaves the reader to find which two, and with keys that carry the element's own id
+  // the message names them.
+  return box.t ? box.tag + ' "' + box.t + '" (' + box.k + ")" : box.k;
 }
 
 /** Whether one box is inside another, by the landmark chain the collector recorded. */
@@ -283,29 +300,22 @@ function overlapsOf(got) {
 function compare(page, want, got, viewport) {
   const out = [];
   const add = (reason) => out.push({ page: page.name, reason });
+  // Paired by key, not by tag and position: a landmark that gained a neighbour above it is the
+  // same landmark, and a check that paired by position compared each box with its neighbour's.
   const before = new Map();
-  for (const b of want.boxes) {
-    if (!before.has(b.tag)) before.set(b.tag, []);
-    before.get(b.tag).push(b);
-  }
+  for (const b of want.boxes) before.set(b.k, b);
   const after = new Map();
-  for (const b of got.boxes) {
-    if (!after.has(b.tag)) after.set(b.tag, []);
-    after.get(b.tag).push(b);
-  }
-  // What the page had and no longer has, tag by tag: a landmark that vanished is a page that lost
-  // something, which is the one direction a change of words never goes.
-  for (const [tag, was] of before) {
-    const now = after.get(tag) || [];
-    for (let i = now.length; i < was.length; i++)
-      add("its " + tag + " number " + (i + 1) + " is gone");
-  }
+  for (const b of got.boxes) after.set(b.k, b);
+  // What the page had and no longer has: a landmark that vanished is a page that lost something,
+  // which is the one direction a change of words never goes. A key that is new is a page that
+  // gained a section, and it is not a finding.
+  for (const [k, a] of before)
+    if (!after.has(k)) add(a.tag + " at " + k + " is gone");
   // Where the ones that are still there sit, and how wide they are.
-  for (const [tag, was] of before) {
-    const now = after.get(tag) || [];
-    for (let i = 0; i < Math.min(was.length, now.length); i++) {
-      const a = was[i],
-        b = now[i];
+  {
+    for (const [k, a] of before) {
+      const b = after.get(k);
+      if (!b) continue;
       if (Math.abs(b.x - a.x) > SLACK)
         add(
           name(b) +
@@ -326,11 +336,10 @@ function compare(page, want, got, viewport) {
   }
   // The order the landmarks come in, which is the page's structure: the ones it had must still be
   // in that order. A landmark added between two others is a page that gained something.
-  const order = want.boxes.map((b) => b.tag);
+  const order = want.boxes.map((b) => b.k).filter((k) => after.has(k));
   let at = 0;
-  for (const b of got.boxes) if (at < order.length && b.tag === order[at]) at++;
-  if (at < order.length)
-    add("its " + order[at] + " no longer comes where it did");
+  for (const b of got.boxes) if (at < order.length && b.k === order[at]) at++;
+  if (at < order.length) add(order[at] + " no longer comes where it did");
   // What does not fit the phone: a box past its right edge, and a page that scrolls sideways.
   for (const b of got.boxes)
     if (b.x < -1 || b.x + b.w > viewport.width + 1)
@@ -531,6 +540,7 @@ module.exports = {
   compare,
   serve,
   readPages,
+  COLLECTOR,
   wrongPage,
   COLLECTOR,
 };

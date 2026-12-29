@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 0,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 28.1,
@@ -28,40 +28,40 @@
       "in": null
     },
     {
-      "k": "nav#1",
+      "k": "nav@top",
       "tag": "nav",
       "x": 18,
       "y": 66.1,
       "w": 375,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@top",
       "tag": "h1",
       "x": 18,
       "y": 119.2,
       "w": 375,
       "h": 32.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@top",
       "tag": "ul",
       "x": 18,
       "y": 514.1,
       "w": 375,
       "h": 595,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "footer#1",
+      "k": "footer@top",
       "tag": "footer",
       "x": 18,
       "y": 1159.1,
       "w": 375,
       "h": 67.2,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }

@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 0,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 28.1,
@@ -28,193 +28,193 @@
       "in": null
     },
     {
-      "k": "h2#1",
+      "k": "h2#map-legend",
       "tag": "h2",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#1",
+      "k": "h3@map-legend",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#2",
+      "k": "h3@map-legend/2",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#3",
+      "k": "h3@map-legend/3",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#4",
+      "k": "h3@map-legend/4",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#5",
+      "k": "h3@map-legend/5",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#6",
+      "k": "h3@map-legend/6",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#7",
+      "k": "h3@map-legend/7",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#8",
+      "k": "h3@map-legend/8",
       "tag": "h3",
       "x": 0,
       "y": 0,
       "w": 0,
       "h": 0,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@map-legend",
       "tag": "h1",
       "x": 18,
       "y": 544.9,
       "w": 375,
       "h": 55.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "nav#1",
+      "k": "nav@map-legend",
       "tag": "nav",
       "x": 18,
       "y": 612.1,
       "w": 375,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#2",
+      "k": "h2#walkthrough",
       "tag": "h2",
       "x": 18,
       "y": 727.6,
       "w": 375,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@walkthrough",
       "tag": "ul",
       "x": 18,
       "y": 770,
       "w": 375,
       "h": 301.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#3",
+      "k": "h2#map-views",
       "tag": "h2",
       "x": 18,
       "y": 1107.6,
       "w": 375,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#2",
+      "k": "ul@map-views",
       "tag": "ul",
       "x": 18,
       "y": 1150,
       "w": 375,
       "h": 60.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#4",
+      "k": "h2#design-settings",
       "tag": "h2",
       "x": 18,
       "y": 1246.8,
       "w": 375,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#3",
+      "k": "ul@design-settings",
       "tag": "ul",
       "x": 18,
       "y": 1289.3,
       "w": 375,
       "h": 523,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#5",
+      "k": "h2#references",
       "tag": "h2",
       "x": 18,
       "y": 1848.3,
       "w": 375,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#4",
+      "k": "ul@references",
       "tag": "ul",
       "x": 18,
       "y": 1890.8,
       "w": 375,
       "h": 190.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#6",
+      "k": "h2#credits",
       "tag": "h2",
       "x": 18,
       "y": 2117.2,
       "w": 375,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#5",
+      "k": "ul@credits",
       "tag": "ul",
       "x": 18,
       "y": 2159.7,
       "w": 375,
       "h": 2970.2,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }
