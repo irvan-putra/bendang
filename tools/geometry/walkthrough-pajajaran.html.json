@@ -24,7 +24,7 @@
       "x": 0,
       "y": 28.1,
       "w": 411,
-      "h": 15511.9,
+      "h": 15561.4,
       "in": null
     },
     {
@@ -69,14 +69,14 @@
       "x": 16,
       "y": 1071.7,
       "w": 379,
-      "h": 2102.3,
+      "h": 2151.8,
       "in": "main@top"
     },
     {
       "k": "ol@follow-pajajaran/2",
       "tag": "ol",
       "x": 16,
-      "y": 3218.6,
+      "y": 3268.1,
       "w": 379,
       "h": 2198,
       "in": "main@top"
@@ -85,7 +85,7 @@
       "k": "ol@follow-pajajaran/3",
       "tag": "ol",
       "x": 16,
-      "y": 5461.2,
+      "y": 5510.7,
       "w": 379,
       "h": 834,
       "in": "main@top"
@@ -94,7 +94,7 @@
       "k": "ol@follow-pajajaran/4",
       "tag": "ol",
       "x": 16,
-      "y": 6339.8,
+      "y": 6389.3,
       "w": 379,
       "h": 6884.5,
       "in": "main@top"
@@ -103,7 +103,7 @@
       "k": "h2@follow-pajajaran",
       "tag": "h2",
       "x": 16,
-      "y": 13264.3,
+      "y": 13313.8,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -112,7 +112,7 @@
       "k": "table@follow-pajajaran",
       "tag": "table",
       "x": 16,
-      "y": 13306.8,
+      "y": 13356.3,
       "w": 379,
       "h": 467.4,
       "in": "main@top"
@@ -121,7 +121,7 @@
       "k": "h2@follow-pajajaran/2",
       "tag": "h2",
       "x": 16,
-      "y": 13966.3,
+      "y": 14015.8,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -130,7 +130,7 @@
       "k": "table@follow-pajajaran/2",
       "tag": "table",
       "x": 16,
-      "y": 14008.9,
+      "y": 14058.4,
       "w": 379,
       "h": 561.1,
       "in": "main@top"
@@ -139,7 +139,7 @@
       "k": "h2@follow-pajajaran/3",
       "tag": "h2",
       "x": 16,
-      "y": 14628.1,
+      "y": 14677.6,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -148,7 +148,7 @@
       "k": "table@follow-pajajaran/3",
       "tag": "table",
       "x": 16,
-      "y": 14670.7,
+      "y": 14720.2,
       "w": 379,
       "h": 204.1,
       "in": "main@top"
@@ -157,7 +157,7 @@
       "k": "h2@follow-pajajaran/4",
       "tag": "h2",
       "x": 16,
-      "y": 14932.8,
+      "y": 14982.3,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -166,7 +166,7 @@
       "k": "ul@follow-pajajaran",
       "tag": "ul",
       "x": 16,
-      "y": 14978.4,
+      "y": 15027.9,
       "w": 379,
       "h": 322.5,
       "in": "main@top"
@@ -175,7 +175,7 @@
       "k": "footer@follow-pajajaran",
       "tag": "footer",
       "x": 16,
-      "y": 15346.9,
+      "y": 15396.4,
       "w": 379,
       "h": 113,
       "in": "main@top"

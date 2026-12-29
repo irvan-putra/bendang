@@ -24,7 +24,7 @@
       "x": 0,
       "y": 28.1,
       "w": 411,
-      "h": 17786.9,
+      "h": 17557.1,
       "in": null
     },
     {
@@ -87,14 +87,14 @@
       "x": 16,
       "y": 7844.3,
       "w": 379,
-      "h": 7679.8,
+      "h": 7450,
       "in": "main@top"
     },
     {
       "k": "h2@follow-ternate-tidore",
       "tag": "h2",
       "x": 16,
-      "y": 15564,
+      "y": 15334.3,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -103,7 +103,7 @@
       "k": "table@follow-ternate-tidore",
       "tag": "table",
       "x": 16,
-      "y": 15606.6,
+      "y": 15376.8,
       "w": 379,
       "h": 442.6,
       "in": "main@top"
@@ -112,7 +112,7 @@
       "k": "h2@follow-ternate-tidore/2",
       "tag": "h2",
       "x": 16,
-      "y": 16241.3,
+      "y": 16011.6,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -121,7 +121,7 @@
       "k": "table@follow-ternate-tidore/2",
       "tag": "table",
       "x": 16,
-      "y": 16283.9,
+      "y": 16054.2,
       "w": 379,
       "h": 561.1,
       "in": "main@top"
@@ -130,7 +130,7 @@
       "k": "h2@follow-ternate-tidore/3",
       "tag": "h2",
       "x": 16,
-      "y": 16903.1,
+      "y": 16673.3,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -139,7 +139,7 @@
       "k": "table@follow-ternate-tidore/3",
       "tag": "table",
       "x": 16,
-      "y": 16945.7,
+      "y": 16715.9,
       "w": 379,
       "h": 204.1,
       "in": "main@top"
@@ -148,7 +148,7 @@
       "k": "h2@follow-ternate-tidore/4",
       "tag": "h2",
       "x": 16,
-      "y": 17207.8,
+      "y": 16978.1,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -157,7 +157,7 @@
       "k": "ul@follow-ternate-tidore",
       "tag": "ul",
       "x": 16,
-      "y": 17253.4,
+      "y": 17023.7,
       "w": 379,
       "h": 322.5,
       "in": "main@top"
@@ -166,7 +166,7 @@
       "k": "footer@follow-ternate-tidore",
       "tag": "footer",
       "x": 16,
-      "y": 17621.9,
+      "y": 17392.2,
       "w": 379,
       "h": 113,
       "in": "main@top"
