@@ -66,6 +66,36 @@ fails the job instead of installing some other version.
 | Documented walk     | `node tools/golden_gate_check.js`               | every realm walks its documented choices                                                                                                                                                                                                                                                                                                                            | a documented choice disabled or unusable                                                                                                                                                                                                                                                                                                                                                          |
 | Lighthouse          | `lighthouse.yml`                                | the live pages, weekly and on demand, into `docs/lighthouse-history.json`                                                                                                                                                                                                                                                                                           | nothing: it reports and never fails                                                                                                                                                                                                                                                                                                                                                               |
 
+## Running lint and format when a full install is not possible
+
+A clone whose `node_modules` is incomplete cannot run `npm run lint` or `npm run format`, and an
+agent that pushes without them finds out from CI, one red run per mistake (29 December 2026: three
+runs on the same class, two of them a formatting or an unused-import error). The tools do not need
+the whole dependency tree: ESLint needs itself, `globals`, `@eslint/js` and `espree`, and Prettier
+has no dependencies at all. Both install in seconds into a directory of their own, and the clone
+borrows them by symlink.
+
+    # once, in a directory that is not a clone
+    mkdir -p /workspace/lint-tools && cd /workspace/lint-tools
+    npm install --no-audit --no-fund --legacy-peer-deps \
+      eslint@^9.0.0 globals@^15.0.0 @eslint/js@^9.0.0 espree
+
+    # in the clone, which keeps its own node_modules untouched
+    for m in globals @eslint/js espree acorn acorn-jsx; do
+      [ -e "node_modules/$m" ] || ln -s "/workspace/lint-tools/node_modules/$m" "node_modules/$m"
+    done
+    node /workspace/lint-tools/node_modules/.bin/eslint site tools
+
+    # prettier, pinned to the version CI runs
+    cd /tmp && curl -sSL -o p.tgz https://registry.npmjs.org/prettier/-/prettier-3.10.2.tgz
+    mkdir -p pj && tar xzf p.tgz -C pj
+    node pj/package/bin/prettier.cjs --check .
+
+This is how the check is read, not a replacement for it: the numbers must match what CI prints, or
+the borrowed tools are the wrong version. On 29 December the borrowed ESLint reported 115 problems,
+0 errors and 115 warnings over `site` and `tools`, exactly CI's line, and the borrowed Prettier
+3.10.2 agreed with the format check.
+
 ## Accepted advisories
 
 No advisory is accepted today: every one that was accepted has been fixed or removed, and a new
