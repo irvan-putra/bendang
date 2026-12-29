@@ -357,3 +357,24 @@ def test_a_run_with_no_coverage_report_job_records_nothing(
     ]
     assert run(monkeypatch, api, argv) == 1
     assert "has no coverage-report job" in capsys.readouterr().err
+
+
+def test_a_point_with_no_job_name_is_taken_on_trust(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A point recorded by something that names no job has no verdict to wait for.
+
+    The check exists because the Python half and the JavaScript half are recorded by different
+    jobs; a caller that names none is not making that claim, so there is nothing to look up and
+    nothing to refuse.
+    """
+    assert recorder.measured_in_full(API, REPO, "token", 1, "") is True
+    assert capsys.readouterr().err == ""
+
+
+def test_a_point_that_names_no_run_is_refused(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A job named against no run cannot be checked, so the point is not written."""
+    assert recorder.measured_in_full(API, REPO, "token", "", "coverage-report") is False
+    assert "the point names no run" in capsys.readouterr().err
