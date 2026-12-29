@@ -33,6 +33,27 @@ function landYield(own, agm) {
   const times = agm > 1 ? 1 + LAND_COMPOUND * (at - 1) : 1;
   return Math.max(1, at * Math.pow(agm, times));
 }
+// Population is the source of production (bendang #96, Irvan's decision of 28 December 2026): a
+// settlement's capacity is the land it holds, the yields it already had, and what it actually
+// produces is that capacity scaled by how much of it its people work. The curve climbs steeply for
+// the first few and flattens after, so the last people add least: pop/cap raised to POP_CURVE, and
+// at full capacity a town produces exactly what it produced before this rule.
+// POP_CURVE is the only open number and it is not picked by hand: the walk over the nine realms'
+// recorded peaks (tools/build_peak_state.js) swept it and the value shipped here is the one those
+// runs chose. tools/balance_sim.py takes --pop-curve so the same values can go through the browser
+// too, once it drives a game again (#108).
+let POP_CURVE = 0.4;
+/** The curve's own setter, so tools/balance_sim.py can sweep it from outside the game (#96). */
+function setPopCurve(v) {
+  if (typeof v === "number" && v >= 0) POP_CURVE = v;
+}
+/** How much of its land a settlement actually works: 0 to 1, and 1 at its capacity. Measured
+ * against the land's own capacity, so the room a boon adds is room to grow and not less work. */
+function popWork(c) {
+  const cap = landCap(c);
+  if (!(cap > 0)) return 1;
+  return Math.pow(Math.min(1, (c.pop || 0) / cap), POP_CURVE);
+}
 // A new settlement starts with x0.8 / x1.0 / x1.25 of one people-unit by its regency's
 // population band (bottom, middle, top third). The exact fraction is kept in c.pop; only the
 // display rounds up (fmtPop). Realm-level population is not scaled.
@@ -119,10 +140,11 @@ function cityYields(c) {
     // no regency data out there. A tile with no land has no yield, and earns the holding's money.
     const w = WR.yieldOf(c.tile);
     if (w) {
-      y[0] += Math.max(1, w[0]);
-      y[1] += Math.max(1, w[1]);
+      const work = popWork(c);
+      y[0] += Math.max(1, Math.max(1, w[0]) * work);
+      y[1] += Math.max(1, Math.max(1, w[1]) * work);
       y[2] += Math.max(1, w[2]);
-      y[2] += (c.pop || 0) * PEOPLE_GOLD * Math.max(1, w[1]);
+      y[2] += (c.pop || 0) * PEOPLE_GOLD * Math.max(1, w[1]) * work;
     } else {
       // A settlement on a tile with no land (Irvan, 20 Dec 2026): the floor of the world tiles'
       // yields, resource by resource, as world-rules derives it from data-world-yields.js. Not a
@@ -154,18 +176,23 @@ function cityYields(c) {
   // each unit the tile gives above it; and the result is floored at 1 again, so the minimum holds
   // even where the land's modifier is below 1 (that second clamp only ever lifts a loss, never a
   // gain, because a tile at the minimum times a modifier above 1 is already above the minimum).
+  // That yield is the tile's capacity; what the settlement's people actually work of it is
+  // pop/cap raised to POP_CURVE (#96), so a town at its capacity produces exactly what it
+  // produced before this rule and the last people add least.
   const ownFood = (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
   const ownProd =
     (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1);
   const ownMoney = (b[2] + 1) * moneyRatio(c);
-  y[0] += landYield(ownFood, agm);
-  y[1] += landYield(ownProd, agm);
+  const work = popWork(c);
+  y[0] += Math.max(1, landYield(ownFood, agm) * work);
+  y[1] += Math.max(1, landYield(ownProd, agm) * work);
   y[2] += landYield(ownMoney, agm);
   // People earn: the same production figure the line above y[1] is built from, times the rate.
   // Read from that expression rather than recomputed, so the money and the production cannot
   // drift apart when the era or ArchaeoGLOBE factors change, and the compounding is applied once
-  // here (in the production figure) rather than again on top of it.
-  const prod = landYield(ownProd, agm);
+  // here (in the production figure) rather than again on top of it. The worked share is the
+  // one the production line carries, so money and production move together (#96).
+  const prod = landYield(ownProd, agm) * work;
   y[2] += (c.pop || 0) * PEOPLE_GOLD * prod;
   return y;
 }
@@ -197,13 +224,20 @@ function yields() {
   return y;
 }
 const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];
-function capOf(c) {
+// The land's own capacity, without the room a boon adds (#96): what the settlement's people can
+// work is the land it holds, so a boon that adds room must not dilute the share of the land they
+// already work - it raises the ceiling they can grow to, it does not take work away from them.
+function landCap(c) {
   if (c.hex == null) return 6;
   let cap =
     CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
   cap *= eraPop(c) * depopNow();
   if (G.fic && G.t >= DEPOP_FROM && c.peak)
     cap = Math.min(cap, fertilityCap(c));
+  return cap;
+}
+function capOf(c) {
+  let cap = landCap(c);
   for (const bo of G.boons) {
     if (bo === "Terraced fields") cap += 4;
     else if (bo === "Irrigated rice fields" || bo === "Irrigated paddy")

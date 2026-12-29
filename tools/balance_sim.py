@@ -52,14 +52,18 @@ PLAY_JS = r"""
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   if (!window.__V0) window.__V0 = JSON.stringify(VOYAGES);
-  const V = JSON.parse(window.__V0);
+  const V = JSON.parse(window.__V0 || "{}");
   for (const k in V) {
+    if (!window.VOYAGES || !VOYAGES[k]) continue;
     VOYAGES[k].forEach((v, i) => {
       // One figure per voyage now, scaled by the sweep's own factor: the pair it used to be
       // was the storm roll's range, and that roll is gone.
       v.pay = Math.round(V[k][i].pay * cfg.voyagePay);
     });
   }
+  // The population curve (#96): the game ships a value and the sweep sets it from outside, so no
+  // run edits the game between batches.
+  if (typeof setPopCurve === "function") setPopCurve(cfg.popCurve);
   const origSinks = window.sinksNow,
     origEat = window.eatNow;
   window.sinksNow = function () {
@@ -97,6 +101,7 @@ PLAY_JS = r"""
     realm: cfg.realm,
     seed: cfg.seed,
     policy: cfg.policy,
+    curve: typeof POP_CURVE === "number" ? POP_CURVE : null,
     snaps: {},
     gates: {},
     cards: 0,
@@ -251,6 +256,7 @@ def worker(args, http_port, wid, jobs):
                 upkeepEarly=args.upkeep_early,
                 eatEarly=args.eat_early,
                 voyagePay=args.voyage_pay,
+                popCurve=args.pop_curve,
             )
             r = ch.call(
                 "Runtime.evaluate",
@@ -403,6 +409,7 @@ if __name__ == "__main__":
     r.add_argument("--upkeep-early", type=float, default=0.15)
     r.add_argument("--eat-early", type=float, default=0.45)
     r.add_argument("--voyage-pay", type=float, default=1.0)
+    r.add_argument("--pop-curve", type=float, default=0.5)
     p = sp.add_parser("report")
     p.add_argument("files", nargs="+")
     a = ap.parse_args()

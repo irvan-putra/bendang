@@ -5599,19 +5599,28 @@ t("a town founded on a world tile takes the tile's name and its yield", () => {
     assert.strictEqual(o.name, "Testhaven", "the town takes the tile's name");
     assert.strictEqual(o.pop, 1);
     assert.strictEqual(o.gone, -1, "the settling unit leaves the map");
+    // The tile's yield is the land's capacity, and a town of one on a six-capacity tile works only
+    // its share of it (#96): pop over the land's own capacity, raised to POP_CURVE. So the town
+    // earns that share of the tile's own yield, not the whole of it, and the share is the game's
+    // own figure read back rather than a number repeated here.
+    const work = run("popWork(G.cities[G.cities.length - 1])");
+    assert.ok(work > 0 && work < 1, "a town of one works part of its land");
     // the stored yield is a decimal, and the values come back from the game context as its own
     // arrays, so they are compared as text rather than by prototype
     const r3 = (v) => Math.round(v * 1000) / 1000;
+    const worked = o.stored
+      .slice(0, 2)
+      .map((v) => Math.max(1, Math.max(1, v) * work));
     assert.strictEqual(
       [r3(o.food), r3(o.prod)].join(","),
-      o.stored.slice(0, 2).map(r3).join(","),
-      "the town earns its tile's yield in food and production",
+      worked.map(r3).join(","),
+      "the town earns the share of its tile's yield its people work",
     );
     // ...and its people earn on top of the tile (Irvan, 28 Dec 2026): one person here, paid at the
-    // rate times the productivity of this tile, which is the production figure it just earned.
+    // rate times the productivity of this tile, which is the production figure it just worked.
     assert.strictEqual(
       r3(o.money),
-      r3(o.stored[2] + o.pop * 0.1 * Math.max(1, o.stored[1])),
+      r3(o.stored[2] + o.pop * 0.1 * Math.max(1, o.stored[1]) * work),
       "the town's money is its tile's yield plus what its people earn on that land",
     );
     assert.strictEqual(
