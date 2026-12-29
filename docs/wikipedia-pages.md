@@ -244,7 +244,11 @@ def corpus():
     out = []
     files = (
         sorted(glob.glob("site/data-realm-*.js"))
-        + ["site/data-status-notes.js", "site/data-war-entry.js", "site/data-first-view.js"]
+        + [
+            "site/data-status-notes.js",
+            "site/data-war-entry.js",
+            "site/data-first-view.js",
+        ]
         + sorted(glob.glob("site/events-*.js"))
     )
     for path in files:
@@ -269,14 +273,16 @@ for src, anchor, text in corpus():
     t = toks(text)
     best = (0, "", "")
     for i in range(len(t) - N + 1):
-        for url, pos in index.get(tuple(t[i:i + N]), []):
+        for url, pos in index.get(tuple(t[i : i + N]), []):
             pg, a, b = ptoks[url], 0, N
-            while i - a - 1 >= 0 and pos - a - 1 >= 0 and t[i - a - 1] == pg[pos - a - 1]:
+            while (
+                i - a - 1 >= 0 and pos - a - 1 >= 0 and t[i - a - 1] == pg[pos - a - 1]
+            ):
                 a += 1
             while i + b < len(t) and pos + b < len(pg) and t[i + b] == pg[pos + b]:
                 b += 1
             if a + b > best[0]:
-                best = (a + b, url, " ".join(t[i - a:i + b]))
+                best = (a + b, url, " ".join(t[i - a : i + b]))
     if best[0] >= N:
         print(best[0], best[1], "|", best[2], "|", src, anchor)
 ```
