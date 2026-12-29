@@ -69,8 +69,11 @@ const row = (m, on, off) => [1600, 7, m, on, off];
     // A multiplier below 1 cannot lift a category above the floor, so a row that reads higher
     // than the floor is named.
     const bad = yields.check([row(0.5, [1, 1.5, 1], [1, 1, 1])]);
+    // The top of the range a floored category can be lifted to is now read from the tile's own
+    // figure, so with the multiplier below 1 that top is the floor itself and the row is named
+    // against it (#96).
     assert.deepStrictEqual(bad.problems, [
-      "hex 7 at 1600 is at the floor and reads 1.5, outside 1 to 0.5",
+      "hex 7 at 1600 reads 1.5, the layer's 0.5 gives 1",
     ]);
   });
 

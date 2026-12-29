@@ -26,16 +26,24 @@ function sample(c, years) {
       for (const year of ${JSON.stringify(years)}) {
         G.t = year;
         for (let h = 0; h < HEXES.length; h += step) {
-          G.cities = [{ hex: h, name: "x", pop: 1 }];
+          const city = { hex: h, name: "x", pop: 1 };
+          G.cities = [city];
           G.builds = { granary: 0, market: 0, fort: 0 };
           G.boons = [];
           G.ant = null;
+          const workOn = popWork(city);
           const on = yields().slice();
           const keep = WR.agMult;
           WR.agMult = () => 1;
+          // The capacity the share is measured against is built from the tile's yields, so turning
+          // the layer off changes the share as well as the yield: both are read here.
+          const workOff = popWork(city);
           const off = yields().slice();
           WR.agMult = keep;
-          out.push([year, h, WR.agMult(h, year), on, off]);
+          // The share of the tile's capacity its people work (#96): the settlement's food and
+          // production are the land's yield times this, so the check has to undo it before it can
+          // apply the layer's multiplier and put it back.
+          out.push([year, h, WR.agMult(h, year), on, off, workOn, workOff]);
         }
       }
       return out;
@@ -57,7 +65,7 @@ function check(res, rule) {
   let covered = 0,
     uncovered = 0,
     atFloor = 0;
-  for (const [year, hex, m, on, off] of res) {
+  for (const [year, hex, m, on, off, workOn, workOff] of res) {
     if (m === 1) {
       uncovered++;
       if (on[0] !== off[0] || on[1] !== off[1] || on[2] !== off[2])
@@ -80,58 +88,78 @@ function check(res, rule) {
     // after, where a poor tile's gain was swallowed by the floor. Hex 28 in 1000 BCE reads
     // 1.350889285714286, which is its 1.2720238095238097 at the floor, times 1.062.
     for (let k = 0; k < 3; k++) {
-      // The game clamps every category to at least 1. A category above the floor has to be exactly
-      // the layer's figure; one already at the floor was clamped up from something at or below 1, so
-      // the raw number is not knowable from here. What is knowable: the multiplier can only lift it,
-      // and never past itself, so it stays between the floor and the multiplier.
-      if (off[k] <= 1) {
+      const shareOn = workOn || 1;
+      const shareOff = workOff || 1;
+      // The tile's own figure with the layer applied, floored at 1 the way landYield() floors it:
+      // the modifier is applied 1 + LAND_COMPOUND x (own - 1) times, once at the minimum and once
+      // more for each unit the tile gives above it, and a loss is not compounded (bendang #54, so a
+      // tile giving 2 takes the modifier twice and one giving 3 takes it three times).
+      const once = (own) => {
+        const at = Math.max(1, own);
+        return Math.max(1, at * Math.pow(m, m > 1 ? 1 + compound * (at - 1) : 1));
+      };
+      // Food and production are the land's yield times the share of it the settlement's people
+      // work, floored at 1 (#96), so `off` is that product and not the tile's own figure: the share
+      // comes back out, the layer goes on what is left, and the share goes back on. Money is two
+      // figures - the tile's own money and what its people earn from the worked production - and
+      // the worked production with the layer on is `on[1]`, so the earning is read from there
+      // rather than recomputed from `off[1]`, which is the same figure before the share is applied.
+      //
+      // The game clamps every category to at least 1, and what a clamped figure was before the
+      // clamp is not knowable from here, so a row whose layer-off reading sits at the floor is
+      // bounded instead of equated.
+      let lo, hi;
+      if (k === 2 && off[2] <= 1) {
+        // The whole money figure sits at the floor, so the layer can only lift it to what the tile
+        // gives at the top of the range it is known to lie in, plus the people's earning.
         atFloor++;
-        const top = m > 1 ? m + 1e-9 : 1;
-        if (on[k] < 1 || on[k] > top)
-          fail(
-            "hex " +
+        lo = 1;
+        hi = once(1) + (on[1] > 1 ? peopleGold * on[1] : peopleGold);
+      } else if (k === 2) {
+        if (off[1] > 1 && on[1] > 1) {
+          lo = hi =
+            once(Math.max(0, off[2] - peopleGold * off[1])) +
+            peopleGold * on[1];
+        } else {
+          // The people's earning is taken from the production figure before it is floored, so
+          // where either reading sits at the floor the earning is only known to lie between
+          // nothing and the rate: the tile's own money is what is left of the money once the
+          // earning comes out, and both ends of that are carried through.
+          lo = once(Math.max(0, off[2] - peopleGold));
+          hi = once(off[2]) + peopleGold;
+        }
+      } else if (off[k] > 1) {
+        lo = hi = Math.max(1, once(off[k] / shareOff) * shareOn);
+      } else {
+        // At the floor: the tile's own figure is only known to be at most 1 / shareOff, and the
+        // modified figure grows with it, so that is the most the layer can lift the category to.
+        atFloor++;
+        lo = 1;
+        hi = Math.max(1, once(1 / shareOff) * shareOn);
+      }
+      if (on[k] < lo - 1e-9 || on[k] > hi + 1e-9)
+        fail(
+          lo === hi
+            ? "hex " +
+              hex +
+              " at " +
+              year +
+              " reads " +
+              on[k] +
+              ", the layer's " +
+              m +
+              " gives " +
+              lo
+            : "hex " +
               hex +
               " at " +
               year +
               " is at the floor and reads " +
               on[k] +
-              ", outside 1 to " +
-              m,
-          );
-        continue;
-      }
-      // The modifier is applied 1 + LAND_COMPOUND x (own - 1) times, once at the minimum and once
-      // more for each unit the tile gives above it, where `own` is the tile's own figure floored at
-      // 1 - which is exactly what `off` reads with the layer off, since one application of a
-      // multiplier of 1 changes nothing. A loss is not compounded: `m > 1` is the condition, and
-      // land used less than its neighbours gives its own figure once (bendang #54, 29 December
-      // 2026: the design setting is 1, so a tile giving 2 takes the modifier twice and one giving
-      // 3 takes it three times).
-      //
-      // Money is the exception, because it is two figures: the tile's own money and what its
-      // people earn from the production figure. With one application the sum factored and `off[2]
-      // * m` was the answer; with more than one each part takes its own count, so the parts are
-      // separated first - `off[1]` is the production figure floored, and what is left of `off[2]`
-      // once the people's earning is taken out is the tile's own money.
-      const once = (own) =>
-        Math.max(1, own * Math.pow(m, m > 1 ? 1 + compound * (own - 1) : 1));
-      const want =
-        k === 2 && peopleGold > 0
-          ? once(Math.max(0, off[2] - peopleGold * off[1])) +
-            peopleGold * once(off[1])
-          : once(off[k]);
-      if (Math.abs(on[k] - want) > 1e-9)
-        fail(
-          "hex " +
-            hex +
-            " at " +
-            year +
-            " reads " +
-            on[k] +
-            ", the layer's " +
-            m +
-            " gives " +
-            want,
+              ", outside " +
+              lo +
+              " to " +
+              hi,
         );
     }
   }
