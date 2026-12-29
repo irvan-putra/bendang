@@ -10,8 +10,10 @@ from conftest import TOOLS, install_fake_chrome, run_script
 
 # The hash is the game's state as JSON, which is what both sides send and what the check parses
 # to compare them as data (#108): a bare token here is not a state and cannot be compared.
-STATE = json.dumps({"turn": 1, "gold": 5})
-OTHER = json.dumps({"turn": 9, "gold": 5})
+# A float and a list as well as the plain figures: canon() rounds a float and walks a list, and a
+# state that held only whole numbers left both branches unread.
+STATE = json.dumps({"turn": 1, "gold": 5.5, "cities": [1, 2]})
+OTHER = json.dumps({"turn": 9, "gold": 5.5, "cities": [1, 2]})
 NODE = {"steps": [0, 1, "a1.000"], "hash": STATE}
 
 
@@ -40,8 +42,12 @@ def handler(method, params):
 @pytest.fixture
 def fake(monkeypatch):
     install_fake_chrome(monkeypatch, handler)
+    # The core can refuse a realm as well as the page: one game gets an error from both sides.
     monkeypatch.setattr(
-        "subprocess.check_output", lambda cmd: json.dumps(NODE).encode()
+        "subprocess.check_output",
+        lambda cmd: json.dumps(
+            {"error": "no realm", "steps": []} if "Err" in cmd else NODE
+        ).encode(),
     )
 
 
