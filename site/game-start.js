@@ -111,6 +111,18 @@ function startGame(i) {
   G.seenCards = [];
   G.indT = null;
   G.picks = {};
+  // What the player has already answered, and how they answered it (#108): a game started from the
+  // first view loads that realm's recorded peak state into this same G first, and these four
+  // survived the start. A player who began that way was never served the status card the record
+  // owes them - Srivijaya's 680s row, and the ground it names - because the peak state had already
+  // answered it.
+  G.statusDone = [];
+  // The event the peak walk rolled, and left null: it rides in the recorded first view, so a new
+  // game would carry a key the game's own state does not have (#108).
+  delete G.__ev;
+  G.followed = {};
+  G.pickLabel = {};
+  G.cueN = 0;
   G.budget = { pros: 25, mil: 25, sci: 25, keep: 25 };
   G.boons = [];
   G.sailed = [];

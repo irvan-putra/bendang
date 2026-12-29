@@ -132,6 +132,44 @@ t("an entry round eases a win or raises the toll on a loss", () => {
   assert.equal(run("G.pressure"), 100);
 });
 
+// #108: the first view loads the realm's recorded peak state into the same G a new game starts in,
+// so what that state had already answered has to be cleared when the player starts from the
+// beginning. It was not: Srivijaya's 680s status row stayed answered, and the card the record owes
+// the player - with the ground it names - was never served.
+t(
+  "a game started after a first view is a new game, and still owes its status cards",
+  () => {
+    const sriv = "KINGDOMS.findIndex((k) => k.id === 'srivijaya')";
+    run(`startGame(${sriv})`);
+    // the state the recorded first view carries for Srivijaya
+    run(
+      `G.statusDone = ['srivijaya680s'];
+   G.followed = { expedition: true, 'status:srivijaya680s': true };
+   G.pickLabel = { 'status:srivijaya680s': 'Let the record stand' };
+   G.cueN = 22;`,
+    );
+    run(`startGame(${sriv})`);
+    assert.deepStrictEqual(
+      JSON.parse(
+        run("JSON.stringify([G.statusDone, G.followed, G.pickLabel, G.cueN])"),
+      ),
+      [[], {}, {}, 0],
+      "a new game kept what the first view had already answered",
+    );
+    // and the card is served once the clock reaches the year the row names
+    const cid = run(`(() => {
+  G.t = 686;
+  const c = statusCard(KINGDOMS[G.k]);
+  return c && c.choice ? c.choice.cid : null;
+})()`);
+    assert.strictEqual(
+      cid,
+      "status:srivijaya680s",
+      "the status card the record owes the player was not served",
+    );
+  },
+);
+
 t("Medang: the seat card uses food, not the later season's gold", () => {
   run(
     "startGame(KINGDOMS.findIndex(k=>k.id==='medang')); G.era='colonial'; G.food=50; G.gold=100; G.pressure=10",
