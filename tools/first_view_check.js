@@ -16,12 +16,20 @@ const ROOT = path.resolve(__dirname, "..");
 
 // A first view is a promise of the mid game, not a picture of turn one (Irvan, 23 December
 // 2026: "i want to show the players that their mid game will look with a lot of settlements
-// and riches"). The floors are half of the richest recorded mid game rather than numbers
-// picked here: Srivijaya holds 9 settlements and 105 treasury, so 5 and 53, and Irvan set the
-// treasury floor to 50 on 24 Dec 2026 when Kutai's food stock moved its own peak. Bali's 229
-// treasury is not the reference because it comes with four settlements: that is a long
-// accumulation, not a wide mid game. The number is a literal here: it does not move when a
-// realm's data moves, so a peak that drops under it is a decision, not an automatic fail.
+// and riches"). The floors were derived once, when this check was written, as half of the
+// richest recorded mid game rather than numbers picked by hand: Srivijaya's recorded peak was
+// the reference because it is the only state that is both wide and grown, and half of it gave 5
+// settlements and 53 treasury. They are literals since, so a peak that drops under one is a
+// decision rather than an automatic fail, and they are deliberately not re-derived from today's
+// record: the peaks have been regenerated more than once since, and half of Srivijaya's state as
+// it stands now would move a floor Irvan has already chosen (bendang #5 says the same). Bali's
+// treasury is not the reference, at any of its recorded values: it comes with six settlements
+// after a long accumulation, not a wide mid game.
+//
+// One number in the pair is Irvan's own, and the words are his: on 24 December 2026, at 00:59, he
+// said "okay, let's lower it to 50" when Kutai's starting food stock moved its own recorded peak
+// under the old treasury floor of 53. The settlements floor stayed at 5. So the treasury floor is
+// 50 by his decision rather than by derivation, and a change to it is his to make.
 const FLOOR = { settlements: 5, treasury: 50 };
 
 // A peak has to look like a peak, not only be reachable: everything on view clear and settled
