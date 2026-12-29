@@ -2684,14 +2684,20 @@ async function forcedStates() {
       " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
       " var n0 = voy.length, e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t;" +
       " var tn0 = G.turn, le0 = G.lastEv, era0 = G.era;" +
+      " var sd0 = G.statusDone;" +
       " voy.unshift({ name: 'Doc probe', doc: true, days: 2, pay: 1, routes: [] });" +
       " G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;" +
       " G.exp = null; G.units = []; delete G.docDone;" +
+      // The status rows this realm owes come first, as cards (#108): a game started from the
+      // first view used to carry the peak state's answers, so this probe rolled with nothing
+      // owed. Now that startGame clears them, the 680s row is served before the voyage and this
+      // probe has to say the player has answered it, or it measures the status card instead.
+      " G.statusDone = (K.status || []).map(function (r) { return r.id; });" +
       " var got = rollEvent();" +
       " var out = [String(got && got.note).indexOf('The ship sails') >= 0," +
       "  Array.isArray(G.docDone)];" +
       " G.exp = e0; G.units = u0; G.docDone = d0; G.t = t0; G.turn = tn0;" +
-      " G.lastEv = le0; G.era = era0;" +
+      " G.lastEv = le0; G.era = era0; G.statusDone = sd0;" +
       " voy.splice(0, 1);" +
       " return out.join(',');" +
       " })()",
