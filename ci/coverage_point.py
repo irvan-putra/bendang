@@ -15,7 +15,12 @@ second run of this script in the same job - does not duplicate it:
 
     {"started": "2026-12-26",
      "points": [{"run_id": "...", "run_at": "...", "statements": 100.0,
-                 "branches": 100.0, "functions": 100.0, "lines": 100.0}]}
+                 "branches": 100.0, "functions": 100.0, "lines": 100.0,
+                 "excluded": 10, "excluded_list": "tools/unreachable_ranges.json"}]}
+
+excluded is how many branches the gate excludes by construction, so a point that reads
+99.94 on branches while the gate is green can be reconciled with it in one line instead
+of being read as a red gate that someone missed.
 
 Run id and time come from GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT when the script
 runs in Actions; outside Actions they come from --run-id and --now, so a local
@@ -179,6 +184,24 @@ def _with_percentages(counts):
     return out
 
 
+def gate_exclusions():
+    """How many branches the gate excludes by construction, from the gate's own list.
+
+    The point and the gate have to agree about what is excluded, or a reader sees 99.94
+    in the history beside a green gate and has to guess which one is wrong. So this asks
+    the gate rather than counting the file a second way (main, 2026-12-29 20:28).
+    """
+    tools_dir = os.path.join(ROOT, "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        import coverage_gate
+    except Exception:
+        return None
+    _, total = coverage_gate.unreachable_ranges()
+    return total
+
+
 def load(path):
     if not os.path.exists(path):
         return {"started": datetime.date.today().isoformat(), "points": []}
@@ -250,8 +273,13 @@ def main(argv=None):
         run_id = f"{run_id}.{attempt}"
     now = args.now or datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    point = dict(run_id=run_id, run_at=now, **counts)
+    excluded = gate_exclusions()
+    if excluded is not None:
+        point["excluded"] = excluded
+        point["excluded_list"] = "tools/unreachable_ranges.json"
     doc = load(args.history)
-    added = append(doc, dict(run_id=run_id, run_at=now, **counts))
+    added = append(doc, point)
     with open(args.history, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1)
         f.write("\n")
