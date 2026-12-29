@@ -6,7 +6,10 @@
     "height": 891,
     "scale": 1
   },
-  "overlaps": ["main#1>h2#1", "main#1>ul#1"],
+  "overlaps": [
+    "main#1>h2#1",
+    "main#1>ul#1"
+  ],
   "covers": [
     "h2#1>main#1",
     "ul#1>main#1",
