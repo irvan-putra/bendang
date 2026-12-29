@@ -41,7 +41,7 @@
       "x": 0,
       "y": 52.1,
       "w": 411,
-      "h": 195819.2,
+      "h": 195903.3,
       "in": null
     },
     {
@@ -1263,7 +1263,7 @@
       "k": "table@antarctic-settle",
       "tag": "table",
       "x": 14,
-      "y": 189382.3,
+      "y": 189466.4,
       "w": 383,
       "h": 728,
       "in": "main@top"
@@ -1272,7 +1272,7 @@
       "k": "table@antarctic-settle/2",
       "tag": "table",
       "x": 14,
-      "y": 191544.5,
+      "y": 191628.6,
       "w": 383,
       "h": 479.6,
       "in": "main@top"
@@ -1281,7 +1281,7 @@
       "k": "h3#antarctic-weather",
       "tag": "h3",
       "x": 14,
-      "y": 193117.6,
+      "y": 193201.8,
       "w": 383,
       "h": 27.7,
       "in": "main@top"
@@ -1290,7 +1290,7 @@
       "k": "table@antarctic-weather",
       "tag": "table",
       "x": 14,
-      "y": 194114.7,
+      "y": 194198.9,
       "w": 383,
       "h": 742.3,
       "in": "main@top"

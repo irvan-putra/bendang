@@ -24,7 +24,7 @@
       "x": 0,
       "y": 28.1,
       "w": 411,
-      "h": 84629.9,
+      "h": 84686,
       "in": null
     },
     {
@@ -249,14 +249,14 @@
       "x": 32,
       "y": 14084.3,
       "w": 347,
-      "h": 492.8,
+      "h": 548.9,
       "in": "main@top"
     },
     {
       "k": "ul@srivijaya-first-view-record/2",
       "tag": "ul",
       "x": 32,
-      "y": 14647.5,
+      "y": 14703.5,
       "w": 347,
       "h": 360.6,
       "in": "main@top"
@@ -265,7 +265,7 @@
       "k": "h2@srivijaya-first-view-record",
       "tag": "h2",
       "x": 32,
-      "y": 15281.3,
+      "y": 15337.4,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -274,7 +274,7 @@
       "k": "h3#medang-where",
       "tag": "h3",
       "x": 32,
-      "y": 15538.8,
+      "y": 15594.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -283,7 +283,7 @@
       "k": "h3#medang-how-it-grew",
       "tag": "h3",
       "x": 32,
-      "y": 16013.1,
+      "y": 16069.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -292,7 +292,7 @@
       "k": "h3#medang-height",
       "tag": "h3",
       "x": 32,
-      "y": 16515.5,
+      "y": 16571.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -301,7 +301,7 @@
       "k": "h3#medang-east",
       "tag": "h3",
       "x": 32,
-      "y": 17130,
+      "y": 17186.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -310,7 +310,7 @@
       "k": "h3#medang-breakup",
       "tag": "h3",
       "x": 32,
-      "y": 17492.1,
+      "y": 17548.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -319,7 +319,7 @@
       "k": "h3#medang-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 18022.5,
+      "y": 18078.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -328,7 +328,7 @@
       "k": "ul@medang-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 18075.2,
+      "y": 18131.3,
       "w": 347,
       "h": 332.5,
       "in": "main@top"
@@ -337,7 +337,7 @@
       "k": "h3#medang-sources",
       "tag": "h3",
       "x": 32,
-      "y": 18447.7,
+      "y": 18503.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -346,7 +346,7 @@
       "k": "ul@medang-sources",
       "tag": "ul",
       "x": 32,
-      "y": 18500.4,
+      "y": 18556.5,
       "w": 347,
       "h": 642.8,
       "in": "main@top"
@@ -355,7 +355,7 @@
       "k": "footer@medang-sources",
       "tag": "footer",
       "x": 32,
-      "y": 19191.1,
+      "y": 19247.2,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -364,7 +364,7 @@
       "k": "h2@medang-sources",
       "tag": "h2",
       "x": 32,
-      "y": 19398.3,
+      "y": 19454.4,
       "w": 347,
       "h": 42.1,
       "in": "main@top"
@@ -373,7 +373,7 @@
       "k": "h3#perlak-where",
       "tag": "h3",
       "x": 32,
-      "y": 19613.7,
+      "y": 19669.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -382,7 +382,7 @@
       "k": "h3#perlak-how-it-grew",
       "tag": "h3",
       "x": 32,
-      "y": 20071,
+      "y": 20127.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -391,7 +391,7 @@
       "k": "h3#perlak-record",
       "tag": "h3",
       "x": 32,
-      "y": 20713.6,
+      "y": 20769.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -400,7 +400,7 @@
       "k": "h3#perlak-perlak",
       "tag": "h3",
       "x": 32,
-      "y": 21272,
+      "y": 21328.1,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -409,7 +409,7 @@
       "k": "h3#perlak-height",
       "tag": "h3",
       "x": 32,
-      "y": 22974.1,
+      "y": 23030.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -418,7 +418,7 @@
       "k": "h3#perlak-end",
       "tag": "h3",
       "x": 32,
-      "y": 23841.1,
+      "y": 23897.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -427,7 +427,7 @@
       "k": "h3#perlak-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 24287.3,
+      "y": 24343.4,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -436,7 +436,7 @@
       "k": "ul@perlak-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 24340,
+      "y": 24396.1,
       "w": 347,
       "h": 332.5,
       "in": "main@top"
@@ -445,7 +445,7 @@
       "k": "h3#perlak-sources",
       "tag": "h3",
       "x": 32,
-      "y": 24712.5,
+      "y": 24768.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -454,7 +454,7 @@
       "k": "ul@perlak-sources",
       "tag": "ul",
       "x": 32,
-      "y": 24765.2,
+      "y": 24821.3,
       "w": 347,
       "h": 1351,
       "in": "main@top"
@@ -463,7 +463,7 @@
       "k": "footer@perlak-sources",
       "tag": "footer",
       "x": 32,
-      "y": 26164.2,
+      "y": 26220.3,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -472,7 +472,7 @@
       "k": "h2@perlak-sources",
       "tag": "h2",
       "x": 32,
-      "y": 26371.4,
+      "y": 26427.5,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -481,7 +481,7 @@
       "k": "h3#pajajaran-where",
       "tag": "h3",
       "x": 32,
-      "y": 26628.9,
+      "y": 26685,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -490,7 +490,7 @@
       "k": "h3#pajajaran-how-it-grew",
       "tag": "h3",
       "x": 32,
-      "y": 27131.2,
+      "y": 27187.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -499,7 +499,7 @@
       "k": "h3#pajajaran-bubat",
       "tag": "h3",
       "x": 32,
-      "y": 27633.5,
+      "y": 27689.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -508,7 +508,7 @@
       "k": "h3#pajajaran-height",
       "tag": "h3",
       "x": 32,
-      "y": 28146.9,
+      "y": 28203,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -517,7 +517,7 @@
       "k": "h3#pajajaran-end",
       "tag": "h3",
       "x": 32,
-      "y": 29013.9,
+      "y": 29070,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -526,7 +526,7 @@
       "k": "h3#pajajaran-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 29656.5,
+      "y": 29712.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -535,7 +535,7 @@
       "k": "ul@pajajaran-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 29709.2,
+      "y": 29765.3,
       "w": 347,
       "h": 304.5,
       "in": "main@top"
@@ -544,7 +544,7 @@
       "k": "h3#pajajaran-sources",
       "tag": "h3",
       "x": 32,
-      "y": 30053.6,
+      "y": 30109.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -553,7 +553,7 @@
       "k": "ul@pajajaran-sources",
       "tag": "ul",
       "x": 32,
-      "y": 30106.3,
+      "y": 30162.4,
       "w": 347,
       "h": 387.3,
       "in": "main@top"
@@ -562,7 +562,7 @@
       "k": "footer@pajajaran-sources",
       "tag": "footer",
       "x": 32,
-      "y": 30541.6,
+      "y": 30597.7,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -571,7 +571,7 @@
       "k": "h2@pajajaran-sources",
       "tag": "h2",
       "x": 32,
-      "y": 30748.8,
+      "y": 30804.8,
       "w": 347,
       "h": 42.1,
       "in": "main@top"
@@ -580,7 +580,7 @@
       "k": "h3#bali-where",
       "tag": "h3",
       "x": 32,
-      "y": 30964.2,
+      "y": 31020.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -589,7 +589,7 @@
       "k": "h3#bali-how-it-grew",
       "tag": "h3",
       "x": 32,
-      "y": 31449.5,
+      "y": 31505.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -598,7 +598,7 @@
       "k": "h3#bali-height",
       "tag": "h3",
       "x": 32,
-      "y": 32602.9,
+      "y": 32659,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -607,7 +607,7 @@
       "k": "h3#bali-centuries",
       "tag": "h3",
       "x": 32,
-      "y": 33638.1,
+      "y": 33694.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -616,7 +616,7 @@
       "k": "h3#bali-end",
       "tag": "h3",
       "x": 32,
-      "y": 34056.3,
+      "y": 34112.4,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -625,7 +625,7 @@
       "k": "h3#bali-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 34586.7,
+      "y": 34642.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -634,7 +634,7 @@
       "k": "ul@bali-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 34639.4,
+      "y": 34695.5,
       "w": 347,
       "h": 360.6,
       "in": "main@top"
@@ -643,7 +643,7 @@
       "k": "h3#bali-sources",
       "tag": "h3",
       "x": 32,
-      "y": 35719,
+      "y": 35775.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -652,7 +652,7 @@
       "k": "ul@bali-sources",
       "tag": "ul",
       "x": 32,
-      "y": 35771.7,
+      "y": 35827.8,
       "w": 347,
       "h": 1573.8,
       "in": "main@top"
@@ -661,7 +661,7 @@
       "k": "footer@bali-sources",
       "tag": "footer",
       "x": 32,
-      "y": 37393.5,
+      "y": 37449.6,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -670,7 +670,7 @@
       "k": "h2@bali-sources",
       "tag": "h2",
       "x": 32,
-      "y": 37600.7,
+      "y": 37656.8,
       "w": 347,
       "h": 42.1,
       "in": "main@top"
@@ -679,7 +679,7 @@
       "k": "h3#kutai-where",
       "tag": "h3",
       "x": 32,
-      "y": 37816.1,
+      "y": 37872.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -688,7 +688,7 @@
       "k": "h3#kutai-record",
       "tag": "h3",
       "x": 32,
-      "y": 38133.1,
+      "y": 38189.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -697,7 +697,7 @@
       "k": "h3#kutai-height",
       "tag": "h3",
       "x": 32,
-      "y": 38831.8,
+      "y": 38887.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -706,7 +706,7 @@
       "k": "h3#kutai-gap",
       "tag": "h3",
       "x": 32,
-      "y": 40310.7,
+      "y": 40366.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -715,7 +715,7 @@
       "k": "h3#kutai-end",
       "tag": "h3",
       "x": 32,
-      "y": 40785,
+      "y": 40841.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -724,7 +724,7 @@
       "k": "h3#kutai-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 41203.2,
+      "y": 41259.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -733,7 +733,7 @@
       "k": "ul@kutai-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 41255.9,
+      "y": 41312,
       "w": 347,
       "h": 276.4,
       "in": "main@top"
@@ -742,7 +742,7 @@
       "k": "h3#kutai-sources",
       "tag": "h3",
       "x": 32,
-      "y": 41572.3,
+      "y": 41628.4,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -751,7 +751,7 @@
       "k": "ul@kutai-sources",
       "tag": "ul",
       "x": 32,
-      "y": 41625,
+      "y": 41681.1,
       "w": 347,
       "h": 593.3,
       "in": "main@top"
@@ -760,7 +760,7 @@
       "k": "footer@kutai-sources",
       "tag": "footer",
       "x": 32,
-      "y": 42266.2,
+      "y": 42322.3,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -769,7 +769,7 @@
       "k": "h3#kutai-decisions",
       "tag": "h3",
       "x": 32,
-      "y": 42453.4,
+      "y": 42509.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -778,7 +778,7 @@
       "k": "ul@kutai-decisions",
       "tag": "ul",
       "x": 32,
-      "y": 42635.3,
+      "y": 42691.4,
       "w": 347,
       "h": 252.4,
       "in": "main@top"
@@ -787,7 +787,7 @@
       "k": "h2@kutai-decisions",
       "tag": "h2",
       "x": 32,
-      "y": 42947.7,
+      "y": 43003.8,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -796,7 +796,7 @@
       "k": "h3#ternate-tidore-where",
       "tag": "h3",
       "x": 32,
-      "y": 43205.2,
+      "y": 43261.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -805,7 +805,7 @@
       "k": "h3#ternate-tidore-how-it-grew",
       "tag": "h3",
       "x": 32,
-      "y": 43735.6,
+      "y": 43791.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -814,7 +814,7 @@
       "k": "h3#ternate-tidore-europeans",
       "tag": "h3",
       "x": 32,
-      "y": 44164.8,
+      "y": 44220.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -823,7 +823,7 @@
       "k": "h3#ternate-tidore-end",
       "tag": "h3",
       "x": 32,
-      "y": 44807.4,
+      "y": 44863.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -832,7 +832,7 @@
       "k": "h3#ternate-tidore-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 45281.7,
+      "y": 45337.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -841,7 +841,7 @@
       "k": "ul@ternate-tidore-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 45334.4,
+      "y": 45390.5,
       "w": 347,
       "h": 304.5,
       "in": "main@top"
@@ -850,7 +850,7 @@
       "k": "h3#ternate-tidore-sources",
       "tag": "h3",
       "x": 32,
-      "y": 45892.2,
+      "y": 45948.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -859,7 +859,7 @@
       "k": "ul@ternate-tidore-sources",
       "tag": "ul",
       "x": 32,
-      "y": 45944.9,
+      "y": 46001,
       "w": 347,
       "h": 362.5,
       "in": "main@top"
@@ -868,7 +868,7 @@
       "k": "h3#ternate-tidore-east-indonesia-1946",
       "tag": "h3",
       "x": 32,
-      "y": 46347.4,
+      "y": 46403.5,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -877,7 +877,7 @@
       "k": "blockquote@ternate-tidore-east-indonesia-1946",
       "tag": "blockquote",
       "x": 72,
-      "y": 52111.4,
+      "y": 52167.5,
       "w": 267,
       "h": 336.6,
       "in": "main@top"
@@ -886,7 +886,7 @@
       "k": "ul@ternate-tidore-east-indonesia-1946",
       "tag": "ul",
       "x": 32,
-      "y": 55837.8,
+      "y": 55893.9,
       "w": 347,
       "h": 937.5,
       "in": "main@top"
@@ -895,7 +895,7 @@
       "k": "ul@ternate-tidore-east-indonesia-1946/2",
       "tag": "ul",
       "x": 32,
-      "y": 57174.1,
+      "y": 57230.2,
       "w": 347,
       "h": 1738.8,
       "in": "main@top"
@@ -904,7 +904,7 @@
       "k": "footer@ternate-tidore-east-indonesia-1946",
       "tag": "footer",
       "x": 32,
-      "y": 60739.9,
+      "y": 60796,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -913,7 +913,7 @@
       "k": "h3#ternate-tidore-federal-years",
       "tag": "h3",
       "x": 32,
-      "y": 60927.1,
+      "y": 60983.2,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -922,7 +922,7 @@
       "k": "h3#ternate-tidore-firstview",
       "tag": "h3",
       "x": 32,
-      "y": 61546.4,
+      "y": 61602.5,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -931,7 +931,7 @@
       "k": "h2@ternate-tidore-firstview",
       "tag": "h2",
       "x": 32,
-      "y": 62185.7,
+      "y": 62241.8,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -940,7 +940,7 @@
       "k": "h3#raja-ampat-where",
       "tag": "h3",
       "x": 32,
-      "y": 62443.2,
+      "y": 62499.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -949,7 +949,7 @@
       "k": "h3#raja-ampat-four",
       "tag": "h3",
       "x": 32,
-      "y": 62732.2,
+      "y": 62788.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -958,7 +958,7 @@
       "k": "h3#raja-ampat-tidore",
       "tag": "h3",
       "x": 32,
-      "y": 63234.5,
+      "y": 63290.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -967,7 +967,7 @@
       "k": "h3#raja-ampat-height",
       "tag": "h3",
       "x": 32,
-      "y": 63736.9,
+      "y": 63793,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -976,7 +976,7 @@
       "k": "h3#raja-ampat-end",
       "tag": "h3",
       "x": 32,
-      "y": 64552.5,
+      "y": 64608.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -985,7 +985,7 @@
       "k": "h3#raja-ampat-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 65082.9,
+      "y": 65139,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -994,7 +994,7 @@
       "k": "ul@raja-ampat-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 65135.6,
+      "y": 65191.7,
       "w": 347,
       "h": 332.5,
       "in": "main@top"
@@ -1003,7 +1003,7 @@
       "k": "h3#raja-ampat-sources",
       "tag": "h3",
       "x": 32,
-      "y": 65508.1,
+      "y": 65564.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1012,7 +1012,7 @@
       "k": "ul@raja-ampat-sources",
       "tag": "ul",
       "x": 32,
-      "y": 65560.8,
+      "y": 65616.9,
       "w": 347,
       "h": 436.8,
       "in": "main@top"
@@ -1021,7 +1021,7 @@
       "k": "footer@raja-ampat-sources",
       "tag": "footer",
       "x": 32,
-      "y": 66045.5,
+      "y": 66101.6,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -1030,7 +1030,7 @@
       "k": "h3#raja-ampat-decisions",
       "tag": "h3",
       "x": 32,
-      "y": 66232.7,
+      "y": 66288.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1039,7 +1039,7 @@
       "k": "ul@raja-ampat-decisions",
       "tag": "ul",
       "x": 32,
-      "y": 66414.6,
+      "y": 66470.7,
       "w": 347,
       "h": 224.4,
       "in": "main@top"
@@ -1048,7 +1048,7 @@
       "k": "h2@raja-ampat-decisions",
       "tag": "h2",
       "x": 32,
-      "y": 66699,
+      "y": 66755,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -1057,7 +1057,7 @@
       "k": "h3#singhasari-where",
       "tag": "h3",
       "x": 32,
-      "y": 66956.4,
+      "y": 67012.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1066,7 +1066,7 @@
       "k": "h3#singhasari-record",
       "tag": "h3",
       "x": 32,
-      "y": 67486.8,
+      "y": 67542.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1075,7 +1075,7 @@
       "k": "h3#singhasari-height",
       "tag": "h3",
       "x": 32,
-      "y": 68017.2,
+      "y": 68073.3,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -1084,7 +1084,7 @@
       "k": "h3#singhasari-gap",
       "tag": "h3",
       "x": 32,
-      "y": 68580.4,
+      "y": 68636.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1093,7 +1093,7 @@
       "k": "h3#singhasari-end",
       "tag": "h3",
       "x": 32,
-      "y": 68970.6,
+      "y": 69026.7,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -1102,7 +1102,7 @@
       "k": "h3#singhasari-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 69589.9,
+      "y": 69646,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1111,7 +1111,7 @@
       "k": "ul@singhasari-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 69642.5,
+      "y": 69698.6,
       "w": 347,
       "h": 360.6,
       "in": "main@top"
@@ -1120,7 +1120,7 @@
       "k": "h3#singhasari-sources",
       "tag": "h3",
       "x": 32,
-      "y": 70043.1,
+      "y": 70099.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1129,7 +1129,7 @@
       "k": "ul@singhasari-sources",
       "tag": "ul",
       "x": 32,
-      "y": 70095.8,
+      "y": 70151.9,
       "w": 347,
       "h": 494.3,
       "in": "main@top"
@@ -1138,7 +1138,7 @@
       "k": "footer@singhasari-sources",
       "tag": "footer",
       "x": 32,
-      "y": 70638,
+      "y": 70694.1,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -1147,7 +1147,7 @@
       "k": "h2@singhasari-sources",
       "tag": "h2",
       "x": 32,
-      "y": 70845.2,
+      "y": 70901.3,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -1156,7 +1156,7 @@
       "k": "h3#majapahit-where",
       "tag": "h3",
       "x": 32,
-      "y": 71102.7,
+      "y": 71158.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1165,7 +1165,7 @@
       "k": "h3#majapahit-record",
       "tag": "h3",
       "x": 32,
-      "y": 71335.6,
+      "y": 71391.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1174,7 +1174,7 @@
       "k": "h3#majapahit-height",
       "tag": "h3",
       "x": 32,
-      "y": 71866,
+      "y": 71922.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1183,7 +1183,7 @@
       "k": "h3#majapahit-gap",
       "tag": "h3",
       "x": 32,
-      "y": 72211.1,
+      "y": 72267.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1192,7 +1192,7 @@
       "k": "h3#majapahit-end",
       "tag": "h3",
       "x": 32,
-      "y": 72601.3,
+      "y": 72657.4,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1201,7 +1201,7 @@
       "k": "h3#majapahit-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 73131.7,
+      "y": 73187.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1210,7 +1210,7 @@
       "k": "ul@majapahit-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 73184.4,
+      "y": 73240.5,
       "w": 347,
       "h": 304.5,
       "in": "main@top"
@@ -1219,7 +1219,7 @@
       "k": "h3#majapahit-sources",
       "tag": "h3",
       "x": 32,
-      "y": 73528.8,
+      "y": 73584.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1228,7 +1228,7 @@
       "k": "ul@majapahit-sources",
       "tag": "ul",
       "x": 32,
-      "y": 73581.5,
+      "y": 73637.6,
       "w": 347,
       "h": 543.8,
       "in": "main@top"
@@ -1237,7 +1237,7 @@
       "k": "footer@majapahit-sources",
       "tag": "footer",
       "x": 32,
-      "y": 74173.3,
+      "y": 74229.4,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -1246,7 +1246,7 @@
       "k": "h2@majapahit-sources",
       "tag": "h2",
       "x": 32,
-      "y": 74380.5,
+      "y": 74436.5,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -1255,7 +1255,7 @@
       "k": "h3#demak-where",
       "tag": "h3",
       "x": 32,
-      "y": 74637.9,
+      "y": 74694,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1264,7 +1264,7 @@
       "k": "h3#demak-record",
       "tag": "h3",
       "x": 32,
-      "y": 74842.8,
+      "y": 74898.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1273,7 +1273,7 @@
       "k": "h3#demak-height",
       "tag": "h3",
       "x": 32,
-      "y": 75159.9,
+      "y": 75216,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1282,7 +1282,7 @@
       "k": "h3#demak-gap",
       "tag": "h3",
       "x": 32,
-      "y": 75561.1,
+      "y": 75617.2,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1291,7 +1291,7 @@
       "k": "h3#demak-end",
       "tag": "h3",
       "x": 32,
-      "y": 75979.3,
+      "y": 76035.4,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -1300,7 +1300,7 @@
       "k": "h3#demak-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 76542.5,
+      "y": 76598.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1309,7 +1309,7 @@
       "k": "ul@demak-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 76595.2,
+      "y": 76651.3,
       "w": 347,
       "h": 304.5,
       "in": "main@top"
@@ -1318,7 +1318,7 @@
       "k": "h3#demak-sources",
       "tag": "h3",
       "x": 32,
-      "y": 76939.6,
+      "y": 76995.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1327,7 +1327,7 @@
       "k": "ul@demak-sources",
       "tag": "ul",
       "x": 32,
-      "y": 76992.3,
+      "y": 77048.4,
       "w": 347,
       "h": 494.3,
       "in": "main@top"
@@ -1336,7 +1336,7 @@
       "k": "footer@demak-sources",
       "tag": "footer",
       "x": 32,
-      "y": 77534.6,
+      "y": 77590.7,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -1345,7 +1345,7 @@
       "k": "h2@demak-sources",
       "tag": "h2",
       "x": 32,
-      "y": 77741.8,
+      "y": 77797.8,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -1354,7 +1354,7 @@
       "k": "h3#pajang-where",
       "tag": "h3",
       "x": 32,
-      "y": 77999.2,
+      "y": 78055.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1363,7 +1363,7 @@
       "k": "h3#pajang-record",
       "tag": "h3",
       "x": 32,
-      "y": 78260.2,
+      "y": 78316.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1372,7 +1372,7 @@
       "k": "h3#pajang-height",
       "tag": "h3",
       "x": 32,
-      "y": 78633.3,
+      "y": 78689.4,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1381,7 +1381,7 @@
       "k": "h3#pajang-gap",
       "tag": "h3",
       "x": 32,
-      "y": 79051.5,
+      "y": 79107.6,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1390,7 +1390,7 @@
       "k": "h3#pajang-end",
       "tag": "h3",
       "x": 32,
-      "y": 79413.7,
+      "y": 79469.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1399,7 +1399,7 @@
       "k": "h3#pajang-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 79859.9,
+      "y": 79916,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1408,7 +1408,7 @@
       "k": "ul@pajang-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 79912.6,
+      "y": 79968.7,
       "w": 347,
       "h": 276.4,
       "in": "main@top"
@@ -1417,7 +1417,7 @@
       "k": "h3#pajang-sources",
       "tag": "h3",
       "x": 32,
-      "y": 80229,
+      "y": 80285.1,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1426,7 +1426,7 @@
       "k": "ul@pajang-sources",
       "tag": "ul",
       "x": 32,
-      "y": 80281.7,
+      "y": 80337.8,
       "w": 347,
       "h": 412,
       "in": "main@top"
@@ -1435,7 +1435,7 @@
       "k": "footer@pajang-sources",
       "tag": "footer",
       "x": 32,
-      "y": 80741.7,
+      "y": 80797.8,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
@@ -1444,7 +1444,7 @@
       "k": "h2@pajang-sources",
       "tag": "h2",
       "x": 32,
-      "y": 80948.9,
+      "y": 81005,
       "w": 347,
       "h": 84.1,
       "in": "main@top"
@@ -1453,7 +1453,7 @@
       "k": "h3#mataram-sultanate-where",
       "tag": "h3",
       "x": 32,
-      "y": 81206.4,
+      "y": 81262.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1462,7 +1462,7 @@
       "k": "h3#mataram-sultanate-record",
       "tag": "h3",
       "x": 32,
-      "y": 81624.6,
+      "y": 81680.7,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1471,7 +1471,7 @@
       "k": "h3#mataram-sultanate-height",
       "tag": "h3",
       "x": 32,
-      "y": 82183,
+      "y": 82239.1,
       "w": 347,
       "h": 65.6,
       "in": "main@top"
@@ -1480,7 +1480,7 @@
       "k": "h3#mataram-sultanate-gap",
       "tag": "h3",
       "x": 32,
-      "y": 82420.7,
+      "y": 82476.8,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1489,7 +1489,7 @@
       "k": "h3#mataram-sultanate-end",
       "tag": "h3",
       "x": 32,
-      "y": 82782.8,
+      "y": 82838.9,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1498,7 +1498,7 @@
       "k": "h3#mataram-sultanate-for-the-game",
       "tag": "h3",
       "x": 32,
-      "y": 83341.2,
+      "y": 83397.3,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1507,7 +1507,7 @@
       "k": "ul@mataram-sultanate-for-the-game",
       "tag": "ul",
       "x": 32,
-      "y": 83393.9,
+      "y": 83450,
       "w": 347,
       "h": 304.5,
       "in": "main@top"
@@ -1516,7 +1516,7 @@
       "k": "h3#mataram-sultanate-sources",
       "tag": "h3",
       "x": 32,
-      "y": 83738.4,
+      "y": 83794.5,
       "w": 347,
       "h": 32.8,
       "in": "main@top"
@@ -1525,7 +1525,7 @@
       "k": "ul@mataram-sultanate-sources",
       "tag": "ul",
       "x": 32,
-      "y": 83791.1,
+      "y": 83847.2,
       "w": 347,
       "h": 551.8,
       "in": "main@top"
@@ -1534,7 +1534,7 @@
       "k": "footer@mataram-sultanate-sources",
       "tag": "footer",
       "x": 32,
-      "y": 84390.8,
+      "y": 84446.9,
       "w": 347,
       "h": 67.2,
       "in": "main@top"
