@@ -2949,11 +2949,7 @@ async function forcedStates() {
       " G.units = [];" +
       " G.arr = { hex: G.cities[0].hex, veh: 'horse', ttl: 2, until: 0 };" +
       " window.Path2D = function () { throw new Error('no path'); };" +
-      // The thrower is for the one call that has to survive it, and it comes straight back out:
-      // the frames that run before this state is read keep drawing the board and the globe, and a
-      // globe frame arriving while the thrower is installed ends the run on its own error instead
-      // of measuring the note this state is about.
-      " G.note = ''; drawGame(); window.Path2D = window.__s0[3];",
+      " G.note = ''; drawGame();",
   );
   await settle(g, 400);
   tryRun(
