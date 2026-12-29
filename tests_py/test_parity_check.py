@@ -8,7 +8,11 @@ from contextlib import redirect_stdout
 import pytest
 from conftest import TOOLS, install_fake_chrome, run_script
 
-NODE = {"steps": [0, 1, "a1.000"], "hash": "h"}
+# The hash is the game's state as JSON, which is what both sides send and what the check parses
+# to compare them as data (#108): a bare token here is not a state and cannot be compared.
+STATE = json.dumps({"turn": 1, "gold": 5})
+OTHER = json.dumps({"turn": 9, "gold": 5})
+NODE = {"steps": [0, 1, "a1.000"], "hash": STATE}
 
 
 def page_for(cfg):
@@ -16,11 +20,11 @@ def page_for(cfg):
     if realm == "Broken":
         return {}
     if realm == "Diff":
-        return {"value": {"steps": [0, 9, "a1.000"], "hash": "other"}}
+        return {"value": {"steps": [0, 9, "a1.000"], "hash": OTHER}}
     if realm == "Short":
-        return {"value": {"steps": [0, 1], "hash": "h"}}
+        return {"value": {"steps": [0, 1], "hash": STATE}}
     if realm == "Err":
-        return {"value": {"error": "no realm", "steps": [0, 1, "a1.000"], "hash": "z"}}
+        return {"value": {"error": "no realm", "steps": [0, 1, "a1.000"], "hash": OTHER}}
     return {"value": NODE}
 
 
@@ -60,5 +64,5 @@ def test_differences_are_reported(fake, monkeypatch):
     out = buf.getvalue()
     assert stop.value.code == 1 and "PARITY FAILED (4)" in out
     assert "same Same:1:first:1650 3 steps" in out
-    assert "first step difference at 1" in out and "hash equal: False" in out
+    assert "first step difference at 1" in out and "state equal: False" in out
     assert "first step difference at 2" in out and "no realm" in out
