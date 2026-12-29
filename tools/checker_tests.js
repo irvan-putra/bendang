@@ -5493,11 +5493,11 @@ async function bombadilTests() {
         },
         60,
       ),
-      "5 states, 1 location, 3 Click, 1 Wait, in 60s",
+      "5 states, 1 location (u), 3 Click, 1 Wait, in 60s",
     );
     assert.strictEqual(
       bombadil.summary({ states: 2, actions: [], locations: ["a", "b"] }, 5),
-      "2 states, 2 locations, , in 5s",
+      "2 states, 2 locations (a, b), , in 5s",
     );
   });
 
@@ -5689,7 +5689,7 @@ async function bombadilTests() {
         }),
         0,
       );
-      assert.match(lines.join("\n"), /3 states, 1 location, 2 Click, in 60s/);
+      assert.match(lines.join("\n"), /3 states, 1 location \(u\), 2 Click, in 60s/);
       lines.length = 0;
       assert.strictEqual(
         bombadil.report({ status: "error", reason: "bombadil exited 1" }),

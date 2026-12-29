@@ -401,11 +401,25 @@ function summary(seen, seconds) {
   const kinds = seen.actions
     .map(([name, count]) => count + " " + name)
     .join(", ");
+  // Which pages it reached, not only how many: a green run over four pages is a different claim
+  // from a green run over the whole site, and the count alone could not tell them apart.
+  const where = seen.locations.length
+    ? " (" +
+      seen.locations
+        .slice(0, 12)
+        .map((u) => String(u).replace(/^https?:\/\/[^/]+/, ""))
+        .join(", ") +
+      (seen.locations.length > 12
+        ? ", and " + (seen.locations.length - 12) + " more"
+        : "") +
+      ")"
+    : "";
   return (
     seen.states +
     " states, " +
     seen.locations.length +
     (seen.locations.length === 1 ? " location" : " locations") +
+    where +
     ", " +
     kinds +
     ", in " +
