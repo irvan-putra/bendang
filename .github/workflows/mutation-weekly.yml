@@ -140,11 +140,15 @@ jobs:
           else
             node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY" --job-start "$JOB_START" --stryker-log "$STRYKER_LOG"
           fi
-      - name: Keep the report
-        if: always()
+      - name: Keep the report, when the run made one
+        # Same reason as the coverage report above (29 December 2026): if: always() with
+        # if-no-files-found: warn reported success having uploaded nothing when the report step
+        # before it produced no file. The condition is the file itself, so the step either keeps a
+        # report or does not run, and never claims a success it did not have.
+        if: always() && hashFiles('reports/mutation/weekly.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: mutation-weekly-report
           path: reports/mutation/weekly.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30

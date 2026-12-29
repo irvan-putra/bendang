@@ -380,13 +380,19 @@ jobs:
       # an arm means re-reading the source. Uploading it changes no gate: it publishes a file the
       # merge already writes. if: always(), so a failing gate still hands over the data that
       # explains it.
-      - name: Upload the merged coverage report
-        if: always()
+      - name: Upload the merged coverage report, when the merge made one
+        # The condition is the file, not "always" (29 December 2026). With if: always() and
+        # if-no-files-found: warn this step reported success having uploaded nothing whenever the
+        # report was refused above and the merge never ran - a green step that did nothing, the
+        # same shape as a recorder that passes while recording nothing. It is still optional, so
+        # it is not an error; it simply does not run when there is no file to keep, and its name
+        # says so.
+        if: always() && hashFiles('coverage/json/coverage-final.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: coverage-merged-json
           path: coverage/json/coverage-final.json
-          if-no-files-found: warn
+          if-no-files-found: error
       # The merged JavaScript figures had no recorder at all: the checks job records the Python half,
       # and this job merged the slices and judged them without ever writing a point. The run id gets
       # a suffix so the two points from one run cannot hide each other, the way cetakan's do.
