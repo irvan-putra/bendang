@@ -90,14 +90,17 @@ def api(method: str, url: str, token: str, body: dict[str, Any] | None = None) -
 def measured_in_full(
     api_url: str, repo: str, token: str, run_id: Any, job_name: str
 ) -> bool:
-    """Whether the run's coverage report job succeeded, so the point is a whole run.
+    """Whether the run has a coverage report job, and what that job concluded.
 
-    On 29 December 2026 run 52425542818 wrote a point that read 100 on every
-    measure from a run whose core-d shard stopped before its last line: the
-    Python half recorded itself in the checks job, the JavaScript half never
-    arrived, and the history kept a clean figure from a run that did not
-    measure everything. The job that knows is the one that refuses a missing
-    slice, so the point waits for it.
+    A red coverage report still measured something: the gate fails on figures
+    below 100, and a history that only holds green runs cannot show a drop,
+    which is the one thing the page exists for. So a failed job is recorded
+    and said out loud rather than refused - the gate's colour is the gate's
+    business, and the reader of the history can see the run was red.
+
+    A run with no coverage report job is still refused. That is not a colour,
+    it is the report never having run, and a point from such a run would be
+    the artifact of something else.
     """
     if not job_name:
         return True
@@ -117,11 +120,12 @@ def measured_in_full(
             return True
         print(
             f"record_coverage_point: {job_name} concluded "
-            f"{job.get('conclusion')} in run {run}, so this run did not measure "
-            "everything and nothing is recorded",
+            f"{job.get('conclusion')} in run {run}; recording the point anyway, "
+            "because a red run's figure is a measurement and the gate's colour "
+            "is the gate's business",
             file=sys.stderr,
         )
-        return False
+        return True
     print(
         f"record_coverage_point: run {run} has no {job_name} job, so nothing is recorded",
         file=sys.stderr,

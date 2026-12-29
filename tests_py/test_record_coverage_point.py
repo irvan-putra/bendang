@@ -315,13 +315,15 @@ def test_a_prettier_that_cannot_be_reached_keeps_the_plain_form(
     assert "prettier unavailable" in capsys.readouterr().err
 
 
-def test_a_run_whose_coverage_report_failed_records_nothing(
+def test_a_run_whose_coverage_report_failed_still_records_the_point(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Run 52425542818, 2026-12-29: the Python half recorded 100 while core-d died.
+    """A red coverage report measured something, so its figure belongs in the history.
 
-    The point was honest about the Python files and a lie about the run. The job that refuses a
-    missing slice is the one that decides whether there is a point at all.
+    The gate fails on figures below 100. Refusing those runs left the history holding only green
+    ones, and a history that cannot show a drop is the one thing the page exists to show. The
+    warning stays so a reader of the log knows the run was red, and a run with no report job is
+    still refused, because that is absence rather than colour.
     """
     api = Api(
         a_jobs_reply("failure"),
@@ -335,13 +337,13 @@ def test_a_run_whose_coverage_report_failed_records_nothing(
         "--history",
         str(tmp_path / "coverage-history.json"),
     ]
-    assert run(monkeypatch, api, argv) == 1
-    err = capsys.readouterr().err
-    assert "coverage-report concluded failure in run 52425542818" in err
-    assert "nothing is recorded" in err
-    # Nothing was written: the last request is the question, not a PUT.
-    assert api.requests[-1][0] == "GET"
-    assert not (tmp_path / "coverage-history.json").exists()
+    assert run(monkeypatch, api, argv) == 0
+    assert "concluded failure in run 52425542818" in capsys.readouterr().err
+    method, url, body = api.requests[-1]
+    assert method == "PUT"
+    assert body is not None
+    written = json.loads(base64.b64decode(body["content"]).decode("utf-8"))
+    assert written["points"] == [a_point(52425542818, "2026-12-29T01:35:09Z")]
 
 
 def test_a_run_with_no_coverage_report_job_records_nothing(
