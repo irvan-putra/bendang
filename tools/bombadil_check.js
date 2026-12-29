@@ -32,6 +32,10 @@ const BASE = "site";
 const BIN = path.join(".tools", "bin", "bombadil");
 const TRACE = path.join(".tools", "bombadil", "trace.bin");
 const DEFAULT_SECONDS = 60;
+// How long each page in the fixed list gets. The list is every page the site publishes, so the run
+// is a claim about the whole site instead of a sample of it: 60 seconds of random exploration said
+// "the pages it reached were fine" and could not say which pages those were (#4, 29 December 2026).
+const PAGE_SECONDS = 8;
 // How long after bombadil's own time limit the check stops waiting for it. Bombadil stops itself
 // at --time-limit; this is the backstop for a wedged browser, so a run cannot hold a job open.
 const GRACE_SECONDS = 120;
@@ -336,6 +340,8 @@ async function main(o) {
   const server = await o.serve(path.join(root, BASE));
   let ran;
   try {
+    if (o.pages && o.pages.length)
+      return await eachPage(o, { bin, trace, root, server });
     ran = await o.run({
       bin,
       url: server.url,
@@ -391,6 +397,92 @@ async function main(o) {
 }
 
 /**
+ * Every page the site publishes, as the path the local server answers it on: index.html becomes
+ * "/", notes/x/index.html becomes "/notes/x/". A repository with no site/ has no pages.
+ * @param {string} root
+ * @returns {string[]}
+ */
+function pageList(root) {
+  const base = path.join(root, BASE);
+  if (!fs.existsSync(base)) return [];
+  const out = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const at = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(at);
+      else if (entry.name.endsWith(".html")) {
+        const rel = path.relative(base, at).split(path.sep).join("/");
+        out.push(
+          "/" +
+            (rel.endsWith("index.html")
+              ? rel.slice(0, -"index.html".length)
+              : rel),
+        );
+      }
+    }
+  };
+  walk(base);
+  return out.sort();
+}
+
+/**
+ * The fixed list, one bombadil run per page, so the report can name the page a property was
+ * broken on and the pages it could not drive at all.
+ * @param {object} o the same injection main takes
+ * @param {{bin: string, trace: string, root: string, server: {url: string}}} c
+ * @returns {Promise<object>}
+ */
+async function eachPage(o, c) {
+  const rows = [];
+  for (const page of o.pages) {
+    const url = c.server.url.replace(/\/$/, "") + page;
+    const ran = await o.run({
+      bin: c.bin,
+      url,
+      seconds: o.seconds,
+      trace: c.trace,
+      cwd: c.root,
+      env: o.env,
+    });
+    const json = o.readTrace(c.root, c.bin);
+    const found = json ? violations(json) : [];
+    const seen = json
+      ? explored(json)
+      : { states: 0, actions: [], locations: [] };
+    rows.push({
+      page,
+      url,
+      states: seen.states,
+      found,
+      code: ran.code,
+      output: ran.output,
+    });
+  }
+  const broken = rows.filter(
+    (r) => r.found.length || (r.code !== 0 && r.code !== 2),
+  );
+  if (broken.length)
+    return {
+      status: "violation",
+      violations: broken.flatMap((r) =>
+        r.found.length
+          ? r.found
+          : [{ property: "bombadil exited " + r.code, url: r.url }],
+      ),
+      pages: rows,
+      seconds: o.seconds,
+      trace: c.trace,
+      url: c.server.url,
+    };
+  // A page bombadil never got a state out of was not driven, and counting it as fine is the
+  // sample problem in a different shape: it is named, and the run is red.
+  const unreached = rows.filter((r) => !r.states);
+  if (unreached.length)
+    return { status: "unreached", pages: rows, unreached, seconds: o.seconds };
+  return { status: "pages", pages: rows, seconds: o.seconds };
+}
+
+/**
  * What one run explored, in one line: the count and the kinds of action are what makes a green
  * run different from a run that drove nothing.
  * @param {Explored} seen
@@ -441,6 +533,31 @@ function report(r) {
   if (r.status === "error") {
     console.log("bombadil check: " + r.reason);
     if (r.output) console.log(r.output.trimEnd());
+    return 1;
+  }
+  if (r.status === "pages") {
+    const rows = r.pages || [];
+    const states = rows.reduce((n, one) => n + (one.states || 0), 0);
+    console.log(
+      "bombadil check: " +
+        rows.length +
+        " page(s) driven, " +
+        states +
+        " states, in " +
+        (r.seconds || 0) +
+        "s per page: " +
+        rows.map((one) => one.page || "/").join(", "),
+    );
+    return 0;
+  }
+  if (r.status === "unreached") {
+    const names = (r.unreached || []).map((one) => one.page || "/");
+    console.log(
+      "bombadil check: " +
+        names.length +
+        " page(s) could not be driven, so nothing was measured on them: " +
+        names.join(", "),
+    );
     return 1;
   }
   if (r.status === "pass") {
@@ -519,10 +636,18 @@ async function serveOnly(argv, root, start) {
  */
 async function entry(argv, o) {
   if (argv.includes("--serve")) return serveOnly(argv, o.root, o.serve);
+  // The list is the default: a run that says what it drove. --origin keeps the old shape, one
+  // origin explored for --seconds, for a machine that cannot afford the list.
+  const pages = argv.includes("--origin") ? null : pageList(o.root);
   return report(
     await main(
       Object.assign({}, o, {
-        seconds: flag(argv, "--seconds", DEFAULT_SECONDS),
+        seconds: flag(
+          argv,
+          "--seconds",
+          pages && pages.length ? PAGE_SECONDS : DEFAULT_SECONDS,
+        ),
+        pages,
       }),
     ),
   );
@@ -558,6 +683,8 @@ module.exports = {
   fileFor,
   flag,
   main,
+  eachPage,
+  pageList,
   readTrace,
   report,
   run,

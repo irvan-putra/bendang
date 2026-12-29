@@ -5501,6 +5501,58 @@ async function bombadilTests() {
     );
   });
 
+  await t("bombadil_check drives every page in the fixed list", async () => {
+    const dir = tmp();
+    fs.mkdirSync(path.join(dir, "site", "notes", "one"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "site", "index.html"), "<html></html>");
+    fs.writeFileSync(
+      path.join(dir, "site", "notes", "one", "index.html"),
+      "<html></html>",
+    );
+    fs.writeFileSync(path.join(dir, "site", "plain.html"), "<html></html>");
+    assert.deepStrictEqual(bombadil.pageList(dir), [
+      "/",
+      "/notes/one/",
+      "/plain.html",
+    ]);
+    const asked = [];
+    const r = await bombadil.main(
+      bombadilOpts(dir, {
+        pages: bombadil.pageList(dir),
+        run: async (o) => {
+          asked.push(o.url);
+          return { code: 0, output: "", timedOut: false };
+        },
+        readTrace: () =>
+          traceJson([traceState(0, null, "http://127.0.0.1:4321/")]),
+      }),
+    );
+    assert.strictEqual(r.status, "pages");
+    assert.deepStrictEqual(asked, [
+      "http://127.0.0.1:4321/",
+      "http://127.0.0.1:4321/notes/one/",
+      "http://127.0.0.1:4321/plain.html",
+    ]);
+  });
+
+  await t("bombadil_check names a page it could not drive", async () => {
+    const dir = tmp();
+    const r = await bombadil.main(
+      bombadilOpts(dir, {
+        pages: ["/", "/gone/"],
+        // Both runs exit cleanly and neither leaves a trace, which is what "drove nothing" looks
+        // like: the run has to say so rather than count the page as fine.
+        run: async () => ({ code: 0, output: "", timedOut: false }),
+        readTrace: () => "",
+      }),
+    );
+    assert.strictEqual(r.status, "unreached");
+    assert.deepStrictEqual(
+      (r.unreached || []).map((one) => one.page),
+      ["/", "/gone/"],
+    );
+  });
+
   await t(
     "bombadil_check says a repository with no site has nothing to drive",
     async () => {
@@ -5689,7 +5741,10 @@ async function bombadilTests() {
         }),
         0,
       );
-      assert.match(lines.join("\n"), /3 states, 1 location \(u\), 2 Click, in 60s/);
+      assert.match(
+        lines.join("\n"),
+        /3 states, 1 location \(u\), 2 Click, in 60s/,
+      );
       lines.length = 0;
       assert.strictEqual(
         bombadil.report({ status: "error", reason: "bombadil exited 1" }),
