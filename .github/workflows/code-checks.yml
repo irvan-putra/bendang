@@ -373,7 +373,11 @@ jobs:
         with:
           name: coverage-python
           path: coverage
-      - name: Merge the coverage slices into one report
+      # The name says both things it does, because a red here is usually the gate and not the
+      # merge, and a label that says only "merge" sent one reader looking for a merge failure that
+      # never happened (29 December 2026). coverage_merge.sh merges the slices and then runs
+      # coverage_gate.sh over the merged report, so the gate's own line lands in this step.
+      - name: Merge the coverage slices into one report, and run the gate over it
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
       # The merged report is what the gate reads. Until it is published, the only thing anyone
       # outside the runner can see is the line-level open-branch list the merge prints, so naming
