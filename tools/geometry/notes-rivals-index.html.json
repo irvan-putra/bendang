@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 14,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 42.1,
@@ -28,166 +28,166 @@
       "in": null
     },
     {
-      "k": "nav#1",
+      "k": "nav@top",
       "tag": "nav",
       "x": 14,
       "y": 98.1,
       "w": 383,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@top",
       "tag": "h1",
       "x": 14,
       "y": 151.2,
       "w": 383,
       "h": 31.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#1",
+      "k": "h2#now",
       "tag": "h2",
       "x": 14,
       "y": 217.7,
       "w": 383,
       "h": 35.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#2",
+      "k": "h2#what-is-in-the-game-now-v0-9-282",
       "tag": "h2",
       "x": 14,
       "y": 562.7,
       "w": 383,
       "h": 35.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@what-is-in-the-game-now-v0-9-282",
       "tag": "ul",
       "x": 27,
       "y": 646.3,
       "w": 357,
       "h": 528.8,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#3",
+      "k": "h2#m-rivals-record",
       "tag": "h2",
       "x": 14,
       "y": 1240.3,
       "w": 383,
       "h": 71.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#1",
+      "k": "h3#rivals-record-now",
       "tag": "h3",
       "x": 14,
       "y": 1333.9,
       "w": 383,
       "h": 27.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#2",
+      "k": "h3#s1-towns-rivals-beyond-the-capital",
       "tag": "h3",
       "x": 14,
       "y": 1713.3,
       "w": 383,
       "h": 27.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#1",
+      "k": "table@s1-towns-rivals-beyond-the-capital",
       "tag": "table",
       "x": 27,
       "y": 2029.3,
       "w": 357,
       "h": 1249.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#3",
+      "k": "h3#s2-height-windows-from-documented-attacks",
       "tag": "h3",
       "x": 14,
       "y": 3600.6,
       "w": 383,
       "h": 55.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#2",
+      "k": "table@s2-height-windows-from-documented-attacks",
       "tag": "table",
       "x": 27,
       "y": 3860,
       "w": 357,
       "h": 1886.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#4",
+      "k": "h3#s3-conflict-cards-the-notes-already-support",
       "tag": "h3",
       "x": 14,
       "y": 5956.2,
       "w": 383,
       "h": 55.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#2",
+      "k": "ul@s3-conflict-cards-the-notes-already-support",
       "tag": "ul",
       "x": 27,
       "y": 6058.4,
       "w": 357,
       "h": 741.2,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#5",
+      "k": "h3#s4-new-events-checked-against-outside-sources",
       "tag": "h3",
       "x": 14,
       "y": 6981.1,
       "w": 383,
       "h": 55.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#3",
+      "k": "ul@s4-new-events-checked-against-outside-sources",
       "tag": "ul",
       "x": 27,
       "y": 7083.3,
       "w": 357,
       "h": 1173.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#6",
+      "k": "h3#rivals-record-your-picks",
       "tag": "h3",
       "x": 14,
       "y": 8466.9,
       "w": 383,
       "h": 27.7,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#4",
+      "k": "h2#m-fog-of-war",
       "tag": "h2",
       "x": 14,
       "y": 9078.3,
       "w": 383,
       "h": 35.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "footer#1",
+      "k": "footer@m-fog-of-war",
       "tag": "footer",
       "x": 14,
       "y": 9902.9,
       "w": 383,
       "h": 88.3,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }

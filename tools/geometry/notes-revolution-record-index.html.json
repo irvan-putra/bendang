@@ -10,7 +10,7 @@
   "covers": [],
   "boxes": [
     {
-      "k": "header#1",
+      "k": "header@top",
       "tag": "header",
       "x": 0,
       "y": 0,
@@ -19,7 +19,7 @@
       "in": null
     },
     {
-      "k": "main#1",
+      "k": "main@top",
       "tag": "main",
       "x": 0,
       "y": 28.1,
@@ -28,157 +28,157 @@
       "in": null
     },
     {
-      "k": "nav#1",
+      "k": "nav@top",
       "tag": "nav",
       "x": 14,
       "y": 66.1,
       "w": 383,
       "h": 23.1,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h1#1",
+      "k": "h1@top",
       "tag": "h1",
       "x": 14,
       "y": 119.2,
       "w": 383,
       "h": 27.6,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#1",
+      "k": "h2#r-table",
       "tag": "h2",
       "x": 14,
       "y": 830.6,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "table#1",
+      "k": "table@r-table",
       "tag": "table",
       "x": 14,
       "y": 873.1,
       "w": 383,
       "h": 2125.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#2",
+      "k": "h2#r-detail",
       "tag": "h2",
       "x": 14,
       "y": 3034.9,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#3",
+      "k": "h2#r-thin",
       "tag": "h2",
       "x": 14,
       "y": 5405.6,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#1",
+      "k": "ul@r-thin",
       "tag": "ul",
       "x": 14,
       "y": 5448.1,
       "w": 383,
       "h": 385.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#4",
+      "k": "h2#r-kutai-date",
       "tag": "h2",
       "x": 14,
       "y": 5869.5,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#5",
+      "k": "h2#decisions",
       "tag": "h2",
       "x": 14,
       "y": 6361.5,
       "w": 383,
       "h": 26.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#2",
+      "k": "ul@decisions",
       "tag": "ul",
       "x": 14,
       "y": 6499.2,
       "w": 383,
       "h": 132,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h2#6",
+      "k": "h2#war-shape",
       "tag": "h2",
       "x": 14,
       "y": 6667.1,
       "w": 383,
       "h": 52.5,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#1",
+      "k": "h3#tension",
       "tag": "h3",
       "x": 14,
       "y": 6939,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#2",
+      "k": "h3#options",
       "tag": "h3",
       "x": 14,
       "y": 7699.1,
       "w": 383,
       "h": 30.9,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#3",
+      "k": "ul@options",
       "tag": "ul",
       "x": 26,
       "y": 8358.8,
       "w": 359,
       "h": 174.3,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#4",
+      "k": "ul@options/2",
       "tag": "ul",
       "x": 26,
       "y": 9041,
       "w": 359,
       "h": 649.4,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "ul#5",
+      "k": "ul@options/3",
       "tag": "ul",
       "x": 26,
       "y": 10170.2,
       "w": 359,
       "h": 491,
-      "in": "main#1"
+      "in": "main@top"
     },
     {
-      "k": "h3#3",
+      "k": "h3#kutai-date",
       "tag": "h3",
       "x": 14,
       "y": 10707.9,
       "w": 383,
       "h": 61.8,
-      "in": "main#1"
+      "in": "main@top"
     }
   ]
 }
