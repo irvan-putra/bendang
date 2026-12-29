@@ -149,9 +149,7 @@ class History(unittest.TestCase):
         self.assertEqual(cpt.main(argv), 0)
         point = json.load(open(self.history))["points"][0]
         self.assertEqual(point["excluded"], 10)
-        self.assertEqual(
-            point["excluded_list"], "tools/unreachable_ranges.json"
-        )
+        self.assertEqual(point["excluded_list"], "tools/unreachable_ranges.json")
 
     def test_main_refuses_without_a_report(self):
         self.assertEqual(cpt.main(["--history", self.history, "--run-id", "1"]), 2)
