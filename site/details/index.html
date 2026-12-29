@@ -664,38 +664,45 @@
       </h2>
       <ul>
         <li>
-          Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS (US
-          government data, public domain). The fish rule is a flat figure per
-          coast hex rather than a per-tile catch; its scale is checked against
-          FAO's national capture total for Indonesia (7.81 million tonnes,
-          2024), published under CC BY 4.0 and read under
+          Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS.
+          USGS data, public domain per
+          <a
+            href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+            >USGS's copyrights page</a
+          >; the MRDS page itself states no licence.
+        </li>
+        <li>
+          Fish: the rule is a flat +1 money per coast hex rather than a per-tile
+          catch; its scale is checked against FAO's national capture total for
+          Indonesia (7.81 million tonnes, 2024), published under CC BY 4.0 and
+          read under
           <a href="https://www.fao.org/contact-us/terms/db-terms-of-use/en/"
             >FAO's terms of use</a
-          >.
+          >, which bar use in promoting a commercial product. Sea Around Us (CC
+          BY-NC 4.0, non-commercial only) was reviewed for a per-tile catch and
+          is not used: its cell data could not be downloaded and nothing from it
+          ships.
         </li>
         <li>
           River data from
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>,
           &copy; OpenStreetMap contributors, ODbL 1.0 (Open Data Commons Open
-          Database License), for Sulawesi, Maluku and Nusa Tenggara. The derived
-          river file is <code>site/data-rivers-osm.js</code>, offered under the
-          ODbL with that credit and licence line at the top of the file. The
-          game's own code and its other data files are not derived from
-          OpenStreetMap and are not under that licence; the share-alike covers
-          the river database and what is built from it.
+          Database License), for Sulawesi, Maluku and Nusa Tenggara: a per-hex
+          river table, <code>site/data-rivers-osm.js</code>, offered under the
+          ODbL with that credit and licence line at the top of the file. No page
+          loads it yet (bendang
+          <a href="https://github.com/irvan-putra/bendang/issues/98">#98</a>);
+          the rivers drawn on the map are Natural Earth's. The game's own code
+          and its other data files are not derived from OpenStreetMap and are
+          not under that licence; the share-alike covers the river database and
+          what is built from it.
         </li>
         <li>
-          Antarctic and Arctic edge shares (data page; the game uses only the +1
-          money for the station coast, no data file): SCAR Antarctic Digital
-          Database, British Antarctic Survey, CC BY 4.0 (rock outcrop v7.10,
-          coastline v7.12), and Natural Earth land and glaciated areas, public
-          domain.
-        </li>
-        <li>
-          Land cover: &copy;
-          <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021,
-          CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed
-          by the ESA WorldCover consortium. Sampled per hex.
+          Rivers drawn on the map and the world outline:
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public
+          domain. The map's rivers are Natural Earth's 10 m set, plus seven
+          traced by hand from towns and river mouths, approximate and
+          unverified.
         </li>
         <li>
           Elevation:
@@ -705,12 +712,32 @@
           (terrarium tiles, zoom 8). Global GMTED2010 and SRTM terrain data
           courtesy of the U.S. Geological Survey; global ETOPO1 terrain data,
           U.S. National Oceanic and Atmospheric Administration. Used for the
-          flat, hill and mountain classes and the 3D view.
+          flat, hill and mountain classes and the 3D view. World tiles outside
+          Indonesia take their mean elevation from
+          <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+            >ETOPO 2022</a
+          >
+          (60 arc-second, NOAA NCEI, CC0 1.0, doi:10.25921/fd45-gt74), which
+          builds their yields in <code>site/data-world-yields.js</code>.
         </li>
         <li>
-          Rivers and the world outline:
-          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public
-          domain.
+          Land cover: &copy;
+          <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021,
+          CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed
+          by the ESA WorldCover consortium. Sampled per hex and per world tile.
+        </li>
+        <li>
+          Polar shares: SCAR Antarctic Digital Database, British Antarctic
+          Survey / NERC EDS UK Polar Data Centre, CC BY 4.0 (rock outcrop v7.10,
+          coastline v7.12), and Natural Earth land and glaciated areas, public
+          domain. They measure how much polar coast exists and build the world
+          tiles' yields in <code>site/data-world-yields.js</code>, which the
+          game loads; the shares are in
+          <a
+            href="https://github.com/irvan-putra/bendang/blob/main/docs/world-tile-shares.md"
+            >docs/world-tile-shares.md</a
+          >. The station's own numbers are <code>site/antarctic.js</code>, fixed
+          settings of 7 December 2026, and carry no source data.
         </li>
         <li id="border-credit">
           Borders on Realms over time and the play map:
@@ -721,6 +748,18 @@
           <a
             href="https://github.com/irvan-putra/bendang/blob/main/docs/borders-notice.md"
             >docs/borders-notice.md</a
+          >.
+        </li>
+        <li>
+          Who holds a far tile: the dated peoples layer of
+          <a href="https://historitory.com/">historitory.com</a>'s atlas (v3,
+          build 6f85772c75c5), which is historical-basemaps by A. Ourednik,
+          GPL-3.0, modified. The derived table is
+          <code>site/data-far-holders.js</code>, distributed under GPL-3.0, with
+          the source, the changes and the licence in
+          <a
+            href="https://github.com/irvan-putra/bendang/blob/main/docs/far-holders-notice.md"
+            >docs/far-holders-notice.md</a
           >.
         </li>
         <li>
@@ -750,9 +789,9 @@
           CC BY 3.0 IGO. Simplified for the map.
         </li>
         <li>
-          Regency area: Kemendagri figures via the MIT-licensed
+          Regency area and population: Kemendagri figures via the MIT-licensed
           <a href="https://github.com/cahyadsn/wilayah">cahyadsn/wilayah</a>
-          file.
+          file; regency PDRB from the BPS regency tables.
         </li>
         <li>
           Province population, area, density and PDRB: figures published by BPS,
@@ -780,6 +819,18 @@
           ours, an estimate on top of HYDE and not a second measurement of it.
         </li>
         <li>
+          Names on tiles outside Indonesia:
+          <a href="https://www.geonames.org/">GeoNames</a>, CC BY, credited with
+          a link to geonames.org as its terms ask, for 23,990 tiles; Wikidata,
+          CC0 1.0, for 11. A tile with no documented place carries an invented
+          name, labelled invented on the map.
+        </li>
+        <li>
+          Rail and road segments: no source is recorded for the year or the
+          route of any row, and the note that was meant to carry them no longer
+          does. Each row joins two town centres, rounded, not a surveyed track.
+        </li>
+        <li>
           How many times the land's multiplier is applied: a tile's own yield is
           floored at 1, multiplied by the land's modifier once, and once more
           for each unit it gives above that floor where the modifier is a gain -
@@ -791,7 +842,23 @@
         </li>
         <li>
           Era text: public histories (Wikipedia and the sources it cites),
-          rewritten in our own words. Wikipedia text is CC BY-SA.
+          rewritten in our own words. Wikipedia text is CC BY-SA 4.0.
+        </li>
+        <li>
+          Licence texts: CC BY 4.0 at
+          <a href="https://creativecommons.org/licenses/by/4.0/"
+            >creativecommons.org/licenses/by/4.0</a
+          >, CC BY 3.0 IGO at
+          <a href="https://creativecommons.org/licenses/by/3.0/igo/"
+            >creativecommons.org/licenses/by/3.0/igo</a
+          >, CC0 1.0 at
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/"
+            >creativecommons.org/publicdomain/zero/1.0</a
+          >, ODbL 1.0 at
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/"
+            >opendatacommons.org/licenses/odbl/1-0</a
+          >. GPL-3.0's text sits beside the far-holder notice, in
+          <code>docs/gpl-3.0.txt</code>.
         </li>
       </ul>
       <p
