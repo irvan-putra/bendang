@@ -6967,7 +6967,9 @@ t("a realm with no voyages on its record sails none and is not held up", () => {
   assert.ok(!o.none, "every realm states a voyage, so nothing was tested");
   assert.ok(
     o.empty > 0,
-    "no turn on " + o.id + " fell through the voyage block, so the empty table was never asked",
+    "no turn on " +
+      o.id +
+      " fell through the voyage block, so the empty table was never asked",
   );
   assert.strictEqual(
     o.docDone,

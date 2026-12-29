@@ -440,9 +440,9 @@ t(
         vm.runInContext("RIVERPTS.length", ctx2) > 0,
         "the file the default path wrote carries no river points",
       );
-      } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   },
 );
 
