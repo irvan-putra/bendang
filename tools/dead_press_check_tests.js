@@ -294,15 +294,28 @@ const STEP = (over) =>
     }
   });
 
-  await t("the digest asks the game for the opening arc's step", () => {
+  await t("the digest does not read the opening arc's step", () => {
     dead.replay("Kutai", [STEP()], fakeCore([CARD()]));
-    // The arc's ten cards are the first ten turns of a realm and most of them move nothing else,
-    // so a digest that leaves the arc out calls every one of them a dead press. This is the line
-    // that keeps it in the list, whatever else the list grows.
+    // An arc beat is compared on what it does to the realm, not on the arc having moved on. Reading
+    // the arc here made the check blind to the one thing it is for: a beat whose option changes
+    // nothing still read as a change because the arc had advanced (bendang #103).
     assert.ok(
-      String(fakeCore.asked).includes("JSON.stringify(G.arc || null)"),
-      "the compared digest does not read G.arc: " + fakeCore.asked,
+      !String(fakeCore.asked).includes("G.arc"),
+      "the compared digest still reads G.arc: " + fakeCore.asked,
     );
+  });
+
+  await t("an opening beat that moves nothing is a dead press", () => {
+    // The same card, once moving the realm and once not: only the arc moves in the second, and the
+    // arc is not compared, so the press is reported.
+    const alive = dead.replay("Kutai", [STEP()], fakeCore([CARD()]));
+    assert.deepStrictEqual(alive.dead, []);
+    const deadOne = dead.replay(
+      "Kutai",
+      [STEP()],
+      fakeCore([CARD({ dead: true })]),
+    );
+    assert.strictEqual(deadOne.dead.length, 1);
   });
 
   await t("the scripted core refuses a question it was not written for", () => {
