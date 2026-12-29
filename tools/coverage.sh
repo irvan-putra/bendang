@@ -300,6 +300,7 @@ node tools/check_page_refs_tests.js
 # The build tools' destination, both arms: the file the site loads and the one a check gives.
 node tools/build_tools_tests.js
 node tools/deploy_tip_check_tests.js
+node tools/deploy_gate_check_tests.js
 node tools/crawl_live_tests.js
 # The far-founding playthrough: its tests run both arms against a stand-in simulator, and the
 # script itself at zero games, which is the real simulator and no waiting.

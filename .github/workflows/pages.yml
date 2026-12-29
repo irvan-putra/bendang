@@ -123,12 +123,52 @@ jobs:
           echo "deploy=true" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+      # A notes-only push should not wait for the game's tests, and a red notes check should not be
+      # able to stop the game's publish (Irvan, 29 December 2026, #121). Notes are most of what
+      # lands on a quiet day, so the slow path was the common path.
+      #
+      # tools/deploy_gate_check.js answers whether this tip has to run them. The game's file list
+      # comes from tools/version_guard_check.js rather than from a second list here, so the two
+      # cannot drift apart, and tools/ counts with the game: a check that changed is a check that
+      # has to be shown to work.
+      - name: Whether this tip has to run the game's tests
+        id: gate
+        if: steps.publishable.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          # The look-back walks history, and this checkout can be one commit deep when the run is
+          # for the tip. A clone that cannot see the commit before the tip finds no look-back and
+          # runs the tests, which is the safe answer and the slow one, so ask for the history.
+          git fetch --no-tags --unshallow origin main 2>/dev/null || git fetch --no-tags --depth=200 origin main
+          node tools/deploy_gate_check.js --head "$(git rev-parse HEAD)"
+      # The hole that skip would open: a docs commit on top of a game commit whose own Code checks
+      # never passed. The step above writes the last commit that touched the game or the tools;
+      # this one asks GitHub what its Code checks did and hands the answer back to the same script,
+      # which runs the tests unless the answer is success.
+      - name: Did the last game commit's own Code checks pass
+        id: gate-answer
+        if: steps.publishable.outputs.deploy == 'true' && steps.gate.outputs.last != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last="${{ steps.gate.outputs.last }}"
+          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$last&per_page=50" \
+            --jq '[.workflow_runs[] | select(.name == "Code checks")] | sort_by(.created_at) | last | .conclusion // "none"')
+          echo "The last commit that touched the game or the tools is $last, and its Code checks were $conclusion."
+          node tools/deploy_gate_check.js --head "$(git rev-parse HEAD)" --last "$last" --conclusion "$conclusion"
       # The golden-path walk is part of the unit tests and gates this deploy: a documented
       # choice that is disabled or unusable fails here, before the artifact is built or
       # uploaded, so a failing walk stops the deploy. Irvan asked for that on 11 December 2026.
       # SKIP_GOLDEN_WALK is not set on purpose; do not add it back.
+      #
+      # The skip is only ever the two steps above saying so: a tip that touches the game runs
+      # these tests exactly as it did, and so does a notes tip whose last game commit is not green.
       - name: Run the rules tests and the golden-path walk
-        if: steps.publishable.outputs.deploy == 'true'
+        if: >-
+          steps.publishable.outputs.deploy == 'true' &&
+          steps.gate.outputs.tests != 'false' &&
+          steps.gate-answer.outputs.tests != 'false'
         run: node tools/unit_tests.js
       # The version label is generated here, into the tree this run uploads, rather than committed
       # (Irvan, 25 December 2026: "i prefer the pipeline run it if that means fewer check. Something
