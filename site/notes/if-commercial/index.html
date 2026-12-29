@@ -227,38 +227,7 @@
           this is legal advice.
         </p>
       </div>
-      <div class="card">
-        <p><b>Short version if Bendang went commercial.</b></p>
-        <ul>
-          <li>
-            Usable now, replace if sold: FAO GAEZ and Sea Around Us fish catch
-            (both non-commercial; Bendang is non-commercial today). River line
-            options: HydroRIVERS is free for commercial use under the HydroSHEDS
-            version 1 licence (read: the HydroRIVERS product page and technical
-            document; the licence agreement text itself I read only as a copy
-            reproduced in another project's notices, because the official PDF
-            text did not include the appendix). Conditions in that licence: the
-            data may only be distributed built into a derived work, never as a
-            stand-alone data product, end users must be under a licence at least
-            as protective, and a fixed WWF attribution text is required. A
-            public repo or page that carries the raw or lightly simplified river
-            lines could count as stand-alone distribution, so it needs a
-            decision before use. OpenStreetMap waterways are ODbL (credit, with
-            conditions on sharing derived databases). Seven GAEZ files were
-            downloaded on 7 Dec 2026 for a test only; they are not in the repo
-            and not used.
-          </li>
-          <li>
-            Needs a check first: the BPS, Databoks, Ministry of Agriculture and
-            Kemendagri figures, the original Indonesian boundary data, the
-            Mapzen terrain tiles terms, the GitHub Pages terms.
-          </li>
-          <li>
-            Fine with a credit: ESA WorldCover, HYDE, geoBoundaries, ETOPO,
-            Natural Earth, VIIRS, the Kummu GDP data.
-          </li>
-        </ul>
-      </div>
+
       <h2 id="data">
         Data in the game today<button
           class="permalink"
@@ -305,6 +274,22 @@
                 </td>
               </tr>
               <tr>
+                <td data-label="Source">SCAR Antarctic Digital Database</td>
+                <td data-label="Used for">
+                  Antarctic land-cover shares, built into the world tile yields
+                </td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit SCAR ADD, British Antarctic Survey / NERC EDS UK Polar
+                  Data Centre, link the licence, say it is modified
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. Nothing to replace
+                </td>
+                <td data-label="Checked?">Read in the repo on 29 Dec 2026</td>
+              </tr>
+              <tr>
                 <td data-label="Source">
                   Mapzen terrain tiles on AWS (USGS SRTM, GMTED2010, NOAA
                   ETOPO1)
@@ -318,14 +303,19 @@
                 <td data-label="Commercial use?">Probably yes</td>
                 <td data-label="Condition">Credit as in the Details credits</td>
                 <td data-label="If Bendang goes commercial">
-                  Read the AWS Open Data page for the Mapzen terrain tiles
-                  before launch
+                  Needs a check. If the terms say no, elevation would come from
+                  ETOPO 2022 (CC0), which is 60 arc-second and coarser than the
+                  zoom-8 tiles, so the mountain and hill classes would be
+                  re-measured
                 </td>
                 <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
                 <td data-label="Source">NOAA ETOPO 2022</td>
-                <td data-label="Used for">Elevation per world tile</td>
+                <td data-label="Used for">
+                  Mean elevation per world tile, built into the world tile
+                  yields
+                </td>
                 <td data-label="Licence">CC0 1.0</td>
                 <td data-label="Commercial use?">Yes</td>
                 <td data-label="Condition">
@@ -339,8 +329,8 @@
               <tr>
                 <td data-label="Source">Natural Earth</td>
                 <td data-label="Used for">
-                  World outline, rivers, lakes, rail and roads on the world
-                  pages
+                  World outline, the rivers drawn on the map, lakes, rail and
+                  roads on the world pages, polar land and ice shares
                 </td>
                 <td data-label="Licence">Public domain</td>
                 <td data-label="Commercial use?">Yes</td>
@@ -352,55 +342,69 @@
               </tr>
               <tr>
                 <td data-label="Source">
-                  GeoJson-Indonesia-38-Provinsi (original source: Badan
-                  Informasi Geospasial)
+                  Badan Informasi Geospasial (BIG), Edisi 2026 Semester 1
                 </td>
-                <td data-label="Used for">Province and regency boundaries</td>
-                <td data-label="Licence">MIT for the repackaged file</td>
-                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Used for">
+                  Province and regency outlines since v1.3.437
+                </td>
+                <td data-label="Licence">
+                  BIG's terms, as the repo states them: credit, no resale of the
+                  raw data, indicative only
+                </td>
+                <td data-label="Commercial use?">Not read</td>
                 <td data-label="Condition">
-                  MIT: keep the notice. The licence of the original BIG data is
-                  a separate question
+                  Credit BIG, do not resell the raw data, do not present the
+                  boundaries as a legal reference
                 </td>
                 <td data-label="If Bendang goes commercial">
-                  Check what BIG allows. If unclear, redraw from geoBoundaries
+                  Needs a check first. If BIG says no, the outlines come from
+                  geoBoundaries gbOpen again (CC BY 3.0 IGO, commercial use
+                  allowed), which is the source the seven regency fills already
+                  came from
                 </td>
-                <td data-label="Checked?">Not checked</td>
+                <td data-label="Checked?">Terms not read</td>
               </tr>
               <tr>
                 <td data-label="Source">
                   geoBoundaries gbOpen Indonesia level 2 (2020)
                 </td>
-                <td data-label="Used for">Outlines for 7 regencies</td>
+                <td data-label="Used for">
+                  Outlines for 7 regencies, retired at v1.3.437
+                </td>
                 <td data-label="Licence">CC BY 3.0 IGO</td>
                 <td data-label="Commercial use?">Yes</td>
-                <td data-label="Condition">Credit the source</td>
-                <td data-label="If Bendang goes commercial">Keep the credit</td>
+                <td data-label="Condition">
+                  Credit the source and link the licence
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit while the rows stay on the page
+                </td>
                 <td data-label="Checked?">
                   Stated in the repo, source not reopened
                 </td>
               </tr>
               <tr>
-                <td data-label="Source">
-                  cahyadsn/wilayah (Kemendagri regency area)
-                </td>
-                <td data-label="Used for">Regency area</td>
+                <td data-label="Source">cahyadsn/wilayah (Kemendagri)</td>
+                <td data-label="Used for">Regency area and population</td>
                 <td data-label="Licence">
                   MIT for the file; the figures are government data
                 </td>
                 <td data-label="Commercial use?">Probably yes</td>
                 <td data-label="Condition">MIT: keep the notice</td>
                 <td data-label="If Bendang goes commercial">
-                  Check the terms on the Kemendagri figures themselves
+                  Needs a check on the Kemendagri figures themselves. If they
+                  cannot be used, area falls back to the outline polygons the
+                  map already has, and population would have to come from a
+                  source that allows it
                 </td>
-                <td data-label="Checked?">Not checked</td>
+                <td data-label="Checked?">Terms not read</td>
               </tr>
               <tr>
                 <td data-label="Source">
-                  BPS figures read from Wikipedia province tables
+                  BPS figures read from Wikipedia tables
                 </td>
                 <td data-label="Used for">
-                  Province population, area, density, PDRB
+                  Province population, area, density, PDRB, and regency PDRB
                 </td>
                 <td data-label="Licence">
                   Wikipedia text is CC BY-SA. BPS terms not read
@@ -410,7 +414,9 @@
                   Facts are not the same as text, but the BPS terms decide
                 </td>
                 <td data-label="If Bendang goes commercial">
-                  Read BPS terms. Prefer figures from BPS directly
+                  Needs a check. If BPS says no, the province numbers have to be
+                  dropped or replaced by a source that allows commercial use;
+                  nothing else on the map depends on them
                 </td>
                 <td data-label="Checked?">Not checked</td>
               </tr>
@@ -424,8 +430,9 @@
                 <td data-label="Commercial use?">Unclear</td>
                 <td data-label="Condition">Unknown</td>
                 <td data-label="If Bendang goes commercial">
-                  Check each publisher. Databoks is run by a private publisher,
-                  so its terms may be stricter
+                  Needs a check. If Databoks says no, the jobs and colleges
+                  scores come from the BPS tables directly, or the three scores
+                  become design settings with no source claimed
                 </td>
                 <td data-label="Checked?">Not checked</td>
               </tr>
@@ -436,18 +443,172 @@
                 </td>
                 <td data-label="Licence">CC BY 4.0</td>
                 <td data-label="Commercial use?">Yes</td>
-                <td data-label="Condition">Credit HYDE and the method paper</td>
-                <td data-label="If Bendang goes commercial">Keep the credit</td>
+                <td data-label="Condition">
+                  Credit HYDE and the method paper, link the licence
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. Nothing to replace
+                </td>
                 <td data-label="Checked?">
                   Stated in the repo, source not reopened
                 </td>
+              </tr>
+              <tr>
+                <td data-label="Source">ArchaeoGLOBE</td>
+                <td data-label="Used for">
+                  Land-use multiplier on a tile's yield
+                </td>
+                <td data-label="Licence">CC0 1.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  None required. The multiplier is ours, not the source's
+                </td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Source">Cliopatria v0.2.2 (Seshat)</td>
+                <td data-label="Used for">
+                  Borders on Realms over time, the play map and the world layer
+                </td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit, link the licence, say what was changed
+                  (docs/borders-notice.md)
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. Nothing to replace
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Source">
+                  historitory.com peoples layer (historical-basemaps by A.
+                  Ourednik)
+                </td>
+                <td data-label="Used for">
+                  Who holds a far tile, read when a far settlement is founded
+                </td>
+                <td data-label="Licence">GPL-3.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Distribute the derived table under GPL-3.0, carry the licence
+                  text, say what was changed (docs/far-holders-notice.md)
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  It stays usable, and the table stays open under GPL-3.0.
+                  Nothing to replace
+                </td>
+                <td data-label="Checked?">Read at the source on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">GeoNames</td>
+                <td data-label="Used for">
+                  Names for 23,990 world tiles outside Indonesia
+                </td>
+                <td data-label="Licence">CC BY, per GeoNames' terms</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">Credit GeoNames with a link</td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. Nothing to replace
+                </td>
+                <td data-label="Checked?">Read at the source on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">Wikidata</td>
+                <td data-label="Used for">Names for 11 world tiles</td>
+                <td data-label="Licence">CC0 1.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">None</td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">Read at the source on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">USGS MRDS</td>
+                <td data-label="Used for">19 ore hexes, +1 production</td>
+                <td data-label="Licence">
+                  USGS data, public domain per USGS's copyrights page
+                </td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit is good practice. No implied USGS endorsement
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Nothing to do, though the MRDS page states no licence of its
+                  own, so the public-domain claim rests on the USGS page
+                </td>
+                <td data-label="Checked?">Read in the repo on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">FAO capture statistics</td>
+                <td data-label="Used for">
+                  Measurement only: the scale of the flat fish figure. No FAO
+                  number is stored in a data file
+                </td>
+                <td data-label="Licence">
+                  CC BY 4.0 plus FAO's database terms
+                </td>
+                <td data-label="Commercial use?">Restricted</td>
+                <td data-label="Condition">
+                  Credit, link the licence, and no use "in conjunction with the
+                  promotion of a commercial enterprise", no suggestion of FAO
+                  endorsement
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Replace: the fish scale would be restated from a source that
+                  allows commercial use, or the line about FAO comes off the
+                  Details page
+                </td>
+                <td data-label="Checked?">Read at the source on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">Sea Around Us</td>
+                <td data-label="Used for">
+                  Nothing. Reviewed for a per-tile fish catch, could not be
+                  downloaded
+                </td>
+                <td data-label="Licence">CC BY-NC 4.0</td>
+                <td data-label="Commercial use?">No</td>
+                <td data-label="Condition">
+                  Non-commercial only, and its citation policy applies to any
+                  use
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Nothing to replace, because nothing from it is in the game
+                </td>
+                <td data-label="Checked?">Read at the source on 29 Dec 2026</td>
+              </tr>
+              <tr>
+                <td data-label="Source">
+                  OpenStreetMap rivers (Geofabrik extracts)
+                </td>
+                <td data-label="Used for">
+                  A per-hex river table, in the repo and served, not loaded by
+                  any page yet (bendang #98)
+                </td>
+                <td data-label="Licence">ODbL 1.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  "&copy; OpenStreetMap contributors", the licence named, and
+                  share-alike on the derived database
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  It stays usable and the table stays open under ODbL; the game
+                  code and the other data files are separate
+                </td>
+                <td data-label="Checked?">Read in the repo on 29 Dec 2026</td>
               </tr>
               <tr>
                 <td data-label="Source">Wikipedia and its sources</td>
                 <td data-label="Used for">
                   Era text, rewritten in our own words
                 </td>
-                <td data-label="Licence">CC BY-SA for any copied text</td>
+                <td data-label="Licence">CC BY-SA 4.0 for any copied text</td>
                 <td data-label="Commercial use?">Yes, if rewritten</td>
                 <td data-label="Condition">
                   Share-alike applies to copied text. Own words carry no licence
@@ -461,41 +622,46 @@
               </tr>
               <tr>
                 <td data-label="Source">
-                  Globe skin (Wikimedia Commons,
-                  Equirectangular_projection_SW.jpg)
+                  Rail and road segments (site/data-rail.js)
                 </td>
                 <td data-label="Used for">
-                  The globe lab page only, not the game
+                  Rail and road lines by year, 24 rail segments and the highway
+                  rows
                 </td>
-                <td data-label="Licence">CC BY-SA 3.0</td>
-                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Licence">No source recorded for any row</td>
+                <td data-label="Commercial use?">Unknown</td>
                 <td data-label="Condition">
-                  Credit and share-alike for the image
+                  None can be met, because no source is named. Each row joins
+                  two rounded town centres, not a surveyed track
                 </td>
                 <td data-label="If Bendang goes commercial">
-                  Drop it or keep the credit. It is a lab page
+                  Replace the claim, not the data: either a source is recorded
+                  per row, or the rows are labelled estimates like the ones
+                  already marked estimate = 1
                 </td>
                 <td data-label="Checked?">
-                  Stated in the repo, source not reopened
+                  Checked on 29 Dec 2026: none recorded
                 </td>
               </tr>
               <tr>
                 <td data-label="Source">
-                  <a href="../how-the-game-plays/index.html#travel-and-lateness"
-                    >Rail and road layers</a
-                  >
-                  (sources per row on that page)
+                  Globe skin (Wikimedia Commons,
+                  Equirectangular_projection_SW.jpg)
                 </td>
-                <td data-label="Used for">Rail and road lines by year</td>
-                <td data-label="Licence">Per row, not checked</td>
-                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Used for">
+                  Nothing: the file is in the repo at site/globe-skin.jpg and no
+                  page loads it
+                </td>
+                <td data-label="Licence">CC BY-SA 3.0</td>
+                <td data-label="Commercial use?">Yes</td>
                 <td data-label="Condition">
-                  Town positions are rounded centres, not copied tracks
+                  Credit and share-alike if it is distributed
                 </td>
                 <td data-label="If Bendang goes commercial">
-                  Check the sources per row
+                  Delete the file, which removes the obligation; keeping it
+                  means crediting it
                 </td>
-                <td data-label="Checked?">Not checked</td>
+                <td data-label="Checked?">Read in the repo on 29 Dec 2026</td>
               </tr>
             </tbody>
           </table>
@@ -539,6 +705,12 @@
           Transactions, AGU, 89(10): 93-94. Lehner, B., Grill, G. (2013),
           Hydrological Processes, 27(15): 2171-2186.
         </p>
+
+        <p>
+          <b>Still not used.</b> Irvan chose OpenStreetMap for rivers on 7 Dec
+          2026, and that table ships in the repo (see the table above); nothing
+          from HydroRIVERS is in the repository or the game.
+        </p>
         <p>
           The licence needs an end-user agreement at least as protective as its
           own terms (section 2.1.2), which was the reason it was not chosen.
@@ -566,21 +738,7 @@
           >.
         </p>
       </div>
-      <div class="card">
-        <p>
-          <b>Ore, ports and fish data (7 Dec 2026).</b> USGS MRDS: likely public
-          domain, not verified. NGA World Port Index: public domain per an
-          ArcGIS copy, not confirmed from NGA. Sea Around Us fish catch: CC
-          BY-NC 4.0, usable now, replace if sold. FAO fishery statistics: CC BY
-          4.0, but the terms bar promoting a commercial product, so replace if
-          sold. FAO capture data was downloaded for measuring only; nothing is
-          shipped. See the
-          <a
-            href="https://vanipy.com/bendang/notes/world-map-plan/#m-world-tile-yields"
-            >world map plan</a
-          >.
-        </p>
-      </div>
+
       <div class="card">
         <p>
           From
@@ -706,11 +864,14 @@
               <tr>
                 <td data-label="Source">Bendang code</td>
                 <td data-label="Used for">The game, tools and pages</td>
-                <td data-label="Licence">MIT (LICENSE file)</td>
+                <td data-label="Licence">AGPL-3.0 (LICENSE file)</td>
                 <td data-label="Commercial use?">Yes</td>
-                <td data-label="Condition">Keep the copyright notice</td>
+                <td data-label="Condition">
+                  Share the source of any modified version, including one run as
+                  a service
+                </td>
                 <td data-label="If Bendang goes commercial">Nothing to do</td>
-                <td data-label="Checked?">Read at the source on 7 Dec 2026</td>
+                <td data-label="Checked?">Read in the repo on 29 Dec 2026</td>
               </tr>
               <tr>
                 <td data-label="Source">Libraries</td>
@@ -777,8 +938,9 @@
         </p>
       </div>
       <footer>
-        AI-written, 7 Dec 2026. Licence claims marked "Stated in the repo" or
-        "Not checked" are not verified. Not legal advice.
+        AI-written, 7 Dec 2026. Sources and the code licence checked against the
+        repository again on 29 December 2026. Licence claims marked "Stated in
+        the repo" or "Not checked" are not verified. Not legal advice.
       </footer>
       <p
         class="ai-disclosure"
