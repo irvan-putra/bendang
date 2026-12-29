@@ -2243,12 +2243,12 @@
         the Details page (v1.3.317).
       </p>
       <p>
-        Still open: the game has no way to lose. Nothing ends a run in failure,
-        in any of the 243 runs or the 72, so a run can only end. The ending
-        hints are built, the caption and the marks it draws
-        (site/events-hints.js, wired in site/page.js), so the map can point at
-        an ending; what it cannot do is threaten one, which is why a run can
-        still read as reacting rather than steering.
+        The game can be lost, and the map can point at an ending. In the
+        fictional era ten turns in a row with happiness under 30 and food under
+        1 end the run with the Fading text, and the warning card comes four
+        turns earlier (site/events-modern.js, called from site/game-turn.js).
+        The caption and the marks it draws are built in site/events-hints.js and
+        wired in site/page.js.
       </p>
       <h2 id="one-archipelago">
         One archipelago: why the ending was unreachable, and what changed<button
