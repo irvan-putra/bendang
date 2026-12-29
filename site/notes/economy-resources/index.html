@@ -336,6 +336,37 @@
           margin: 22px 0 8px;
         "
       >
+        Land yields compound
+      </h3>
+      <ul>
+        <li>
+          The land's ArchaeoGLOBE modifier is applied more than once: a tile's
+          own yield is floored at 1, multiplied once, and once more for each
+          unit it gives above that floor, where the modifier is a gain. A tile
+          giving 2 takes it twice, one giving 3 takes it three times.
+        </li>
+        <li>
+          Land used less than its neighbours takes it once. A loss is not
+          compounded, because the poor land has to go on feeding its people.
+        </li>
+        <li>
+          The result is floored at 1 again, so the promise that every tile gives
+          at least 1 holds for tiles as well as settlements. Before this rule it
+          held for settlements only, and 1,187 hexes read 0.92 money.
+        </li>
+        <li>
+          The count is one design setting (<code>LAND_COMPOUND</code>), labelled
+          on Details with the other economy numbers.
+        </li>
+      </ul>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
         Gates, minimums and drains
       </h3>
       <p class="scope">
