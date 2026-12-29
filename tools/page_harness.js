@@ -2675,6 +2675,43 @@ async function forcedStates() {
       " })()",
     "true,true",
   );
+  console.log(
+    "DBG-2689 " +
+      JSON.stringify(
+        g.run(`(function () {
+    var out = {};
+    out.statusDone = G.statusDone ? G.statusDone.length : null;
+    out.ev = Object.prototype.hasOwnProperty.call(G, '__ev');
+    out.followed = G.followed ? Object.keys(G.followed).length : null;
+    out.pickLabel = G.pickLabel ? Object.keys(G.pickLabel).length : null;
+    out.cueN = G.cueN;
+    out.era = G.era; out.t = G.t; out.turn = G.turn; out.lastEv = G.lastEv;
+    out.k = G.k;
+    var K = KINGDOMS[G.k];
+    out.realm = K.id;
+    out.voyBefore = (VOYAGES[K.id] || []).length;
+    var e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t, tn0 = G.turn;
+    var le0 = G.lastEv, era0 = G.era, n0 = G.note, p0 = G.pending;
+    var v0 = VOYAGES[K.id];
+    var voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);
+    voy.unshift({ name: 'Doc probe', doc: true, days: 2, pay: 1, routes: [] });
+    G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;
+    G.exp = null; G.units = []; delete G.docDone;
+    var got = rollEvent();
+    out.gotType = got === null ? 'null' : typeof got;
+    out.note = got && got.note ? String(got.note).slice(0, 90) : null;
+    out.docDoneAfter = Object.prototype.hasOwnProperty.call(G, 'docDone')
+      ? (Array.isArray(G.docDone) ? 'array:' + G.docDone.length : typeof G.docDone)
+      : 'absent';
+    out.expAfter = G.exp ? Object.keys(G.exp).join('|') : null;
+    out.voyAfter = voy.length;
+    G.exp = e0; G.units = u0; G.docDone = d0; G.t = t0; G.turn = tn0;
+    G.lastEv = le0; G.era = era0; G.note = n0; G.pending = p0;
+    VOYAGES[K.id] = v0;
+    return out;
+  })()`),
+      ),
+  );
   // A documented voyage with no route on record: the serving layer records it as done, starts the
   // expedition with no route rather than a made-up one, and says the ship sails before 1891 and
   // leaves on schedule after it. Asked twice, so both halves of that sentence run.
