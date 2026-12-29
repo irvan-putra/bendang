@@ -5547,8 +5547,15 @@ async function bombadilTests() {
       }),
     );
     assert.strictEqual(r.status, "unreached");
+    // The list itself is asserted, not defaulted: a run that says it drove nothing and then
+    // names no page is a broken answer, and `|| []` turned that into an empty list that compared
+    // unequal only by luck. Here it fails at the line that says what went wrong.
+    assert.ok(
+      Array.isArray(r.unreached),
+      "an unreached run did not name the pages it could not reach",
+    );
     assert.deepStrictEqual(
-      (r.unreached || []).map((one) => one.page),
+      r.unreached.map((one) => one.page),
       ["/", "/gone/"],
     );
   });

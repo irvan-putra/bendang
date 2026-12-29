@@ -6854,6 +6854,129 @@ t(
   },
 );
 
+// The population curve's own setter is how tools/balance_sim.py sweeps it from outside the game
+// (#96). Until now nothing in the suite called it, so the number the walk chose was shipped
+// untested: the curve could have been read as anything and no test would have said so. The curve
+// is measured through popWork, the figure the game's own production reads, rather than by looking
+// at the variable: what a settter has to get right is what the game then produces.
+t(
+  "the population curve can be set from outside, and a value that is not a curve leaves it alone",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    // a town that works part of its land, so the curve shows: at full capacity the figure is 1
+    // whatever the curve is, and a test that picked that town would pass with the setter broken.
+    const at = run(
+      "(() => { const i = G.cities.findIndex((c) => { const w = popWork(c); return w > 0 && w < 1; });" +
+        " return i; })()",
+    );
+    assert.ok(at >= 0, "no town in the started game works part of its land");
+    const work = () => run(`popWork(G.cities[${at}])`);
+    const shipped = work();
+    run("setPopCurve(1)");
+    const flat = work();
+    run("setPopCurve(0.4)");
+    assert.notStrictEqual(
+      flat,
+      shipped,
+      "a curve of 1 produced the same figure as the shipped curve",
+    );
+    assert.strictEqual(work(), shipped, "the shipped curve was not put back");
+    // and the two answers that are not a curve: a string is not a number, and a negative exponent
+    // would invert the rule, so both leave the curve where it was
+    run("setPopCurve('0.9')");
+    assert.strictEqual(work(), shipped, "a string was taken as a curve");
+    run("setPopCurve(-1)");
+    assert.strictEqual(work(), shipped, "a negative curve was taken");
+  },
+);
+
+// A save made before the game recorded picks carries no picks map at all (#108's shape: an older
+// save meets code that expects a newer field). The card still has to be answered and still has to
+// record what was picked, or the timeline the record builds loses the choice.
+t("a save with no picks map still records the pick", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    delete G.picks; delete G.pickLabel; delete G.followed; G.deviated = false;
+    G.pending = { cid: "old-save", hist: 0, text: "A card from an older save",
+      opts: [["yes", () => "done"], ["no", () => "done"]] };
+    const ok = choose(0);
+    return { ok, picks: G.picks && G.picks["old-save"],
+      label: G.pickLabel && G.pickLabel["old-save"],
+      followed: G.followed && G.followed["old-save"], deviated: !!G.deviated };
+  })()`);
+  assert.strictEqual(o.ok, true, "the card was not answered");
+  assert.strictEqual(o.picks, 0, "the index picked was not recorded");
+  assert.strictEqual(o.label, "yes", "the label picked was not recorded");
+  assert.strictEqual(
+    o.followed,
+    true,
+    "the documented option was not recorded",
+  );
+  assert.strictEqual(
+    o.deviated,
+    false,
+    "the documented pick was read as a deviation",
+  );
+});
+
+// The same shape one file over: a save that has answered no status card has no list of answered
+// ones, and the card the record owes the player still has to be served.
+t("a realm with no answered status cards is still asked its first one", () => {
+  const o = run(`(() => {
+    const k = KINGDOMS.findIndex((x) => (x.status || []).length);
+    if (k < 0) return { none: true };
+    startGame(k);
+    const row = KINGDOMS[k].status[0];
+    G.t = row.y;
+    delete G.statusDone;
+    const card = statusCard(KINGDOMS[G.k]);
+    return { row: row.id, has: !!card,
+      done: Array.isArray(G.statusDone) ? G.statusDone.length : "not a list" };
+  })()`);
+  assert.ok(!o.none, "no realm states a status row, so nothing was tested");
+  assert.strictEqual(
+    o.has,
+    true,
+    "the status card owed at " + o.row + " was not served",
+  );
+  assert.strictEqual(
+    o.done,
+    0,
+    "the answered list was not made, so the next call would have nothing to add to",
+  );
+});
+
+// Six realms state no voyages at all, so the voyage block asks for a table entry that is not there.
+// It has to find nothing and let the turn go on rather than stop the realm's events.
+t("a realm with no voyages on its record sails none and is not held up", () => {
+  const o = run(`(() => {
+    const k = KINGDOMS.findIndex((x) => !VOYAGES[x.id]);
+    if (k < 0) return { none: true };
+    startGame(k);
+    const empty = [];
+    for (let turn = 6; turn < 60; turn++) {
+      G.turn = turn; G.t = 1400 + turn; G.lastEv = turn - 3;
+      G.pending = null; G.exp = null; G.units = [];
+      const card = rollEventUngated();
+      if (!card) empty.push(turn);
+      G.pending = null;
+    }
+    return { id: KINGDOMS[k].id, empty: empty.length,
+      docDone: (G.docDone || []).length, units: G.units.length };
+  })()`);
+  assert.ok(!o.none, "every realm states a voyage, so nothing was tested");
+  assert.ok(
+    o.empty > 0,
+    "no turn on " + o.id + " fell through the voyage block, so the empty table was never asked",
+  );
+  assert.strictEqual(
+    o.docDone,
+    0,
+    "a documented voyage was recorded for a realm with none",
+  );
+  assert.strictEqual(o.units, 0, "a voyage was sent for a realm with none");
+});
+
 if (!underVitest) {
   console.log(pass + " passed, " + fail + " failed");
   process.exit(Math.min(fail, 1));
