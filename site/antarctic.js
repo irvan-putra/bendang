@@ -22,6 +22,8 @@ const ANT = {
   keepGold: 6,
   techGain: 4,
   retry: 10,
+  // What the stores give the realm when it is already as happy as it gets (#96).
+  stayFood: 2,
 };
 function antMark(s) {
   return G.t >= 2024 || G.fic ? s + " A fictional story, not real history." : s;
@@ -198,12 +200,22 @@ function antOfferCard(A, cid) {
         { prod: ANT.prod, gold: ANT.gold },
       ],
       [
-        "Leave the Antarctic for now, keep the stores at home (+1 happy)",
+        // A realm already at the happiness cap got nothing from this before, so the recorded
+        // presses that took it were dead (#96): the card offered a point it could not give. The
+        // stores staying home now feed the realm when there is no happiness left to give, and the
+        // label names both outcomes so a player can see what they get either way.
+        "Leave the Antarctic for now, keep the stores at home (+1 happy, or +" +
+          ANT.stayFood +
+          " food when happiness is full)",
         () => {
           A.nextOffer = G.t + ANT.retry;
-          G.happy = Math.min(100, G.happy + 1);
+          const capped = G.happy >= 100;
+          if (capped) G.food += ANT.stayFood;
+          else G.happy = Math.min(100, G.happy + 1);
           return (
-            "The stores stay home: +1 happy. The Antarctic offer comes back in " +
+            "The stores stay home: " +
+            (capped ? "+" + ANT.stayFood + " food" : "+1 happy") +
+            ". The Antarctic offer comes back in " +
             ANT.retry +
             " years."
           );
