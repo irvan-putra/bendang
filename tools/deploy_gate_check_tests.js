@@ -76,7 +76,7 @@ try {
 
   ok(
     "a commit's changed paths are read",
-    (changedPaths(dir, toolsCommit) || []).includes("tools/some_check.js"),
+    changedPaths(dir, toolsCommit).includes("tools/some_check.js"),
   );
   ok(
     "a root commit's changed paths cannot be read",
