@@ -18,13 +18,14 @@
 // the game files; if any of them moved and the version line did not, it fails.
 // After a bump, `node tools/version_guard_check.js --record` moves the record on.
 //
-// A record written on a branch names a branch commit, and a squash merge rewrites
-// the branch's commits into one new commit on main. The record then names a commit
-// that is not in main's history, the guard cannot read the version it carries, and
-// it fails the run, which skips the deploy (this happened on 23 December 2026 with
-// the press card, 22eee6c). So: after a squash merge that carries a version bump,
-// run `--record` on main and commit the record in a follow-up commit on main. The
-// guard is right to fail here; a guard that cannot tell is a guard that passes.
+// The record keeps the version, the commit it was written at, and one hash per
+// game file, so it describes the game's content rather than a point in history. An
+// amend, a rebase or a squash merge rewrites commits and used to leave the record
+// naming one that no longer existed, which failed the run and needed a second commit
+// to repair (v1.3.566 and v1.3.568 on 27 December 2026; the press card on 23
+// December, 22eee6c). None of those move a file's content, so none of them can
+// invalidate the record now. The commit stays as provenance and is reported as
+// reachable or not, but the guard no longer reads through it.
 //
 // Run: node tools/version_guard_check.js            check the record against HEAD
 //      node tools/version_guard_check.js --record    record the current version and HEAD
@@ -33,6 +34,7 @@
 // missing or unreadable: a guard that cannot tell is a guard that passes.
 const fs = require("fs"),
   path = require("path"),
+  crypto = require("crypto"),
   { spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -159,6 +161,52 @@ function readRecord(root) {
   }
 }
 
+/**
+ * Whether a commit is in the history the tree has, asked of git rather than assumed.
+ * @param {string} root the tree
+ * @param {string} sha the commit to look for
+ * @returns {boolean} true when HEAD's history contains it
+ */
+function inHistory(root, sha) {
+  return (
+    spawnSync("git", ["merge-base", "--is-ancestor", sha, "HEAD"], {
+      cwd: root,
+    }).status === 0
+  );
+}
+
+/** The game files' code, one hash each: what the record keeps instead of a point in history. */
+function gameHashes(root) {
+  const out = {};
+  for (const f of gameFiles(root)) {
+    const p = path.join(root, f);
+    out[f] = fs.existsSync(p)
+      ? crypto
+          .createHash("sha256")
+          .update(codeOnly(fs.readFileSync(p, "utf8"), f))
+          .digest("hex")
+          .slice(0, 16)
+      : null;
+  }
+  return out;
+}
+
+/**
+ * What changed under the game files since the record was written.
+ *
+ * A record with hashes is compared against the tree, so an amend, a rebase or a squash merge -
+ * which rewrite commits and move no file's content - cannot change the answer. A record from
+ * before the hashes existed is compared against the commit it names, as the guard always did.
+ */
+function changedSince(root, record) {
+  if (!record.files) return gameChanges(root, record);
+  const now = gameHashes(root);
+  const out = [];
+  for (const f of new Set([...Object.keys(record.files), ...Object.keys(now)]))
+    if (record.files[f] !== now[f]) out.push(f);
+  return out.sort();
+}
+
 /** What changed under the game files since the recorded commit. */
 function gameChanges(root, record) {
   const out = new Set();
@@ -205,17 +253,43 @@ function check(root, head) {
   }
   // gameChanges reads the recorded commit through gitMaybe and the files through existsSync, so it
   // has no answer that throws: a try/catch here would guard nothing.
-  const changes = gameChanges(root, record);
+  // changedSince reads the recorded commit through gitMaybe and the files through existsSync, so it
+  // has no answer that throws: a try/catch here would guard nothing.
+  const changes = changedSince(root, record);
   if (!changes.length) {
     console.log(
       `version guard: no game file changed since ${record.version} at ${record.commit.slice(0, 7)}`,
     );
     return 0;
   }
-  // The recorded commit has to be readable before its version line can be
-  // compared, and a shallow clone or a history rewrite can leave it out. Saying
-  // so is the only honest answer: the guard cannot tell whether the version
-  // moved, and a guard that cannot tell is a guard that passes.
+  // A record with hashes carries the version it was written at, so nothing has to be read out of
+  // history to compare it. A record from before the hashes names only a commit, which has to be
+  // readable before its version line can be compared, and a shallow clone or a history rewrite can
+  // leave it out. Saying so is the only honest answer there: the guard cannot tell whether the
+  // version moved, and a guard that cannot tell is a guard that passes.
+  if (record.files) {
+    // The record's hashes answer the question the guard asks, so a commit that a rewrite moved is
+    // provenance and not a claim about content. Say which one is not there rather than print it as
+    // though it were.
+    if (!inHistory(root, record.commit))
+      console.log(
+        `version guard: the recorded commit ${record.commit.slice(0, 7)} is not in this history;` +
+          " the record is content-hashed and still holds",
+      );
+    if (record.version !== now) {
+      console.log(
+        `version guard: the game changed and the version moved ${record.version} -> ${now}, over ${changes.length} file(s)`,
+      );
+      console.log("version guard: run --record to move the record on");
+      return 0;
+    }
+    console.error(
+      "version guard: the game changed and site/page.js still reads " + now,
+    );
+    for (const f of changes.slice(0, 20)) console.error("  " + f);
+    console.error("  bump the version line, then run --record");
+    return 1;
+  }
   const recorded = gitMaybe(root, ["show", `${record.commit}:site/page.js`]);
   if (recorded === null) {
     console.error(
@@ -261,15 +335,30 @@ function record(root) {
     );
     return 1;
   }
+  // The record describes the game's content, so an amend, a rebase or a squash merge - which
+  // rewrite commits and move no file - cannot leave it naming something that is gone. The commit
+  // is kept as provenance and reported as reachable or not, because a reader who trusts a sha that
+  // is not there is worse off than a reader who is told where it stands.
   fs.writeFileSync(
     recordPath(root),
     JSON.stringify(
-      { version, commit, date: new Date().toISOString().slice(0, 10) },
+      {
+        version,
+        commit,
+        date: new Date().toISOString().slice(0, 10),
+        files: gameHashes(root),
+      },
       null,
       2,
     ) + "\n",
   );
-  console.log(`version guard: recorded ${version} at ${commit.slice(0, 7)}`);
+  console.log(
+    `version guard: recorded ${version} at ${commit.slice(0, 7)}` +
+      (inHistory(root, commit)
+        ? ", in this history"
+        : ", which is not in this history: an amend, a rebase or a squash merge moves that commit," +
+          " and the record no longer reads through it"),
+  );
   return 0;
 }
 
@@ -606,6 +695,49 @@ function selfTest() {
     "the self test can count a case that does not hold",
     !didCount && /^FAIL a case that does not hold$/.test(String(held[0])),
   );
+
+  // The class this guard used to have: an amend or a rebase rewrites the commit the record names,
+  // and the record then pointed at something that was not there. The record keeps the game files'
+  // hashes now, so a rewritten commit moves nothing it reads.
+  expect("restore the record", ["--record"], 0);
+  run(["add", "-A"]);
+  run(["commit", "-qm", "the record, restored"]);
+  fs.writeFileSync(
+    path.join(dir, "site", "page.js"),
+    'const VERSION = "v1.0.3";\nconst DATA = "data-map.js";\n// a comment that cites a note\nconst EXTRA = 1;\n',
+  );
+  fs.mkdirSync(path.join(dir, "site", "details"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "site", "details", "index.html"),
+    "<p>bendang <b>v1.0.3</b></p>\n",
+  );
+  run(["add", "-A"]);
+  run(["commit", "-qm", "the version moves again"]);
+  expect("the version moves again", [], 0);
+  expect("record it", ["--record"], 0);
+  run(["add", "-A"]);
+  run(["commit", "-qm", "the record"]);
+  expect("the record is committed", [], 0);
+  const beforeAmend = run(["rev-parse", "HEAD"]).stdout.trim();
+  run(["commit", "--amend", "-qm", "the record, amended"]);
+  const afterAmend = run(["rev-parse", "HEAD"]).stdout.trim();
+  caseOk("the amend moved the commit", beforeAmend !== afterAmend);
+  expect("an amended record still holds", [], 0);
+  // ...and the game change it guards is still caught after the amend.
+  fs.appendFileSync(path.join(dir, "site", "page.js"), "const LATE2 = 2;\n");
+  run(["add", "-A"]);
+  run(["commit", "-qm", "a game change after an amend, no bump"]);
+  const afterAmendChange = expect(
+    "a game change after an amend, no bump",
+    [],
+    1,
+  );
+  checkSays(
+    afterAmendChange,
+    /still reads v1\.0\.3/,
+    "the failure after an amend did not name the version it found",
+  );
+  run(["checkout", "--", "site/page.js"]);
 
   fs.rmSync(dir, { recursive: true, force: true });
   return reportSelfTest(failures);
