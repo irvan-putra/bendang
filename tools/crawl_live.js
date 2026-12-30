@@ -159,7 +159,13 @@ async function crawl(opts = {}) {
   const refs = wanted.size;
   if (failures.length === 0)
     console.log(
-      "ok   " + live + " pages live, and all " + refs + " references answer",
+      "ok   " +
+        live +
+        " of " +
+        pages.length +
+        " pages live, and all " +
+        refs +
+        " references answer",
     );
   else
     console.log(
