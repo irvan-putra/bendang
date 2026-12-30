@@ -1,0 +1,42 @@
+name: Parity
+
+# Plays the same seeded games twice - once through the real page in headless Chrome, once through
+# the rules core in Node - and fails when the two disagree on a choice or on a final state.
+#
+# The check has existed since 3 December 2026 and was never in a gate. It was red for nine days
+# without anyone noticing (#108), and the red was two things at once: the harness never entered
+# play, and under that a game started from a first view carried the recorded peak state's answers
+# into itself (#110). It goes in the gate now that it is green, so a page and a core that part
+# company stop a merge instead of waiting to be noticed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tools/**"
+      - ".github/workflows/parity.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "tools/**"
+      - ".github/workflows/parity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install the harness dependencies
+        run: |
+          npm ci --legacy-peer-deps
+          pip install -r requirements-dev.txt
+      # The runner's own Chrome is what the check drives; websocket-client and the page's modules
+      # come from the step above.
+      - name: Play the same games twice
+        run: python3 tools/parity_check.py
