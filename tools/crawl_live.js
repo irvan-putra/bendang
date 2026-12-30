@@ -51,7 +51,10 @@ async function bodyOf(url) {
     headers: { "user-agent": "bendang-crawl/1.0" },
   });
   if (r.status !== 200) return null;
-  return Buffer.from(await r.text(), "utf8");
+  // The bytes, not the text. A PDF or a PNG is not UTF-8, and reading one as text and writing it
+  // back changes its length (355108 bytes of PDF read and re-encoded is 611753), so every binary
+  // file the site references read as a mismatch against its own tree copy on every run.
+  return Buffer.from(await r.arrayBuffer());
 }
 
 /** Fetch a list of URLs with a small pool, keeping the answers in the order asked. */

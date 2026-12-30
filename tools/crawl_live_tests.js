@@ -28,7 +28,9 @@ function tree(files) {
 
 /**
  * A fetch that answers from a table of path -> status, and serves the file the tree holds unless
- * the table names other bytes for it. That is what the byte check compares against.
+ * the table names other bytes for it. That is what the byte check compares against. The answer is
+ * bytes, because the crawl compares bytes: a body read as text and written back is a different
+ * length for anything that is not UTF-8.
  */
 function server(table, dir, bodies = {}) {
   const asked = [];
@@ -41,11 +43,11 @@ function server(table, dir, bodies = {}) {
     if (status === "throw") throw new Error("no route");
     return {
       status,
-      text: async () => {
-        if (rel in bodies) return bodies[rel];
+      arrayBuffer: async () => {
+        if (rel in bodies) return Buffer.from(bodies[rel]);
         // Every caller gives the tree; a stub with no tree would be one nothing asked for.
         const file = path.join(dir, rel);
-        return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+        return fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
       },
     };
   };
@@ -142,6 +144,49 @@ const BASE = "https://example.test/bendang/";
     },
   );
 
+  await t("a binary file served unchanged is not a mismatch", async () => {
+    // Bytes that are not UTF-8. Read as text and written back they are longer than the file, so
+    // every PDF and PNG the site references read as a mismatch against its own tree copy.
+    const png = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0xfe, 0x00, 0x80,
+    ]);
+    const dir = tree({ "index.html": '<img src="shot.png">', "shot.png": png });
+    server({ "index.html": 200, "shot.png": 200 }, dir);
+    const { code, said } = await quiet(() =>
+      crawl({ base: BASE, site: dir, reportOnly: false }),
+    );
+    assert.strictEqual(code, 0, said.join(" | "));
+    assert(!/the bytes served/.test(said.join(" ")), said.join(" | "));
+  });
+
+  await t(
+    "a binary file served with a byte changed is a mismatch",
+    async () => {
+      const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0xfe]);
+      const other = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0x00]);
+      const dir = tree({
+        "index.html": '<img src="shot.png">',
+        "shot.png": png,
+      });
+      server({ "index.html": 200, "shot.png": 200 }, dir, {
+        "shot.png": other,
+      });
+      const { code, said } = await quiet(() =>
+        crawl({ base: BASE, site: dir, reportOnly: false }),
+      );
+      assert.strictEqual(code, 1, said.join(" | "));
+      // The same length, and still a mismatch: the check compares the bytes, not the size.
+      assert(
+        said
+          .join(" ")
+          .includes(
+            "the bytes served shot.png answered 6 bytes, the tree has 6",
+          ),
+        said.join(" | "),
+      );
+    },
+  );
+
   await t("report-only prints the failures and still exits 0", async () => {
     const dir = tree({ "index.html": "<p>hi</p>" });
     server({ "index.html": 500 }, dir);
@@ -209,9 +254,12 @@ const BASE = "https://example.test/bendang/";
       const dir = tree({ "index.html": "<p>hi</p>" });
       server({ "index.html": 200 }, dir, { "index.html": "<p>other</p>" });
       const named = await global.fetch(BASE + "index.html");
-      assert.strictEqual(await named.text(), "<p>other</p>");
+      assert.strictEqual(
+        Buffer.from(await named.arrayBuffer()).toString(),
+        "<p>other</p>",
+      );
       const missing = await global.fetch(BASE + "not-there.html");
-      assert.strictEqual(await missing.text(), "");
+      assert.strictEqual(Buffer.from(await missing.arrayBuffer()).length, 0);
     },
   );
 
@@ -244,7 +292,10 @@ const BASE = "https://example.test/bendang/";
     server({ "index.html": 200 }, dir, {});
     // The page answers 200 with nothing in it: the status pass sees a page and the body pass gets
     // no bytes. The stub answers every URL the same way, because this tree holds one page.
-    global.fetch = async () => ({ status: 200, text: async () => "" });
+    global.fetch = async () => ({
+      status: 200,
+      arrayBuffer: async () => Buffer.alloc(0),
+    });
     // The first status pass sees 200, the body pass gets an empty page: the tree holds more.
     const { code, said } = await quiet(() =>
       crawl({ base: BASE, site: dir, reportOnly: false }),
@@ -289,7 +340,7 @@ const BASE = "https://example.test/bendang/";
       const asked = [];
       global.fetch = async (url) => {
         asked.push(String(url));
-        return { status: 200, text: async () => "body" };
+        return { status: 200, arrayBuffer: async () => Buffer.from("body") };
       };
       const got = await bodyOf(BASE + "index.html?x=1");
       assert.strictEqual(String(got), "body", "the body was not read");
