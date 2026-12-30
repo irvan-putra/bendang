@@ -42,6 +42,12 @@ const G = {
   note: "",
   exNote: "",
 };
+// The state a game starts from, kept so a new game can be a new game (#110). The first view loads
+// a realm's recorded peak state into this same G, and that state carries fields a fresh game does
+// not have - what the player had already answered, the colonial crop deliveries, the shocks. A
+// start that only cleared the fields somebody remembered left the rest behind, and a realm whose
+// peak is late enough to carry them began its own game with them.
+const G_START = JSON.parse(JSON.stringify(G));
 // The fictional-era meters (fictional story, not real history): Harbors, Orbit, Depots, and
 // the Fear and Greed counters, each 0 to 10. G.mon turns the meter line on (the 1950 card).
 const METERS = [

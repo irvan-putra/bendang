@@ -43,6 +43,20 @@ function placeHex(st) {
   return best;
 }
 function startGame(i) {
+  // A new game starts from the state a game starts from, whatever was in G before it - a first
+  // view's recorded peak state, or a game the player was playing (#110). Listing the fields to
+  // clear meant the ones nobody thought of stayed, and they changed how the realm played.
+  for (const k of Object.keys(G)) delete G[k];
+  Object.assign(G, JSON.parse(JSON.stringify(G_START)));
+  // The optional fields a save may carry and a fresh state does not, given the same defaults the
+  // load path gives them before it copies a save over a running game.
+  Object.assign(G, {
+    cap: null,
+    capHost: false,
+    split: null,
+    fed: null,
+    trans: null,
+  });
   G.on = true;
   G.pv = false;
   G.arr = null;
@@ -111,18 +125,6 @@ function startGame(i) {
   G.seenCards = [];
   G.indT = null;
   G.picks = {};
-  // What the player has already answered, and how they answered it (#108): a game started from the
-  // first view loads that realm's recorded peak state into this same G first, and these four
-  // survived the start. A player who began that way was never served the status card the record
-  // owes them - Srivijaya's 680s row, and the ground it names - because the peak state had already
-  // answered it.
-  G.statusDone = [];
-  // The event the peak walk rolled, and left null: it rides in the recorded first view, so a new
-  // game would carry a key the game's own state does not have (#108).
-  delete G.__ev;
-  G.followed = {};
-  G.pickLabel = {};
-  G.cueN = 0;
   G.budget = { pros: 25, mil: 25, sci: 25, keep: 25 };
   G.boons = [];
   G.sailed = [];

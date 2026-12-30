@@ -149,11 +149,15 @@ t(
    G.cueN = 22;`,
     );
     run(`startGame(${sriv})`);
+    // absent, not empty: a new game has no record of answers at all, which is what makes the
+    // status row look unplayed, and none of the peak state's other fields either
     assert.deepStrictEqual(
       JSON.parse(
-        run("JSON.stringify([G.statusDone, G.followed, G.pickLabel, G.cueN])"),
+        run(
+          "JSON.stringify([G.statusDone, G.followed, G.pickLabel, G.cueN, G.ccDone, G.ccFood, G.signed, G.convDone])",
+        ),
       ),
-      [[], {}, {}, 0],
+      [null, null, null, null, null, null, null, null],
       "a new game kept what the first view had already answered",
     );
     // and the card is served once the clock reaches the year the row names
@@ -3056,6 +3060,9 @@ t("a turn that meets a ship or a holder stops the clock for it", () => {
   const o = run(`(() => {
     const out = {};
     const ship = globalThis.shipCard, far = globalThis.farConflictCard;
+    // A game of its own: the ambient state at this point in the run is whatever the tests before
+    // it left, and a start now clears that state rather than inheriting it (#110).
+    startGame(0);
     G.pv = false; G.ended = false; G.pending = null; G.arr = null;
     globalThis.shipCard = () => ({ cid: "a ship card" });
     skipAhead();
