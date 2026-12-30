@@ -11,6 +11,27 @@ const DENSE_FOOD = 0.05;
 // setting, labeled on Details with the other economy numbers: the productivity is the game's own
 // figure, the rate is ours.
 const PEOPLE_GOLD = 0.1;
+// Tech's ceiling, by era (Irvan, 30 December 2026, from the measurement on #117): the meter was
+// held at a wall it would have gone past by twice over. With the 100 clip lifted, the nine realms'
+// tech at 1950 runs 99 to 206 and keeps climbing, and the documented walk spends 23% to 85% of its
+// turns at the wall once it reaches it, so every tech reward after about 1650 pays nothing.
+// The ceiling is a guard now, not a shaping tool: 100 while the record is thin, 200 from the
+// colonial era onward. It binds nobody in the colonial era (the highest realm there reaches 174.6)
+// and catches only the one realm that runs away in the modern era, at 200. The tiers stay named so
+// a later era can differ, but they all read 200 for now. The war sits with the modern tier because
+// the meter's growth there is the modern rate, and the fictional era says 200 for itself rather
+// than inheriting whatever the last era left. A design setting, labeled on Details with the other
+// economy numbers.
+const TECH_CEIL = {
+  early: 100,
+  colonial: 200,
+  war: 200,
+  modern: 200,
+  fic: 200,
+};
+function techCeil() {
+  return TECH_CEIL[G.era] != null ? TECH_CEIL[G.era] : 100;
+}
 // Land compounds (Irvan, 28 December 2026): the same land multiplies harder the more the tile
 // itself gives, in food and production as in money - a bad seed still fills a stomach, but a good
 // seed improves more than once, and a poor worker still does the job while a good one improves

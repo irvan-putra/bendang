@@ -136,7 +136,7 @@ function endTurn() {
   G.food += y[0] * f;
   G.prod += y[1] * f;
   districtTurn();
-  G.tech = Math.min(100, G.tech + sciDrip() * f);
+  G.tech = Math.min(techCeil(), G.tech + sciDrip() * f);
   const eat = eatNow() * f,
     fed = G.food >= eat;
   if (fed) G.food -= eat;

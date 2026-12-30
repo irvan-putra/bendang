@@ -195,7 +195,7 @@ function introPick(m, gold, tech, happy, food, lead) {
   G.mon = true;
   seedApply(m);
   G.gold = Math.max(0, G.gold + gold);
-  G.tech = Math.max(0, Math.min(100, G.tech + tech));
+  G.tech = Math.max(0, Math.min(techCeil(), G.tech + tech));
   G.happy = Math.max(0, Math.min(100, G.happy + happy));
   G.food = Math.max(0, G.food + food);
   const parts = [];
@@ -476,7 +476,7 @@ const MODERN_CARDS = [
         run: () => {
           G.gold -= 2;
           G.happy = Math.min(100, G.happy + 3);
-          G.tech = Math.min(100, G.tech + 2);
+          G.tech = Math.min(techCeil(), G.tech + 2);
           return (
             "The embassy opens in Suva (-2 money); the Pacific ties bring training and " +
             "trade (+3 happy, +2 tech)."
@@ -580,7 +580,7 @@ const MODERN_CARDS = [
         run: () => {
           G.gold -= 1;
           G.happy = Math.min(100, G.happy + 5);
-          G.tech = Math.min(100, G.tech + 4);
+          G.tech = Math.min(techCeil(), G.tech + 4);
           return (
             "The temple's stones are studied and cared for (-1 money); " +
             "the realm walks proud in its own past (+5 happy, +4 tech)."
@@ -655,7 +655,7 @@ const MODERN_CARDS = [
         gate: { gold: 4, soft: 2 },
         run: () => {
           G.gold -= 4;
-          G.tech = Math.min(100, G.tech + 5);
+          G.tech = Math.min(techCeil(), G.tech + 5);
           G.happy = Math.min(100, G.happy + 2);
           return (
             "The spades work the old mounds (-4 money); the realm reads " +
@@ -813,7 +813,7 @@ const MODERN_CARDS = [
         run: () => {
           G.prod -= 2;
           G.happy = Math.min(100, G.happy + 5);
-          G.tech = Math.min(100, G.tech + 4);
+          G.tech = Math.min(techCeil(), G.tech + 4);
           return (
             "The stones are studied and cared for (-2 production); the " +
             "realm reads its oldest words (+5 happy, +4 tech)."
@@ -888,7 +888,7 @@ const MODERN_CARDS = [
         run: () => {
           G.prod -= 2;
           G.happy = Math.min(100, G.happy + 4);
-          G.tech = Math.min(100, G.tech + 3);
+          G.tech = Math.min(techCeil(), G.tech + 3);
           return (
             "The tomb is tended and its story taught (-2 production); " +
             "the realm remembers its founder (+4 happy, +3 tech)."
@@ -925,7 +925,7 @@ const MODERN_CARDS = [
         run: () => {
           G.prod -= 2;
           G.happy = Math.min(100, G.happy + 4);
-          G.tech = Math.min(100, G.tech + 4);
+          G.tech = Math.min(techCeil(), G.tech + 4);
           return (
             "The stone is guarded and read (-2 production); the realm " +
             "keeps its king's words (+4 happy, +4 tech)."
@@ -960,7 +960,7 @@ const MODERN_CARDS = [
         run: () => {
           G.prod -= 2;
           G.happy = Math.min(100, G.happy + 5);
-          G.tech = Math.min(100, G.tech + 3);
+          G.tech = Math.min(techCeil(), G.tech + 3);
           return (
             "The palace and its regalia are kept in order (-2 " +
             "production); the sultanate's memory stays bright (+5 happy, " +

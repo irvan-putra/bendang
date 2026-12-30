@@ -83,11 +83,11 @@ function districtTurn() {
   for (const c of G.cities)
     if (c.cam && G.turn - (c.camT || 0) >= DIST_WAIT) {
       c.camT = G.turn;
-      G.tech = Math.min(100, G.tech + 1);
+      G.tech = Math.min(techCeil(), G.tech + 1);
     }
   const t = wonderCount("tech"),
     h = wonderCount("happy");
-  if (t) G.tech = Math.min(100, G.tech + 2 * t);
+  if (t) G.tech = Math.min(techCeil(), G.tech + 2 * t);
   if (h) G.happy = Math.min(100, G.happy + 2 * h);
 }
 function canPay(x) {

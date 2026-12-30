@@ -31,7 +31,7 @@ function antMark(s) {
 // The tech a report from the station brings, in one place so the serving path and a save's
 // rebuild add exactly the same thing.
 function antGain() {
-  G.tech = Math.min(100, G.tech + ANT.techGain);
+  G.tech = Math.min(techCeil(), G.tech + ANT.techGain);
 }
 // The station's winter-check card, for the check the id names. The serving path and a
 // save's rebuild both come through here, so the card a file comes back with is the card the

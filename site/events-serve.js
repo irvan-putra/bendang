@@ -899,7 +899,10 @@ function diploChoiceFrom(dip) {
               : ""),
           () => {
             G.happy = Math.max(0, Math.min(100, G.happy + (dip.happy || 0)));
-            G.tech = Math.max(0, Math.min(100, G.tech + (dip.tech || 0)));
+            G.tech = Math.max(
+              0,
+              Math.min(techCeil(), G.tech + (dip.tech || 0)),
+            );
             G.gold = Math.max(0, G.gold + (dip.gold || 0));
             if (dip.seed) seedApply(dip.seed);
             if (dip.seedAny) seedApply(dip.seedAny);
