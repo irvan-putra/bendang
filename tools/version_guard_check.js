@@ -223,6 +223,28 @@ function gameChanges(root, record) {
   return [...out].sort();
 }
 
+/**
+ * What a recorded version and the list of changed game files come to: 0 when the version moved,
+ * which is the bump the guard asks for, and 1 when it did not. Both ways of knowing the recorded
+ * version reach this, one through the record's hashes and one through the commit diff, so the
+ * answer cannot differ between them.
+ */
+function verdict(recorded, now, changes) {
+  if (recorded !== now) {
+    console.log(
+      `version guard: the game changed and the version moved ${recorded} -> ${now}, over ${changes.length} file(s)`,
+    );
+    console.log("version guard: run --record to move the record on");
+    return 0;
+  }
+  console.error(
+    "version guard: the game changed and site/page.js still reads " + now,
+  );
+  for (const f of changes.slice(0, 20)) console.error("  " + f);
+  console.error("  bump the version line, then run --record");
+  return 1;
+}
+
 function check(root, head) {
   const record = readRecord(root);
   if (!record) {
@@ -276,19 +298,7 @@ function check(root, head) {
         `version guard: the recorded commit ${record.commit.slice(0, 7)} is not in this history;` +
           " the record is content-hashed and still holds",
       );
-    if (record.version !== now) {
-      console.log(
-        `version guard: the game changed and the version moved ${record.version} -> ${now}, over ${changes.length} file(s)`,
-      );
-      console.log("version guard: run --record to move the record on");
-      return 0;
-    }
-    console.error(
-      "version guard: the game changed and site/page.js still reads " + now,
-    );
-    for (const f of changes.slice(0, 20)) console.error("  " + f);
-    console.error("  bump the version line, then run --record");
-    return 1;
+    return verdict(record.version, now, changes);
   }
   const recorded = gitMaybe(root, ["show", `${record.commit}:site/page.js`]);
   if (recorded === null) {
@@ -301,19 +311,9 @@ function check(root, head) {
     return 1;
   }
   const before = recorded.match(/const VERSION = "(v[0-9.]+)";/);
-  if (before && before[1] !== now) {
-    console.log(
-      `version guard: the game changed and the version moved ${before[1]} -> ${now}, over ${changes.length} file(s)`,
-    );
-    console.log("version guard: run --record to move the record on");
-    return 0;
-  }
-  console.error(
-    "version guard: the game changed and site/page.js still reads " + now,
-  );
-  for (const f of changes.slice(0, 20)) console.error("  " + f);
-  console.error("  bump the version line, then run --record");
-  return 1;
+  // No VERSION line in the recorded commit reads the same as one that still says the current
+  // version: the game changed and nothing moved, which is the failure.
+  return verdict(before ? before[1] : now, now, changes);
 }
 
 function record(root) {
