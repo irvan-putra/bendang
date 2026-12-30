@@ -156,6 +156,48 @@ ok(
   errors.some((m) => m === "playthrough Srivijaya: happy out of range 140"),
 );
 
+// Tech's ceiling moves by era, so the bound is the game's own: a realm the ceiling lifted past 100
+// passes where the old flat bound failed it, and a number above the ceiling still fails. Both
+// answers, because a bound that only ever passes is not a bound.
+errors = [];
+const lifted = Object.assign({}, snap, { tech: 115 });
+H.checkPlayedRun("Srivijaya", withRun({ snap: lifted }), lifted, errors);
+ok(
+  "a run above 100 but under the era's ceiling passes: " + messages(errors),
+  errors.length === 0,
+);
+
+errors = [];
+const over = Object.assign({}, snap, { tech: 250 });
+H.checkPlayedRun("Srivijaya", withRun({ snap: over }), over, errors);
+ok(
+  "a run above the era's ceiling fails: " + messages(errors),
+  errors.some(
+    (m) =>
+      m === "playthrough Srivijaya: tech 250 is above the modern ceiling 200",
+  ),
+);
+
+errors = [];
+const early = Object.assign({}, snap, { era: "early", tech: 115 });
+H.checkPlayedRun("Srivijaya", withRun({ snap: early }), early, errors);
+ok(
+  "the same number fails in an era whose ceiling is lower: " + messages(errors),
+  errors.some(
+    (m) =>
+      m === "playthrough Srivijaya: tech 115 is above the early ceiling 100",
+  ),
+);
+
+errors = [];
+const negative = Object.assign({}, snap, { tech: -1 });
+H.checkPlayedRun("Srivijaya", withRun({ snap: negative }), negative, errors);
+ok(
+  "a tech below zero fails on the range and not on the ceiling: " +
+    messages(errors),
+  errors.some((m) => m === "playthrough Srivijaya: tech out of range -1"),
+);
+
 errors = [];
 H.checkPlayedRun(
   "Srivijaya",
@@ -183,6 +225,24 @@ ok(
 // --- a state that throws, and one that answers something else -------------------
 const page0 = H.boot("");
 H.setStateName("state under test");
+// The ceiling the harness holds tech to is the game's own, asked of the running game rather than
+// of the same text the harness reads: two readings of one file that agree are still one file, and
+// a game that stopped honouring its own table would not show up in a comparison with itself.
+const gameCeil = (era) =>
+  page0.run(
+    "(() => { const was = G.era; G.era = " +
+      JSON.stringify(era) +
+      "; const c = techCeil(); G.era = was; return c; })()",
+  );
+ok(
+  "the harness takes tech's ceiling from the game, era by era: " +
+    ["early", "colonial", "war", "modern", "fic"]
+      .map((e) => e + " " + gameCeil(e) + "/" + H.techCeiling(e))
+      .join(" "),
+  ["early", "colonial", "war", "modern", "fic"].every(
+    (e) => H.techCeiling(e) === gameCeil(e),
+  ),
+);
 const missedBefore = H.missed.length,
   unmetBefore = H.unmet.length;
 /** The three counts the cases below ask about, each a predicate so both answers can be asked. */
@@ -1646,8 +1706,8 @@ if (!PROVE) {
     );
     const wild = said((r) => (r.snap.tech = 400));
     ok(
-      "a value out of range is named: " + wild,
-      /tech out of range 400/.test(wild),
+      "a value above the game's own ceiling is named: " + wild,
+      /tech 400 is above the modern ceiling 200/.test(wild),
     );
     const empty = said((r) => (r.snap.cities = 0));
     ok(

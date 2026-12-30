@@ -26,6 +26,23 @@ function recordedEndStates() {
 const prettier = require("prettier");
 const { host: hostModules, source } = require("./module_host.js");
 const SITE = path.join(__dirname, "..", "site");
+// The game's own ceiling for the tech meter, read out of the file that sets it rather than written
+// again here: a second copy of 200 in the harness is a copy that goes stale the next time the
+// ceiling moves, and the check would then hold a realm to a number the game no longer stops at.
+// site/sim-econ.js is the one place that answers this, so this reads that answer.
+const TECH_CEILINGS = (() => {
+  const text = fs.readFileSync(path.join(SITE, "sim-econ.js"), "utf8");
+  const block = /const TECH_CEIL = \{([^}]*)\};/.exec(text);
+  const out = {};
+  if (block)
+    for (const [, era, n] of block[1].matchAll(/([a-z]+):\s*(\d+)/g))
+      out[era] = Number(n);
+  return out;
+})();
+// The ceiling the game applies in an era, and 100 where it names none, which is the fallback
+// techCeil() in sim-econ.js makes for itself.
+const techCeiling = (era) =>
+  TECH_CEILINGS[era] != null ? TECH_CEILINGS[era] : 100;
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
 // stripping below read, so the two cannot drift apart. It takes any case, and a closing tag with
 // anything between its name and its bracket: a tag it did not recognise would be one left in the
@@ -4215,11 +4232,28 @@ function checkPlayedRun(realm, r, want, errors) {
   for (const m of ["gold", "food", "prod", "tech", "str", "happy"])
     if (!Number.isFinite(r.snap[m]))
       errors.push("playthrough " + realm + ": " + m + " is " + r.snap[m]);
-  for (const m of ["tech", "str", "happy"])
+  for (const m of ["str", "happy"])
     if (r.snap[m] < 0 || r.snap[m] > 100)
       errors.push(
         "playthrough " + realm + ": " + m + " out of range " + r.snap[m],
       );
+  // Tech is the one meter whose ceiling moves by era, so its bound is the game's own and not a
+  // number written here. A realm above the ceiling it ends in still fails: the ceiling is a guard
+  // now, not a shaping tool, and a run at 250 has to be caught the same way one at 101 was.
+  const ceiling = techCeiling(r.snap.era);
+  if (r.snap.tech < 0)
+    errors.push("playthrough " + realm + ": tech out of range " + r.snap.tech);
+  else if (r.snap.tech > ceiling)
+    errors.push(
+      "playthrough " +
+        realm +
+        ": tech " +
+        r.snap.tech +
+        " is above the " +
+        r.snap.era +
+        " ceiling " +
+        ceiling,
+    );
   if (r.snap.cities < 1)
     errors.push("playthrough " + realm + ": no cities left");
   // Only the end state itself is compared: the record beside it also names the realm's era
@@ -5137,6 +5171,7 @@ module.exports = {
   fileLoads,
   fullGame,
   checkPlayedRun,
+  techCeiling,
   checkDeterminism,
   checkCardOrder,
   checkCardReload,
