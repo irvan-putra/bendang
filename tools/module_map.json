@@ -11,7 +11,8 @@
         "antarcticStep"
       ],
       "reads": {
-        "G": "sim-state.js"
+        "G": "sim-state.js",
+        "techCeil": "sim-econ.js"
       }
     },
     "card-rebuild.js": {
@@ -626,7 +627,8 @@
         "claimList": "events-conquest.js",
         "gateReason": "sim-state.js",
         "seedApply": "sim-state.js",
-        "stepNow": "sim-time.js"
+        "stepNow": "sim-time.js",
+        "techCeil": "sim-econ.js"
       }
     },
     "events-rivals.js": {
@@ -784,6 +786,7 @@
         "stakeText": "sim-routes.js",
         "statLim": "sim-state.js",
         "statusCard": "events-waiting.js",
+        "techCeil": "sim-econ.js",
         "transferCard": "events-waiting.js",
         "vassalCard": "events-waiting.js",
         "voyageStake": "sim-routes.js",
@@ -951,6 +954,7 @@
         "FATE_FX": "sim-state.js",
         "FOUND_MARGIN": "sim-state.js",
         "G": "sim-state.js",
+        "G_START": "sim-state.js",
         "HEXES": "data-hexes.js",
         "KINGDOMS": "data-realms.js",
         "SITE_DOC": "sim-state.js",
@@ -1025,6 +1029,7 @@
         "splitActive": "events-waiting.js",
         "startPop": "sim-econ.js",
         "stepNow": "sim-time.js",
+        "techCeil": "sim-econ.js",
         "unitPlace": "game-start.js",
         "waitingCard": "events-waiting.js",
         "waitingDue": "events-waiting.js",
@@ -1507,7 +1512,8 @@
       ],
       "reads": {
         "COST_NAME": "events-modern.js",
-        "G": "sim-state.js"
+        "G": "sim-state.js",
+        "techCeil": "sim-econ.js"
       }
     },
     "sim-econ.js": {
@@ -1525,6 +1531,7 @@
         "PEOPLE_GOLD",
         "POP_CURVE",
         "START_POP_BAND",
+        "TECH_CEIL",
         "YP_SCI",
         "YP_SIZE",
         "budgetAway",
@@ -1546,6 +1553,7 @@
         "setPopCurve",
         "sinksNow",
         "startPop",
+        "techCeil",
         "yields",
         "ypMult",
         "ypSummary"
@@ -1681,6 +1689,7 @@
         "FATE_FX",
         "FOUND_MARGIN",
         "G",
+        "G_START",
         "INH_LAST",
         "MARK_YEARS",
         "METERS",
