@@ -1050,6 +1050,22 @@
       "lines_total": 1235,
       "excluded": 10,
       "excluded_list": "tools/unreachable_ranges.json"
+    },
+    {
+      "run_id": "52680272684",
+      "run_at": "2026-12-30T04:44:00Z",
+      "statements": 100.0,
+      "statements_covered": 1235,
+      "statements_total": 1235,
+      "branches": 100.0,
+      "branches_covered": 444,
+      "branches_total": 444,
+      "functions": null,
+      "lines": 100.0,
+      "lines_covered": 1235,
+      "lines_total": 1235,
+      "excluded": 10,
+      "excluded_list": "tools/unreachable_ranges.json"
     }
   ]
 }
