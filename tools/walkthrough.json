@@ -559,7 +559,7 @@
         "gold": 369,
         "food": 69,
         "prod": 524,
-        "tech": 99,
+        "tech": 115,
         "str": 38,
         "happy": 100
       }
@@ -1122,7 +1122,7 @@
         "gold": 369,
         "food": 69,
         "prod": 524,
-        "tech": 99,
+        "tech": 115,
         "str": 38,
         "happy": 100
       }
@@ -1675,7 +1675,7 @@
     {
       "realm": "Kutai",
       "clock": 0,
-      "clicks": 214,
+      "clicks": 216,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -1805,7 +1805,7 @@
         {
           "year": 1617.84,
           "era": "colonial",
-          "card": "Another one-sided treaty is pressed on the court. The last one is still on the record.",
+          "card": "A one-sided treaty is pressed on the court.",
           "pick": "Sign it"
         },
         {
@@ -1825,6 +1825,12 @@
           "era": "colonial",
           "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
           "pick": "Sign the alliance (+12 million guilders, pressure +4)"
+        },
+        {
+          "year": 1800,
+          "era": "colonial",
+          "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
+          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
         },
         {
           "year": 1815.84,
@@ -1853,55 +1859,55 @@
         {
           "year": 1942.56,
           "era": "colonial",
-          "card": "What terms should the realm ask for in the union? A fictional story, not real history.",
+          "card": "What terms should the realm ask for in the union?",
           "pick": "Ask for wide autonomy (+8 pressure)"
         },
         {
           "year": 1942.81,
           "era": "colonial",
-          "card": "The union asks how the realm will pay its levy. A fictional story, not real history.",
+          "card": "The union asks how the realm will pay its levy.",
           "pick": "Pay the levy in produce (-4,800 tonnes of food)"
         },
         {
           "year": 1943.06,
           "era": "colonial",
-          "card": "The negotiating parties must agree where the council will sit. A fictional story, not real history.",
+          "card": "The negotiating parties must agree where the council will sit.",
           "pick": "Keep the old seat (+4 happiness, -2 technology)"
         },
         {
           "year": 1943.31,
           "era": "colonial",
-          "card": "What terms should the realm ask for in the union? A fictional story, not real history.",
+          "card": "What terms should the realm ask for in the union?",
           "pick": "Ask for wide autonomy (+8 pressure)"
         },
         {
           "year": 1943.56,
           "era": "colonial",
-          "card": "The union asks how the realm will pay its levy. A fictional story, not real history.",
+          "card": "The union asks how the realm will pay its levy.",
           "pick": "Pay the levy in produce (-4,800 tonnes of food)"
         },
         {
           "year": 1943.81,
           "era": "colonial",
-          "card": "The negotiating parties must agree where the council will sit. A fictional story, not real history.",
+          "card": "The negotiating parties must agree where the council will sit.",
           "pick": "Keep the old seat (+4 happiness, -2 technology)"
         },
         {
           "year": 1944.06,
           "era": "colonial",
-          "card": "What terms should the realm ask for in the union? A fictional story, not real history.",
+          "card": "What terms should the realm ask for in the union?",
           "pick": "Ask for wide autonomy (+8 pressure)"
         },
         {
           "year": 1944.31,
           "era": "colonial",
-          "card": "The union asks how the realm will pay its levy. A fictional story, not real history.",
+          "card": "The union asks how the realm will pay its levy.",
           "pick": "Pay the levy in produce (-4,800 tonnes of food)"
         },
         {
           "year": 1944.56,
           "era": "colonial",
-          "card": "The negotiating parties must agree where the council will sit. A fictional story, not real history.",
+          "card": "The negotiating parties must agree where the council will sit.",
           "pick": "Keep the old seat (+4 happiness, -2 technology)"
         },
         {
@@ -1919,7 +1925,7 @@
         {
           "year": 1950.27,
           "era": "colonial",
-          "card": "10 April 1950: East Kalimantan hands over authority to the Republic. A fictional story, not real history.",
+          "card": "10 April 1950: East Kalimantan hands over authority to the Republic.",
           "pick": "Sign the record as it stands"
         },
         {
@@ -2173,9 +2179,9 @@
         "era": "modern",
         "t": 2024.4,
         "cities": 1,
-        "gold": 254,
+        "gold": 239,
         "food": 96,
-        "prod": 284,
+        "prod": 269,
         "tech": 69,
         "str": 18,
         "happy": 100
@@ -2745,7 +2751,7 @@
         "gold": 434,
         "food": 15,
         "prod": 417,
-        "tech": 99,
+        "tech": 103,
         "str": 34,
         "happy": 100
       }
@@ -3416,7 +3422,7 @@
         "gold": 127,
         "food": 116,
         "prod": 75,
-        "tech": 98,
+        "tech": 105,
         "str": 33,
         "happy": 96
       }
@@ -3951,7 +3957,7 @@
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 253,
+      "clicks": 255,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -4074,6 +4080,12 @@
         },
         {
           "year": 1607.18,
+          "era": "colonial",
+          "card": "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.",
+          "pick": "Encourage the deliveries"
+        },
+        {
+          "year": 1609.82,
           "era": "colonial",
           "card": "The villages ask whether the fields should feed the villages or the ships.",
           "pick": "Encourage the village fields"
@@ -4443,7 +4455,7 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 1722,
+        "gold": 1730,
         "food": 113,
         "prod": 196,
         "tech": 78,
@@ -5153,7 +5165,7 @@
         "gold": 120,
         "food": 1,
         "prod": 426,
-        "tech": 97,
+        "tech": 105,
         "str": 26,
         "happy": 100
       }

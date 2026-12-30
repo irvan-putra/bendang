@@ -7,7 +7,7 @@
     "gold": 369,
     "food": 69,
     "prod": 524,
-    "tech": 99,
+    "tech": 115,
     "str": 38,
     "happy": 100
   },
@@ -28,9 +28,9 @@
     "era": "modern",
     "t": 2024.4,
     "cities": 1,
-    "gold": 254,
+    "gold": 239,
     "food": 96,
-    "prod": 284,
+    "prod": 269,
     "tech": 69,
     "str": 18,
     "happy": 100
@@ -43,7 +43,7 @@
     "gold": 434,
     "food": 15,
     "prod": 417,
-    "tech": 99,
+    "tech": 103,
     "str": 34,
     "happy": 100
   },
@@ -55,7 +55,7 @@
     "gold": 127,
     "food": 116,
     "prod": 75,
-    "tech": 98,
+    "tech": 105,
     "str": 33,
     "happy": 96
   },
@@ -76,7 +76,7 @@
     "era": "modern",
     "t": 2024.7,
     "cities": 1,
-    "gold": 1722,
+    "gold": 1730,
     "food": 113,
     "prod": 196,
     "tech": 78,
@@ -91,7 +91,7 @@
     "gold": 120,
     "food": 1,
     "prod": 426,
-    "tech": 97,
+    "tech": 105,
     "str": 26,
     "happy": 100
   },
