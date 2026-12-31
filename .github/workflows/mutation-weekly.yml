@@ -173,9 +173,11 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
     runs-on: ubuntu-latest
     # A backstop, not the real limit: the shard's own limit is the `timeout` in the step below,
-    # which stops a stuck shard at 30 minutes and says so in words. This only bounds the job if
-    # something outside that command hangs - install, checkout or upload.
-    timeout-minutes: 60
+    # which stops a stuck shard at 330 minutes and says so in words. This only bounds the job if
+    # something outside that command hangs - install, checkout or upload - and it sits 30 minutes
+    # above the step so the step always fires first. 360 is the most a job may be given here, so
+    # the backstop is at the ceiling and the step is the limit that actually matters.
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -199,14 +201,21 @@ jobs:
         # A shard that runs out of time still uploads what it has: the report step refuses to print
         # a score for a run with a missing shard, so a half-finished tree cannot read as a figure.
         #
-        # The limit here is not the job's: on 31 December 2026 eight of eighteen shards sat in this
-        # step from 00:22 to past 11:39 with nothing to stop them, while the other ten finished in
-        # minutes, because the job's own timeout was 350 minutes and a hung mutant looks exactly
-        # like a slow one until the clock runs out. A shard that trips this is stuck, not slow: it
-        # is stopped, and the step fails saying which shard and which limit rather than letting a
-        # hang read as a low score or a cancelled run.
+        # The limit here is not the job's: on 31 December 2026 eighteen shards ran with nothing to
+        # stop this step, and the run was cancelled after four hours and eighteen minutes with no
+        # way to tell a slow shard from a stuck one, because the step prints nothing until Stryker
+        # finishes. A shard that trips this is stopped, and the step fails saying which shard and
+        # which limit rather than letting a hang read as a low score or a cancelled run.
+        #
+        # The number comes from the shard times that run measured, not from a guess. Six of the
+        # eighteen finished, and the six took: shard 8 15m46s, shard 14 88m02s, shard 9 130m41s,
+        # shard 18 211m23s, shard 1 218m32s, shard 12 240m07s. The slowest healthy shard is
+        # therefore 240 minutes, and a limit at or near that would fail healthy shards: an earlier
+        # 30-minute limit would have killed five of these six. 330 is 37% above the slowest one
+        # seen, and it sits under the job backstop above, so this step is what stops a shard and
+        # the job timeout is only the outer bound.
         env:
-          SHARD_LIMIT_MINUTES: 30
+          SHARD_LIMIT_MINUTES: 330
         run: |
           set -eu
           limit=$(( SHARD_LIMIT_MINUTES * 60 ))

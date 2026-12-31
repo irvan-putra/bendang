@@ -182,9 +182,11 @@ t(
 );
 
 t("a shard stopped at its limit reads as stuck, not as a low score", () => {
-  // 31 December 2026: eight of eighteen shards sat in the same step for eleven hours with
-  // nothing to stop them. The stop now reports itself in words, so a hang cannot be read as a
-  // mutation finding and a stopped shard cannot be read as a slow one.
+  // 31 December 2026: eighteen shards ran with nothing to stop the step they were in, and the run
+  // was cancelled after four hours and eighteen minutes. Whether those shards were stuck or slow
+  // was never established - six finished in 15 to 240 minutes, so hours were plausible - but a
+  // stop now reports itself in words, so a shard that is stopped cannot be read as a mutation
+  // finding or as a low score either.
   assert.match(
     why({
       exit: 124,
