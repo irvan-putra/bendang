@@ -21,6 +21,30 @@ checks - including the coverage gate, which has been red since before 28 Decembe
 kept the site on its last published build. That is how `notes/land-compound/` was on
 main and answering 404.
 
+## Which pushes run the game's tests
+
+A push that changes only notes, docs and Details publishes after the docs, note, link and
+spelling checks and does not wait for the game's tests. A push that changes the game, or
+anything under `tools/`, runs `node tools/unit_tests.js` before it publishes, exactly as it
+did before this split. Notes are most of what lands on a quiet day, and a red note check has
+no business holding the game back.
+
+The boundary is not a second list. `tools/deploy_gate_check.js` reads the game's files from
+`tools/version_guard_check.js`, which already defines the game as the files `site/index.html`
+loads, so the two cannot drift apart.
+
+A tip whose own changes cannot be read from git - a root commit, or a checkout without the
+history to diff - runs the tests. So does a docs tip with no earlier game commit behind it.
+When the answer is not certain, the tests run.
+
+The hole the skip would open is a docs commit sitting on top of a game commit whose own Code
+checks never passed. Before skipping, the deploy finds the last commit at or before its own
+that touched the game or `tools/`, asks GitHub what that commit's Code checks did, and runs
+the tests anyway unless the answer is success. A cancelled run counts as not green, because a
+run that was cancelled measured nothing.
+
+Issue #121 holds the change and its reasoning.
+
 ## What did not change
 
 - The coverage gate. It is still every figure at 100, it still fails the run it is in,
