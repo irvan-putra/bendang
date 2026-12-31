@@ -33,6 +33,12 @@ HISTORY = "coverage-history.json"
 
 
 PRETTIER = "prettier@3.10.2"
+# The step in code-checks.yml that fails when a coverage slice did not run. A red
+# coverage-report job has two shapes and they are not the same fact: this step failing
+# means nothing was merged, while the gate failing on figures below 100 means everything
+# was measured and came out short. The name is the only place the difference is written
+# down, so it lives here once and both the recorder and its tests read it.
+REFUSAL_STEP = "Refuse a report with a slice missing"
 
 
 def through_prettier(text):
@@ -101,6 +107,12 @@ def measured_in_full(
     A run with no coverage report job is still refused. That is not a colour,
     it is the report never having run, and a point from such a run would be
     the artifact of something else.
+
+    A red job is refused when the step that failed is the one that refuses a missing
+    slice: that run never merged a report, so its figure is a measurement of part of the
+    tree and not of the run. That is #122, and the reason the gate's colour is read apart
+    from it. A job that reports no steps at all is taken on the gate's colour, which is
+    what #124 asked for.
     """
     if not job_name:
         return True
@@ -118,6 +130,18 @@ def measured_in_full(
             continue
         if job.get("conclusion") == "success":
             return True
+        refused = [
+            step
+            for step in job.get("steps") or []
+            if step.get("name") == REFUSAL_STEP and step.get("conclusion") == "failure"
+        ]
+        if refused:
+            print(
+                f"record_coverage_point: {job_name} in run {run} never merged a report - "
+                f'"{REFUSAL_STEP}" failed, so a slice did not run and nothing is recorded',
+                file=sys.stderr,
+            )
+            return False
         print(
             f"record_coverage_point: {job_name} concluded "
             f"{job.get('conclusion')} in run {run}; recording the point anyway, "

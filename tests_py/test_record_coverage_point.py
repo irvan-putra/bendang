@@ -346,6 +346,104 @@ def test_a_run_whose_coverage_report_failed_still_records_the_point(
     assert written["points"] == [a_point(52425542818, "2026-12-29T01:35:09Z")]
 
 
+def test_the_refusal_step_the_recorder_looks_for_is_the_one_the_workflow_has() -> None:
+    """The recorder names a step, so the workflow has to keep that name.
+
+    A renamed step would leave every red job read as the gate's colour, which is #122
+    reopened without a sound. This is the one place the two are tied together.
+    """
+    workflow = (
+        Path(__file__).resolve().parent.parent
+        / ".github"
+        / "workflows"
+        / "code-checks.yml"
+    ).read_text(encoding="utf-8")
+    assert "- name: " + recorder.REFUSAL_STEP in workflow
+
+
+def test_a_run_whose_slice_never_finished_records_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A red job that never merged is not a measurement of the run (#122).
+
+    The refusal step is what fails when a slice did not run, and then there is no merged
+    report, so the Python half's point is a figure for part of the tree. Recording it is
+    how the history came to hold a clean number from a run that measured a slice and a half.
+    """
+    api = Api(
+        {
+            "jobs": [
+                {"name": "checks", "conclusion": "failure"},
+                {
+                    "name": "coverage-report",
+                    "conclusion": "failure",
+                    "steps": [
+                        {"name": recorder.REFUSAL_STEP, "conclusion": "failure"},
+                        {
+                            "name": "Merge the coverage slices into one report, and run the gate over it",
+                            "conclusion": "skipped",
+                        },
+                    ],
+                },
+            ]
+        }
+    )
+    argv = [
+        "--point",
+        point_file(tmp_path, [a_point(52425542818, "2026-12-29T01:35:09Z")]),
+        "--history",
+        str(tmp_path / "coverage-history.json"),
+    ]
+    assert run(monkeypatch, api, argv) == 1
+    err = capsys.readouterr().err
+    assert "never merged a report" in err
+    assert recorder.REFUSAL_STEP in err
+    # Nothing was written: the job list was the only thing asked for.
+    assert [request[0] for request in api.requests] == ["GET"]
+
+
+def test_a_run_that_measured_and_is_red_still_records_the_point(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The gate's colour is the gate's business; the refusal is not (#124).
+
+    The same red conclusion, one step further down the job: every slice ran, the report
+    merged, and the gate failed on figures below 100. That is a measurement and it belongs
+    in the history, with the warning saying the run was red.
+    """
+    api = Api(
+        {
+            "jobs": [
+                {"name": "checks", "conclusion": "success"},
+                {
+                    "name": "coverage-report",
+                    "conclusion": "failure",
+                    "steps": [
+                        {"name": recorder.REFUSAL_STEP, "conclusion": "skipped"},
+                        {
+                            "name": "Merge the coverage slices into one report, and run the gate over it",
+                            "conclusion": "failure",
+                        },
+                    ],
+                },
+            ]
+        },
+        {"default_branch": "main"},
+        http_error(404, {"message": "Not Found"}),
+        {"sha": "x"},
+    )
+    argv = [
+        "--point",
+        point_file(tmp_path, [a_point(52462544313, "2026-12-30T02:00:00Z")]),
+        "--history",
+        str(tmp_path / "coverage-history.json"),
+    ]
+    assert run(monkeypatch, api, argv) == 0
+    assert "concluded failure in run 52462544313" in capsys.readouterr().err
+    method, url, body = api.requests[-1]
+    assert method == "PUT"
+
+
 def test_a_run_with_no_coverage_report_job_records_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
