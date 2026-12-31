@@ -15,7 +15,10 @@ name: Lighthouse
 # rather than a single snapshot.
 on:
   schedule:
-    - cron: "0 23 * * 0" # Monday 06:00 WIB
+    # Seven minutes past, not on the hour: the hour boundary is when GitHub's
+    # scheduler is busiest, so a job placed there is the one most likely to be
+    # delayed or skipped (bendang #135).
+    - cron: "7 23 * * 0" # Monday 06:07 WIB
   workflow_dispatch:
 
 permissions:
