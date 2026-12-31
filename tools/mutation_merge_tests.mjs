@@ -143,6 +143,38 @@ t(
   },
 );
 
+t("a shard stopped at its limit reads as stuck, not as a low score", () => {
+  // 31 December 2026: eight of eighteen shards sat in the same step for eleven hours with
+  // nothing to stop them. The stop now reports itself in words, so a hang cannot be read as a
+  // mutation finding and a stopped shard cannot be read as a slow one.
+  assert.match(
+    why({
+      exit: 124,
+      seconds: 1800,
+      wroteReport: false,
+      last: null,
+      limitMinutes: 30,
+    }),
+    /ran past its 30 minute limit and was stopped, so it has no report: this shard is stuck, not slow/,
+  );
+  assert.match(
+    why({
+      exit: 137,
+      seconds: 1860,
+      wroteReport: false,
+      last: null,
+      limitMinutes: 30,
+    }),
+    /ran past its 30 minute limit and was stopped/,
+  );
+  // A shard that failed on its own, inside the limit, keeps the ordinary wording: the limit is
+  // not an excuse for every shard that leaves no report.
+  assert.match(
+    why({ exit: 1, seconds: 300, wroteReport: false, last: "Error: boom" }),
+    /Stryker ran 5m00s and exited 1 without writing a report: Error: boom/,
+  );
+});
+
 t("a shard that left no report is named with the reason it left none", () => {
   assert.match(
     why({ exit: null, seconds: null }),

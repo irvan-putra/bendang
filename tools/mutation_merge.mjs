@@ -164,6 +164,7 @@ function readShards(dir, shards) {
       seconds: timing ? timing.seconds : null,
       exit: timing && timing.exit != null ? timing.exit : null,
       wroteReport: Boolean(timing && timing.report),
+      limitMinutes: timing && timing.limit ? timing.limit : null,
       last: timing && timing.last ? timing.last : null,
     });
   }
@@ -178,6 +179,15 @@ function readShards(dir, shards) {
 function why(s) {
   if (s.exit == null)
     return "no artifact at all: the job was cancelled or timed out, so nothing was uploaded";
+  // 124 is `timeout` ending the shard, 137 the kill that follows it. Neither is a mutation
+  // finding and neither is a slow shard: the shard was stopped because it ran past its limit,
+  // and saying so here is what keeps a hang from reading as a low score (31 December 2026).
+  if (s.exit === 124 || s.exit === 137)
+    return (
+      "ran past its " +
+      (s.limitMinutes ? s.limitMinutes + " minute" : "time") +
+      " limit and was stopped, so it has no report: this shard is stuck, not slow"
+    );
   const ran =
     "Stryker ran " +
     spelled(s.seconds || 0) +

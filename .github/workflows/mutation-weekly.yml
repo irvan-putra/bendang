@@ -172,7 +172,10 @@ jobs:
   code:
     if: github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    # A backstop, not the real limit: the shard's own limit is the `timeout` in the step below,
+    # which stops a stuck shard at 30 minutes and says so in words. This only bounds the job if
+    # something outside that command hangs - install, checkout or upload.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -195,11 +198,22 @@ jobs:
       - name: Run the mutants over this shard
         # A shard that runs out of time still uploads what it has: the report step refuses to print
         # a score for a run with a missing shard, so a half-finished tree cannot read as a figure.
+        #
+        # The limit here is not the job's: on 31 December 2026 eight of eighteen shards sat in this
+        # step from 00:22 to past 11:39 with nothing to stop them, while the other ten finished in
+        # minutes, because the job's own timeout was 350 minutes and a hung mutant looks exactly
+        # like a slow one until the clock runs out. A shard that trips this is stuck, not slow: it
+        # is stopped, and the step fails saying which shard and which limit rather than letting a
+        # hang read as a low score or a cancelled run.
+        env:
+          SHARD_LIMIT_MINUTES: 30
         run: |
           set -eu
+          limit=$(( SHARD_LIMIT_MINUTES * 60 ))
           start=$(date +%s)
           set +e
-          npx stryker run stryker.weekly.mjs --mutate "$(cat /tmp/mutate.txt)" 2>&1 | tee /tmp/stryker.log
+          timeout --signal=INT --kill-after=60 "$limit" \
+            npx stryker run stryker.weekly.mjs --mutate "$(cat /tmp/mutate.txt)" 2>&1 | tee /tmp/stryker.log
           status=${PIPESTATUS[0]}
           set -e
           end=$(date +%s)
@@ -224,16 +238,25 @@ jobs:
                 seconds: Number(process.argv[2]),
                 exit: Number(process.argv[3]),
                 report: process.argv[4] === "true",
+                limit: Number(process.argv[5]),
                 last: log.replace(/\x1b\[[0-9;]*m/g, "").slice(-200),
               }),
             );
-          ' "out/shard-${{ matrix.shard }}-timing.json" "$((end - start))" "$status" "$have"
+          ' "out/shard-${{ matrix.shard }}-timing.json" "$((end - start))" "$status" "$have" "$SHARD_LIMIT_MINUTES"
           {
             echo "### Stryker output, last 40 lines"
             echo '```'
             tail -40 /tmp/stryker.log || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::shard ${{ matrix.shard }} ran past its ${SHARD_LIMIT_MINUTES} minute limit and was stopped: this shard is stuck, not slow, and it produced no mutation score"
+            {
+              echo "### Shard ${{ matrix.shard }} ran past its ${SHARD_LIMIT_MINUTES} minute limit"
+              echo "It was stopped rather than left running. This is a hang, not a low mutation score,"
+              echo "and the report step will refuse to print a score for this tree while it is missing."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           exit "$status"
       - name: Keep this shard's report
         if: always()
