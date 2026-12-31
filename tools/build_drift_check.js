@@ -66,6 +66,13 @@ const cases = [
     exprs: ["JSON.stringify(RIVERS)", "JSON.stringify(RIVERPTS)"],
   },
   {
+    // The resistance cards' source is site/data-resist.json and the page loads what the build wraps
+    // it into (#86), so the committed script is compared with the JSON that produced it.
+    committed: "site/game-cards-resist.js",
+    tool: "build_resist.js",
+    exprs: ["JSON.stringify(RESIST)"],
+  },
+  {
     committed: "site/data-world-tiles.js",
     tool: "build_world_tiles.js",
     exprs: ["JSON.stringify(WORLD_TILES)"],
