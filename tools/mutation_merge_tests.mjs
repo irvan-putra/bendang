@@ -232,7 +232,13 @@ t("readShards reads what is there and reports what is not", () => {
   );
   fs.writeFileSync(
     path.join(dir, "shard-1-timing.json"),
-    JSON.stringify({ seconds: 60, exit: 0, report: true, last: "done" }),
+    JSON.stringify({
+      seconds: 60,
+      exit: 0,
+      report: true,
+      last: "done",
+      limit: 330,
+    }),
   );
   // A third shard that wrote a timing file without an exit status: a shard killed before it could
   // record one reads as "no exit", not as exit 0.
