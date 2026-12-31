@@ -407,9 +407,15 @@ jobs:
           python3 ci/coverage_point.py --istanbul coverage/json/coverage-summary.json --run-id "${GITHUB_RUN_ID}-js"
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
+          # The issue this record serves, from the repository's own file rather than a number
+          # copied into the workflow: a record step that commits as Irvan is judged by the
+          # commit-title rule, which exempts only a bot author, so it has to name an issue and
+          # name the right one (bendang #134). No key, no commit: a record that cannot say what
+          # it serves is not worth writing.
+          issue=$(python3 -c 'import json,sys; n=(json.load(open("patuh.json")).get("automation_issue")); print(n) if n else sys.exit("no issue owns this record")')
           git add coverage-history.json
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-          git commit -q -m "chore: record this run's coverage (js)"
+          git commit -q -m "chore: record this run's coverage (js) (#${issue})"
           if git push -q; then echo pushed; exit 0; fi
           # A record step that cannot land when main moves under it is worse than no record: the
           # commit is made on the checkout's parent, the push is rejected, and the old retry
@@ -433,7 +439,7 @@ jobs:
             python3 ci/coverage_point.py --istanbul coverage/json/coverage-summary.json --run-id "${GITHUB_RUN_ID}-js"
             git add coverage-history.json
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-            git commit -q -m "chore: record this run's coverage (js)"
+            git commit -q -m "chore: record this run's coverage (js) (#${issue})"
             if git push -q; then echo "pushed on attempt ${attempt}"; exit 0; fi
             echo "attempt ${attempt} was rejected, retrying onto the new head after a wait"
             if [ "${attempt}" -lt 8 ]; then
