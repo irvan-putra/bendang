@@ -612,3 +612,20 @@ def test_main_says_nothing_about_a_list_it_does_not_have(monkeypatch, capsys):
 
     assert gate.main() == 0
     assert "unreachable by construction" not in capsys.readouterr().out
+
+
+def test_a_missing_c8_says_which_tool_and_how_to_install_it(monkeypatch):
+    """A gate that dies with a traceback tells you nothing about what it was checking. Found on
+    1 January 2027 running the gate in a clone with no node_modules: a FileNotFoundError out of
+    subprocess, and no mention of c8 anywhere in it."""
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError(2, "No such file or directory", args[0][0])
+
+    monkeypatch.setattr(gate.subprocess, "run", missing)
+    with pytest.raises(SystemExit) as excinfo:
+        gate.js_report(["site"])
+    said = str(excinfo.value)
+    assert "cannot run" in said
+    assert "c8" in said
+    assert "npm ci" in said

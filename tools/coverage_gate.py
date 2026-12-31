@@ -89,7 +89,16 @@ def js_report(roots):
         args += ["--include", os.path.join(root, "**", "*")]
     env = dict(os.environ)
     env.setdefault("NODE_V8_COVERAGE", os.path.join(ROOT, "coverage", "tmp"))
-    done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, env=env)
+    try:
+        done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, env=env)
+    except OSError as exc:
+        # A gate that dies with a FileNotFoundError traceback says nothing about what it was
+        # checking. Name the tool, and how to get it (found 1 January 2027, running the gate in a
+        # clone with no node_modules).
+        raise SystemExit(
+            f"coverage gate: cannot run {args[0]}, so the JavaScript figure cannot be read: {exc}\n"
+            "run `npm ci` in the repository root first, which installs c8"
+        ) from None
     path = os.path.join(out, "coverage-final.json")
     if not os.path.isfile(path):
         raise SystemExit(
