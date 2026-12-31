@@ -12,6 +12,7 @@
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
+    "data_invariants": "node tools/data_invariants_check.js",
     "drift": "node tools/build_drift_check.js",
     "pages": "node tools/page_smoke_check.js",
     "page_refs": "node tools/check_page_refs.js",

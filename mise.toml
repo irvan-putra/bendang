@@ -250,6 +250,10 @@ run = "sh tools/run.sh npm run --silent build_tools"
 description = "the committed ArchaeoGLOBE layer is what the builder writes, byte for byte"
 run = "sh tools/run.sh npm run --silent archaeoglobe_builder"
 
+[tasks."check:data_invariants"]
+description = "the realm and card data hold the invariants written down for it"
+run = "sh tools/run.sh npm run --silent data_invariants"
+
 [tasks."check:expedition_panel"]
 description = "the travel note's days drawing is the voyage table's and the wind rule's"
 run = "sh tools/run.sh npm run --silent expedition_panel"

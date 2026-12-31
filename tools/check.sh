@@ -103,6 +103,7 @@ step "The travel note's days drawing is the voyage table's" check:expedition_pan
 step "The far-settlement drawings are the game's numbers" check:far_panels
 step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "The committed layer is what the builder writes" check:archaeoglobe_builder
+step "The realm and card data hold their invariants" check:data_invariants
 step "The page's edges, in one boot" check:page_edges
 step "The build tools' destinations" check:build_tools
 step "The shard guard names a shard that stopped" check:shard_guard
