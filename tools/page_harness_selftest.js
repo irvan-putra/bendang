@@ -243,6 +243,10 @@ ok(
     (e) => H.techCeiling(e) === gameCeil(e),
   ),
 );
+ok(
+  "an era the ceiling table does not name falls back to 100, in the game and in the harness",
+  H.techCeiling("none-such") === 100 && gameCeil("none-such") === 100,
+);
 const missedBefore = H.missed.length,
   unmetBefore = H.unmet.length;
 /** The three counts the cases below ask about, each a predicate so both answers can be asked. */
