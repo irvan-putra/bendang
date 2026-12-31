@@ -11,14 +11,27 @@ import { isTable, codeFiles, chunksOf, plan } from "./mutation_shards.mjs";
 import { isMain } from "./mutation_common.mjs";
 
 let failed = 0;
-const t = (name, fn) => {
+// The three pieces of the harness, each a value a test can drive, because a harness whose own
+// failure path is only reachable by failing a test is a harness with three statements nothing
+// runs: that was this file's whole shortfall on 31 December 2026.
+const outcome = (name, fn) => {
   try {
     fn();
-    console.log("ok   " + name);
+    return { ok: true, line: "ok   " + name };
   } catch (e) {
-    failed++;
-    console.log("FAIL " + name + ": " + e.message);
+    return { ok: false, line: "FAIL " + name + ": " + e.message };
   }
+};
+const count = (result) => (result.ok ? 0 : 1);
+const summary = (bad) => (bad ? bad + " failed" : "all passed");
+const finish = (bad, set = (code) => (process.exitCode = code)) => {
+  if (bad) set(1);
+  return bad;
+};
+const t = (name, fn) => {
+  const result = outcome(name, fn);
+  console.log(result.line);
+  failed += count(result);
 };
 
 const tmpSite = (files) => {
@@ -27,6 +40,31 @@ const tmpSite = (files) => {
     fs.writeFileSync(path.join(dir, name), text);
   return dir;
 };
+
+t(
+  "the harness counts a failure, says how many failed, and sets the exit code",
+  () => {
+    assert.equal(count({ ok: true }), 0);
+    assert.equal(count({ ok: false }), 1);
+    assert.equal(summary(0), "all passed");
+    assert.equal(summary(1), "1 failed");
+    assert.equal(summary(3), "3 failed");
+    const codes = [];
+    finish(0, (c) => codes.push(c));
+    finish(2, (c) => codes.push(c));
+    assert.deepEqual(codes, [1]);
+    // The default setter too, then put the process back: this test must not leave the run failing.
+    const before = process.exitCode;
+    finish(1);
+    assert.equal(process.exitCode, 1);
+    process.exitCode = before;
+    const thrown = outcome("a test that throws", () => {
+      throw new Error("boom");
+    });
+    assert.equal(thrown.ok, false);
+    assert.equal(thrown.line, "FAIL a test that throws: boom");
+  },
+);
 
 t("a generated table is a table, a script is not", () => {
   assert.strictEqual(isTable("data-hexes.js"), true);
@@ -90,9 +128,10 @@ t(
       ],
       2,
     );
-    assert.ok(
-      shards[0].mutate.includes("z.js") || shards[0].mutate.includes("a.js"),
-    );
+    // Asserted one by one: a `||` whose left side is always true leaves its right side as a
+    // branch no test reaches, and both names belong to the same shard.
+    assert.equal(shards[0].mutate.includes("z.js"), true);
+    assert.equal(shards[0].mutate.includes("a.js"), true);
     assert.strictEqual(isMain("", "file:///x.mjs"), false);
     assert.strictEqual(isMain("/tmp/x.mjs", "file:///tmp/x.mjs"), true);
   },
@@ -126,5 +165,5 @@ t("the command line prints a plan and one shard's argument", () => {
   assert.match(bad.stderr, /no shard 9 of 2/);
 });
 
-console.log(failed ? failed + " failed" : "all passed");
-if (failed) process.exitCode = 1;
+console.log(summary(failed));
+finish(failed);
