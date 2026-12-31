@@ -64,6 +64,71 @@ def test_a_per_file_map_is_summed_rather_than_read_as_empty():
     assert counts["lines"] is None
 
 
+def test_a_point_says_how_many_branches_the_gate_excludes(tmp_path, monkeypatch):
+    """99.94 beside a green gate is two right answers and no explanation (#127).
+
+    The gate judges 100 of what it judges because ten branches are unreachable by
+    construction. The point keeps the raw figure - the branches exist - and carries the
+    count and the file it came from, taken from the gate's own list rather than counted a
+    second time, so the record and the gate cannot drift apart.
+    """
+    summary = tmp_path / "coverage-summary.json"
+    summary.write_text(json.dumps(SUMMARY), encoding="utf-8")
+    history = tmp_path / "history.json"
+    monkeypatch.setattr(point, "gate_exclusions", lambda: 10)
+    assert (
+        point.main(
+            [
+                "--istanbul",
+                str(summary),
+                "--history",
+                str(history),
+                "--run-id",
+                "run-js",
+                "--now",
+                "2026-12-29T00:00:00Z",
+            ]
+        )
+        == 0
+    )
+    written = json.loads(history.read_text(encoding="utf-8"))["points"][0]
+    assert written["excluded"] == 10
+    assert written["excluded_list"] == "tools/unreachable_ranges.json"
+    # The raw count is untouched: a record that hid the excluded branches would be the
+    # same class of error as the points removed on 29 December.
+    assert written["branches"] == 25.0
+
+
+def test_a_point_with_no_gate_to_ask_carries_no_exclusion_count(tmp_path, monkeypatch):
+    """A gate that cannot be imported is silence, not a zero.
+
+    `excluded: 0` would read as "the gate excludes nothing", which is a claim about the
+    gate made by a run that never reached it. The key is left out instead.
+    """
+    summary = tmp_path / "coverage-summary.json"
+    summary.write_text(json.dumps(SUMMARY), encoding="utf-8")
+    history = tmp_path / "history.json"
+    monkeypatch.setattr(point, "gate_exclusions", lambda: None)
+    assert (
+        point.main(
+            [
+                "--istanbul",
+                str(summary),
+                "--history",
+                str(history),
+                "--run-id",
+                "run-js",
+                "--now",
+                "2026-12-29T00:00:00Z",
+            ]
+        )
+        == 0
+    )
+    written = json.loads(history.read_text(encoding="utf-8"))["points"][0]
+    assert "excluded" not in written
+    assert "excluded_list" not in written
+
+
 def test_a_figure_reads_100_only_when_nothing_is_uncovered():
     """123729 of 123732 is not 100.0 (#126).
 
