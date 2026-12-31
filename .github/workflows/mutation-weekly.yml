@@ -181,7 +181,44 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+        # 28 shards, sized from the measured worst per-mutant rate rather than from the old
+        # run's shape: 28,133 mutants over 28 shards is about 1,005 each, and the slowest shard
+        # of run 52908093307 ran at 13.64 s a mutant, so the worst shard is about 229 minutes
+        # against the 330-minute limit below. Twenty shards would have put the worst one ten
+        # minutes under the limit, which is not room, and one wave cannot do better: this
+        # account runs 20 jobs at once, so 28 runs as 19 shards plus the curated job and then
+        # the rest, and the wall clock is two waves rather than one.
+        shard:
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+          ]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -195,7 +232,7 @@ jobs:
       - name: Which files this shard mutates
         run: |
           set -eu
-          node tools/mutation_shards.mjs --shard ${{ matrix.shard }} --of 18 | tee /tmp/mutate.txt
+          node tools/mutation_shards.mjs --shard ${{ matrix.shard }} --of 28 | tee /tmp/mutate.txt
           test -s /tmp/mutate.txt
       - name: Run the mutants over this shard
         # A shard that runs out of time still uploads what it has: the report step refuses to print
@@ -206,6 +243,15 @@ jobs:
         # way to tell a slow shard from a stuck one, because the step prints nothing until Stryker
         # finishes. A shard that trips this is stopped, and the step fails saying which shard and
         # which limit rather than letting a hang read as a low score or a cancelled run.
+        #
+        # Two test runner processes, not four, in this job only. The dry run is what killed
+        # shards 10, 13 and 15 of run 52908093307, and not on the shard's own limit: vitest's
+        # per-test ceilings, 90 s for "selftest: each system check names its own fault" and 120 s
+        # for "sea crossings", were missed by tests that take 4.7 s and 9.0 s alone. Stryker
+        # starts one test runner process per worker ("Creating 4 test runner process(es)") and
+        # each one runs the whole suite, so four of them share one runner; halving that halves
+        # the contention the ceilings are measured against. The ceilings are left alone: if the
+        # times are only out because of the fan-out, raising them would hide it.
         #
         # The number comes from the shard times that run measured, not from a guess. Six of the
         # eighteen finished, and the six took: shard 8 15m46s, shard 14 88m02s, shard 9 130m41s,
@@ -222,7 +268,8 @@ jobs:
           start=$(date +%s)
           set +e
           timeout --signal=INT --kill-after=60 "$limit" \
-            npx stryker run stryker.weekly.mjs --mutate "$(cat /tmp/mutate.txt)" 2>&1 | tee /tmp/stryker.log
+            npx stryker run stryker.weekly.mjs --mutate "$(cat /tmp/mutate.txt)" \
+              --concurrency 2 2>&1 | tee /tmp/stryker.log
           status=${PIPESTATUS[0]}
           set -e
           end=$(date +%s)
@@ -297,4 +344,4 @@ jobs:
         run: |
           set -eu
           ls reports
-          node tools/mutation_merge.mjs --dir reports --shards 18 --issue 89 --run-url "$RUN_URL"
+          node tools/mutation_merge.mjs --dir reports --shards 28 --issue 89 --run-url "$RUN_URL"

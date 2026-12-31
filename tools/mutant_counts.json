@@ -1,0 +1,215 @@
+{
+  "instrumenter": "10.2.0",
+  "files": {
+    "antarctic.js": {
+      "mutants": 214,
+      "lines": 258,
+      "sha256": "088460f768bbf421"
+    },
+    "card-rebuild.js": {
+      "mutants": 357,
+      "lines": 368,
+      "sha256": "28d332e182564a5e"
+    },
+    "events-choose.js": {
+      "mutants": 513,
+      "lines": 316,
+      "sha256": "69046957613aef85"
+    },
+    "events-conquest.js": {
+      "mutants": 148,
+      "lines": 174,
+      "sha256": "267f88f55497557b"
+    },
+    "events-fog.js": {
+      "mutants": 409,
+      "lines": 244,
+      "sha256": "a3cdff568ed4dc68"
+    },
+    "events-hints.js": {
+      "mutants": 396,
+      "lines": 346,
+      "sha256": "9756c3882ec683f6"
+    },
+    "events-loss.js": {
+      "mutants": 328,
+      "lines": 301,
+      "sha256": "6b08b18c65ec4b4f"
+    },
+    "events-modern.js": {
+      "mutants": 1772,
+      "lines": 1772,
+      "sha256": "f197fd9e3925b768"
+    },
+    "events-rivals.js": {
+      "mutants": 469,
+      "lines": 534,
+      "sha256": "046c877505c36b28"
+    },
+    "events-serve.js": {
+      "mutants": 2435,
+      "lines": 2251,
+      "sha256": "6283f16edaf9c5ff"
+    },
+    "events-waiting.js": {
+      "mutants": 981,
+      "lines": 913,
+      "sha256": "c6a87a6565b5eb9d"
+    },
+    "far-holders.js": {
+      "mutants": 583,
+      "lines": 493,
+      "sha256": "57e1d7b8d086f4f9"
+    },
+    "feel.js": {
+      "mutants": 100,
+      "lines": 93,
+      "sha256": "06c6c4708b53598b"
+    },
+    "game-cards-resist.js": {
+      "mutants": 59,
+      "lines": 12,
+      "sha256": "751761bf231a0f41"
+    },
+    "game-cards.js": {
+      "mutants": 1068,
+      "lines": 1255,
+      "sha256": "9d1841383a58ce25"
+    },
+    "game-start.js": {
+      "mutants": 374,
+      "lines": 396,
+      "sha256": "1fac7de6b987524b"
+    },
+    "game-turn.js": {
+      "mutants": 778,
+      "lines": 416,
+      "sha256": "3c13796ea4f3fb2f"
+    },
+    "geo-ring.js": {
+      "mutants": 31,
+      "lines": 26,
+      "sha256": "d3b4b777c3cf10b4"
+    },
+    "horizon-world-elev.js": {
+      "mutants": 619,
+      "lines": 627,
+      "sha256": "860867d1ae815f17"
+    },
+    "page.js": {
+      "mutants": 6571,
+      "lines": 4990,
+      "sha256": "689dbf95b80fd190"
+    },
+    "permalink.js": {
+      "mutants": 13,
+      "lines": 19,
+      "sha256": "fa637a3b5fa14bd4"
+    },
+    "realm-name.js": {
+      "mutants": 111,
+      "lines": 82,
+      "sha256": "d5fe0e3f77d8a4b3"
+    },
+    "realms.js": {
+      "mutants": 112,
+      "lines": 131,
+      "sha256": "4e955689b1eee76d"
+    },
+    "save-text.js": {
+      "mutants": 180,
+      "lines": 84,
+      "sha256": "96dd1f779d3d669e"
+    },
+    "sea-crossings.js": {
+      "mutants": 132,
+      "lines": 81,
+      "sha256": "931b0446c7db556d"
+    },
+    "selftest.js": {
+      "mutants": 670,
+      "lines": 465,
+      "sha256": "3aa3e77d32fc10a3"
+    },
+    "sim-districts.js": {
+      "mutants": 475,
+      "lines": 339,
+      "sha256": "e993140a442bf01d"
+    },
+    "sim-econ.js": {
+      "mutants": 518,
+      "lines": 512,
+      "sha256": "07dc9b17a02c8652"
+    },
+    "sim-era.js": {
+      "mutants": 97,
+      "lines": 64,
+      "sha256": "8c1d5a5f7e5c0571"
+    },
+    "sim-heap.js": {
+      "mutants": 45,
+      "lines": 33,
+      "sha256": "fcb821f706da5472"
+    },
+    "sim-move.js": {
+      "mutants": 528,
+      "lines": 280,
+      "sha256": "f74d014d1d4b8b34"
+    },
+    "sim-routes.js": {
+      "mutants": 882,
+      "lines": 797,
+      "sha256": "c3c6cf6eed9d3884"
+    },
+    "sim-state.js": {
+      "mutants": 497,
+      "lines": 412,
+      "sha256": "5bc443500b95c0c8"
+    },
+    "sim-time.js": {
+      "mutants": 854,
+      "lines": 712,
+      "sha256": "f4a1e8d7010244ba"
+    },
+    "status-notes.js": {
+      "mutants": 75,
+      "lines": 80,
+      "sha256": "683332bc277e1a4a"
+    },
+    "view-3d.js": {
+      "mutants": 3022,
+      "lines": 1877,
+      "sha256": "b5d21b8c6520e162"
+    },
+    "view-realms.js": {
+      "mutants": 810,
+      "lines": 703,
+      "sha256": "4f87ce81ea83ce72"
+    },
+    "world-move.js": {
+      "mutants": 72,
+      "lines": 60,
+      "sha256": "520246f2497b6c36"
+    },
+    "world-names.js": {
+      "mutants": 48,
+      "lines": 56,
+      "sha256": "c1df535d67cf8b49"
+    },
+    "world-rules.js": {
+      "mutants": 227,
+      "lines": 144,
+      "sha256": "b9b0c1897651df99"
+    },
+    "world-switch.js": {
+      "mutants": 4,
+      "lines": 13,
+      "sha256": "2af17258e3700d51"
+    },
+    "world-tiles.js": {
+      "mutants": 555,
+      "lines": 329,
+      "sha256": "3331714ea66fefb8"
+    }
+  }
+}

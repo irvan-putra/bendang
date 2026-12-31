@@ -338,6 +338,12 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
     # The code tree's split and its merge, the two programs the dispatched job runs. The gate read
     # them at 0 until this slice learned their tests (31 December 2026).
     node tools/mutation_shards_tests.mjs
+    # The committed per-file mutant counts the split balances by, and the check that fails when a
+    # counted file changes: the split cannot balance what it cannot measure.
+    node tools/mutation_counts_tests.mjs
+    # The counts themselves, not only their tests: a counted file that changed without being
+    # recounted would leave the split balancing by a number that is no longer true.
+    node tools/mutation_counts.mjs --check
     node tools/mutation_merge_tests.mjs
     # One group on its own, which is the way the mutation check runs the tests it plants faults in.
     node tools/checker_tests.js --only mutation > /dev/null
