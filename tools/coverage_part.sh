@@ -43,7 +43,7 @@ case "$part" in
     # laptop run measured it (28 December 2026).
     # --reporter=verbose: the mutation run's dry run gives each of its four test-runner processes
     # this same suite, and a per-test ceiling has to be sized from the runner's own times.
-    npx vitest run --config vitest.config.mjs --reporter=verbose
+    sh tools/vitest_with_timing.sh
     # The adapter itself, run as an ordinary program with a stub vitest: vitest's own module runner
     # keeps the file out of V8's sight, so the shard above runs its 265 tests and the gate still
     # read it at 0 of 43 (28 December 2026).

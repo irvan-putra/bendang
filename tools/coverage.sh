@@ -32,7 +32,7 @@ node tools/patch_staged_check_tests.js
 # --reporter=verbose because the mutation run's dry run gives each of its four test-runner processes
 # this same suite, and the only way to size a per-test ceiling from a measurement rather than a guess
 # is to have the runner's own per-test times in the log (31 December 2026).
-npx vitest run --config vitest.config.mjs --reporter=verbose
+sh tools/vitest_with_timing.sh
 node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.
