@@ -182,12 +182,19 @@ function check(data) {
   return problems;
 }
 
-if (require.main === module) {
-  const data = load();
+/**
+ * What the run says about one set of data, and the code it exits on: the refusal names every broken
+ * rule, and the pass counts what held. A function rather than the body of the `require.main` block
+ * so the refusal can be measured - a tree whose data is broken is the only thing that reaches it,
+ * and the tests are the only place such a tree exists.
+ * @param {{realms: object[], decks: object[][], cards: object[]}} data the realms and the decks
+ * @returns {number} 1 when a rule is broken, 0 when they all hold
+ */
+function report(data) {
   const problems = check(data);
   if (problems.length) {
     for (const p of problems) console.error("data invariants: " + p);
-    process.exit(1);
+    return 1;
   }
   console.log(
     "data invariants: " +
@@ -196,6 +203,11 @@ if (require.main === module) {
       data.cards.length +
       " cards hold every rule",
   );
+  return 0;
 }
 
-module.exports = { check, load, realmFiles, cardFiles, heldRegions };
+if (require.main === module) {
+  process.exit(report(load()));
+}
+
+module.exports = { check, load, report, realmFiles, cardFiles, heldRegions };

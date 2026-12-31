@@ -4,7 +4,7 @@
 // Run: node tools/data_invariants_check_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert");
-const { failureArms, runner } = require("./test_common.js");
+const { failureArms, quiet, runner } = require("./test_common.js");
 const data = require("./data_invariants_check.js");
 
 const { counts, t, finish } = runner();
@@ -138,6 +138,123 @@ const aboutCard = (over) =>
       decks: [[card({ regions: ["sulawesi"] })]],
     });
     assert.deepStrictEqual(said, []);
+  });
+
+  // The shapes that are not a realm or a card at all, and the fields that are absent rather than
+  // wrong. Each of these lines had never printed: the shipped data always has objects with ids and
+  // years, so nothing reached them (31 December 2026).
+  await t("data with no realms or decks at all holds every rule", () => {
+    assert.deepStrictEqual(data.check({}), []);
+  });
+
+  await t("a realm that is not an object is named rather than read", () => {
+    for (const notARealm of [null, "sumatra", 7, true]) {
+      const said = data.check({ realms: [notARealm], decks: [] });
+      assert.deepStrictEqual(said, ["a realm is not an object"]);
+    }
+  });
+
+  await t("a realm with no id says why the id matters", () => {
+    assert.ok(
+      aboutRealm({ id: "" }).some((p) =>
+        /no id, and a save and a card dependency point at that id/.test(p),
+      ),
+    );
+  });
+
+  await t(
+    "a realm whose year, end or early.y is not a number says which",
+    () => {
+      assert.ok(
+        aboutRealm({ year: "1500" }).some((p) =>
+          /year is not a number/.test(p),
+        ),
+      );
+      assert.ok(
+        aboutRealm({ end: undefined }).some((p) =>
+          /end\.y is not a number/.test(p),
+        ),
+      );
+      assert.ok(
+        aboutRealm({ early: { y: "1500", name: "E" } }).some((p) =>
+          /early\.y is not a number/.test(p),
+        ),
+      );
+    },
+  );
+
+  await t(
+    "a deck that is not there is skipped, and a card that is not an object is named",
+    () => {
+      assert.deepStrictEqual(
+        data.check({ realms: [realm()], decks: [null] }),
+        [],
+        "a missing deck holds nothing to complain about",
+      );
+      for (const notACard of [null, "card", 3]) {
+        const said = data.check({ realms: [realm()], decks: [[notACard]] });
+        assert.deepStrictEqual(said, ["a card is not an object"]);
+      }
+    },
+  );
+
+  await t(
+    "a card with no id, or with years that are not numbers, says which",
+    () => {
+      assert.ok(
+        aboutCard({ id: "" }).some((p) =>
+          /no id, and a dependency names a card by id/.test(p),
+        ),
+      );
+      assert.ok(
+        aboutCard({ y0: "1500", y1: 1600 }).some((p) =>
+          /y0 or y1 is not a number/.test(p),
+        ),
+      );
+    },
+  );
+
+  // The run's own two answers, which used to be the body of the `require.main` block and so could
+  // only be reached by a tree whose data was broken: a red gate, never a test. It is a function
+  // now, and both answers are driven from here (31 December 2026).
+  await t("the run names every broken rule and exits 1", async () => {
+    const said = await quiet(() =>
+      data.report({
+        realms: [realm({ id: "zz", end: { y: 1400 } })],
+        decks: [[card({ id: "zz-card", y0: 1600, y1: 1500 })]],
+        cards: [card({ id: "zz-card", y0: 1600, y1: 1500 })],
+      }),
+    );
+    assert.strictEqual(said.code, 1);
+    assert.ok(
+      said.said.some((l) =>
+        /data invariants: zz: ends at 1400, before it starts at 1500/.test(l),
+      ),
+      said.said.join("\n"),
+    );
+    assert.ok(
+      said.said.some((l) =>
+        /data invariants: card "zz-card": ends at 1500, before it starts at 1600/.test(
+          l,
+        ),
+      ),
+      said.said.join("\n"),
+    );
+  });
+
+  await t("the run counts what held and exits 0", async () => {
+    const said = await quiet(() =>
+      data.report({
+        realms: [realm()],
+        decks: [[card()]],
+        cards: [card()],
+      }),
+    );
+    assert.strictEqual(said.code, 0, said.said.join("\n"));
+    assert.ok(
+      said.said.some((l) => /1 realms and 1 cards hold every rule/.test(l)),
+      said.said.join("\n"),
+    );
   });
 
   await failureArms(t, counts);
