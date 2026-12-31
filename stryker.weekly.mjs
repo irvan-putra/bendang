@@ -44,6 +44,14 @@ export default {
   // the margin that keeps the job from timing out and returning nothing.
   concurrency: 4,
   timeoutMS: 60000,
+
+  // Stryker's initial test run gets five minutes by default, and five is not enough here: the whole
+  // suite took 123.45 s as one process on the runner (run 52532214798), and the dry run starts four
+  // of them at once, so shard 15 of run 52869817608 was killed with "Initial test run timed out!"
+  // after five minutes without naming a test - which reads like a broken tree and is not one. This
+  // is the budget for one pass of the suite under that contention, with room to spare; it does not
+  // relax any test's own limit, which is set in tools/unit_tests.vitest.mjs.
+  dryRunTimeoutMinutes: 15,
   reporters: ["clear-text", "json"],
   jsonReporter: {
     fileName: "reports/mutation/weekly.json",

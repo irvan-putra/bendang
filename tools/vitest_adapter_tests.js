@@ -64,33 +64,41 @@ const handover = () => {
     );
   });
 
-  await t("exactly the three slow tests get a ceiling of their own", () => {
+  // The list of ceilings is the one in tools/unit_tests.vitest.mjs. It was three on 28 December
+  // 2026 and became five on 31 December, when a mutation run's dry run timed out on two more tests
+  // at the 30 s default and again on the playthrough at its own 120 s. The check is not "there are
+  // three": it is that every name on that list carries the ceiling written for it, in order, and
+  // that nothing else does - so adding a name without adding its ceiling still fails here.
+  await t("every slow test gets its own ceiling and no other does", () => {
     const withCeiling = seen.filter((s) => s.timeout != null);
-    assert.deepStrictEqual(
-      withCeiling.map((s) => s.timeout),
-      [120000, 90000, 90000],
-      "the three ceilings, in the order the list meets them",
-    );
-    assert.match(
-      withCeiling[0].name,
-      /^scripted playthrough: every documented option/,
-    );
-    assert.match(
-      withCeiling[1].name,
-      /^selftest: each system check names its own fault/,
-    );
-    assert.match(
-      withCeiling[2].name,
-      /^the borders layer holds the modern world/,
+    // Keyed by pattern rather than by position: the ceilings are written in the adapter's list and
+    // the tests are registered in the suite's order, which is not the same order. A name that loses
+    // its ceiling, or gains one it should not have, still fails here.
+    const expected = [
+      [/^world tiles: counts, neighbour lists and the adjacency check/, 120000],
+      [/^sea crossings: land pieces and gaps are measured/, 120000],
+      [/^scripted playthrough: every documented option/, 300000],
+      [/^selftest: each system check names its own fault/, 90000],
+      [/^the borders layer holds the modern world/, 90000],
+    ];
+    for (const [pattern, ms] of expected) {
+      const hits = withCeiling.filter((s) => pattern.test(s.name));
+      assert.strictEqual(hits.length, 1, "one test matches " + pattern);
+      assert.strictEqual(hits[0].timeout, ms, pattern + " carries " + ms);
+    }
+    assert.strictEqual(
+      withCeiling.length,
+      expected.length,
+      "no test outside that list carries a ceiling of its own",
     );
     assert.strictEqual(
       seen.length - withCeiling.length,
-      seen.length - 3,
+      seen.length - expected.length,
       "every other test keeps the runner's own default",
     );
   });
 
-  await t("a test that is not one of the three is given no ceiling", () => {
+  await t("a test that is not on the slow list is given no ceiling", () => {
     const plain = seen.filter((s) => s.timeout == null);
     assert.ok(plain.length > 200, "the rest of the suite: " + plain.length);
     assert.ok(

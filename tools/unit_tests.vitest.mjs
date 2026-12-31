@@ -30,10 +30,28 @@ import { test } from "vitest";
 // check 21.8 s, and the borders layer 3.0 s that took longer than 30 s on the runner. The ceiling
 // was what was wrong, not the tests - so they get their own limits, and every other test keeps the
 // default, which is what makes a test that really hangs still fail at 30 s instead of hiding.
+//
+// 31 December 2026: two more tests timed out at the default 30 s inside a mutation run's dry run
+// (shards 10 and 13 of run 52869817608), and the playthrough timed out again at its own 120 s
+// (shard 17). Measured in a plain vitest run of this same suite on one core: the world tiles check
+// 4.7 s, the sea crossings check 9.0 s, the playthrough 25.4 s. So none of them is slow on its own,
+// and the ceiling that failed is wall clock, not cost: Stryker starts four test runner processes
+// ("Creating 4 test runner process(es)" in that run's log) and they share one runner, so a test
+// that takes 9 s alone can pass 30 s there. The limits below are sized from that: 120 s is 13x the
+// world tiles check and 4x the point at which it failed, 120 s is 13x the sea crossings check, and
+// 300 s is 12x the playthrough. The whole suite, one process, measured 123.45 s on the runner in
+// run 52532214798, which is why the dry run needs its own budget as well (stryker.weekly.mjs).
+//
+// This is a ceiling sized from a measurement, not a timeout raised to get green: every test not in
+// this list keeps the 30 s default, so a test that really hangs still fails at 30 s. The deeper fix
+// - these checks rebuild the world in every test that asks for it, so a shared load would cut all
+// three - is a refactor with its own risk and is not done here.
 const SLOW = [
-  [/^scripted playthrough: every documented option/, 120000],
+  [/^scripted playthrough: every documented option/, 300000],
   [/^selftest: each system check names its own fault/, 90000],
   [/^the borders layer holds the modern world/, 90000],
+  [/^world tiles: counts, neighbour lists and the adjacency check/, 120000],
+  [/^sea crossings: land pieces and gaps are measured/, 120000],
 ];
 
 const timeoutFor = (name) =>
