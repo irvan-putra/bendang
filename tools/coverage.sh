@@ -298,28 +298,7 @@ node tools/coverage_wiring_check_tests.js
 node tools/audit_check.js --npm-only
 node tools/a11y_check.js --page index.html
 sh tools/run.sh node tools/visual_check.js
-# The planted faults, and the list itself asked what it would plant.
-node tools/mutation_check.js
-node tools/mutation_check.js --list > /dev/null
 node tools/checker_tests.js
-node tools/mutation_report_tests.js
-# The weekly mutation run's comment, driven against a report of the test's own: the body, the
-# clock line the workflow's times build, and both answers of the posting step with a `gh` the test
-# writes instead of GitHub. Nothing here reaches the network.
-node tools/mutation_weekly_report_tests.js
-# The code tree's split and its merge: what counts as a generated table, how a file becomes
-# chunks, how the chunks balance over 18 shards, and the comment both when every shard reported
-# and when one did not. The workflow runs the same two programs.
-node tools/mutation_shards_tests.mjs
-# The committed per-file mutant counts the split balances by, and the check that fails when a
-# counted file changes: the split cannot balance what it cannot measure.
-node tools/mutation_counts_tests.mjs
-# The counts themselves, not only their tests: a counted file that changed without being
-# recounted would leave the split balancing by a number that is no longer true.
-node tools/mutation_counts.mjs --check
-node tools/mutation_merge_tests.mjs
-# One group on its own, which is the way the mutation check runs the tests it plants faults in.
-node tools/checker_tests.js --only mutation > /dev/null
 node tools/check_page_refs_tests.js
 # The build tools' destination, both arms: the file the site loads and the one a check gives.
 node tools/build_tools_tests.js

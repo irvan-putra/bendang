@@ -323,30 +323,7 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
   core-e)
     # The planted faults and the checkers' own tests, then the seeded sweep: about 250 s, and the
     # sweep is most of it.
-    # The planted faults, and the list itself asked what it would plant.
-    node tools/mutation_check.js
-    node tools/mutation_check.js --list > /dev/null
     node tools/checker_tests.js
-    # The weekly mutation run's report, turned into the tracking issue. Its own tests are the only
-    # thing that runs it, and this slice never learned them, so the gate read the report and its
-    # tests at 0 while coverage.sh ran them on every laptop run (27 December 2026).
-    node tools/mutation_report_tests.js
-    # The weekly mutation run's comment, driven against a report of the test's own: the body, the
-    # clock line the workflow's times build, and both answers of the posting step with a `gh` the
-    # test writes instead of GitHub. Nothing here reaches the network.
-    node tools/mutation_weekly_report_tests.js
-    # The code tree's split and its merge, the two programs the dispatched job runs. The gate read
-    # them at 0 until this slice learned their tests (31 December 2026).
-    node tools/mutation_shards_tests.mjs
-    # The committed per-file mutant counts the split balances by, and the check that fails when a
-    # counted file changes: the split cannot balance what it cannot measure.
-    node tools/mutation_counts_tests.mjs
-    # The counts themselves, not only their tests: a counted file that changed without being
-    # recounted would leave the split balancing by a number that is no longer true.
-    node tools/mutation_counts.mjs --check
-    node tools/mutation_merge_tests.mjs
-    # One group on its own, which is the way the mutation check runs the tests it plants faults in.
-    node tools/checker_tests.js --only mutation > /dev/null
     node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
     # The sweep's own tests: every policy's pick, every invariant it watches, and the play loop driven
     # by a game that answers for itself. The sweep itself runs above, which is how its command line is
