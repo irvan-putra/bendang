@@ -123,10 +123,7 @@ function check(W) {
       // tolerance cannot touch and cannot be the missing link this loop is looking for. Only a
       // pair that is not linked is skipped: a linked pair is still measured, because `extra`
       // counts the lattice links whose outlines do not quite touch, near or far.
-      if (
-        !have.has(j) &&
-        Math.hypot(bx, by) > reach[i] + reach[j] + 2.5
-      )
+      if (!have.has(j) && Math.hypot(bx, by) > reach[i] + reach[j] + 2.5)
         continue;
       const touch =
         W.polyDist(
