@@ -37,3 +37,9 @@ coverage-history.json
 # The module map is generated data: tools/module_map.js --write writes it, and the same tool's
 # --check is what keeps it true, so its shape is the tool's and not prettier's.
 tools/module_map.json
+
+# The resistance cards are generated data, same as the tables above: one card on one line so the
+# file stays a data file rather than seven cards' worth of wrapped prose. tools/build_resist.js
+# writes it from site/data-resist.json, and tools/build_drift_check.js compares the committed file
+# with what the build makes, which is the check that matters for it.
+site/game-cards-resist.js
