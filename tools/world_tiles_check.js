@@ -96,19 +96,9 @@ function check(W) {
   let miss = 0,
     extra = 0,
     sample = 0;
-  // Every tile's outline and its furthest point from its centre, read once instead of once per
-  // pair: the loop below asked for the same outline tens of thousands of times, and at 30,795
-  // tiles the pair test spent 3.7 s of the check's 4.1 s in polyDist alone (31 December 2026).
-  const outlines = [],
-    reach = [];
-  for (let i = 0; i < W.n; i++) {
-    const o = W.offs(i);
-    outlines.push(o);
-    reach.push(Math.max(...o.map((q) => Math.hypot(q[0], q[1]))));
-  }
   for (let i = 0; i < W.n; i += 11) {
     sample++;
-    const oi = outlines[i],
+    const oi = W.offs(i),
       have = new Set(W.nbr[i].filter((j) => W.lvl[j] === W.lvl[i]));
     for (let j = 0; j < W.n; j++) {
       if (j === i || W.lvl[j] !== W.lvl[i]) continue;
@@ -118,17 +108,10 @@ function check(W) {
       const bx = dl * Math.cos(mid) * KM,
         by = (W.lat[j] - W.lat[i]) * KM;
       if (Math.abs(bx) > 130 || Math.abs(by) > 130) continue;
-      // Two outlines whose furthest points are `reach` from their centres are at least
-      // hypot(bx, by) - reach[i] - reach[j] apart, so a pair further than that plus the 2.5 km
-      // tolerance cannot touch and cannot be the missing link this loop is looking for. Only a
-      // pair that is not linked is skipped: a linked pair is still measured, because `extra`
-      // counts the lattice links whose outlines do not quite touch, near or far.
-      if (!have.has(j) && Math.hypot(bx, by) > reach[i] + reach[j] + 2.5)
-        continue;
       const touch =
         W.polyDist(
           oi,
-          outlines[j].map((q) => [q[0] + bx, q[1] + by]),
+          W.offs(j).map((q) => [q[0] + bx, q[1] + by]),
         ) <= 2.5;
       if (touch && !have.has(j)) miss++;
       if (!touch && have.has(j)) extra++;
