@@ -315,7 +315,12 @@ jobs:
   # The single c8 report over every slice that ran. A skipped slice is simply absent from the
   # merge, and says so in its own job, so a skip can never be read as a pass.
   coverage-report:
-    needs: [coverage-core, harness]
+    # checks is in needs because it is the job that writes and uploads coverage-python: without it
+    # here the report could start downloading before that upload happened, and run 52927805611 on
+    # 5133d909 died at "Unable to download artifact(s): Artifact not found for name:
+    # coverage-python" while the checks job was still running and succeeded a minute later. A
+    # report that races the slice it reads is not a report either.
+    needs: [checks, coverage-core, harness]
     # One writer at a time for the coverage history. record-coverage.yml writes the same file when
     # this run finishes, and on 28 December 2026 the two fired on one head and the loser could not
     # push after eight attempts. The group is shared with that workflow on purpose, and
@@ -333,7 +338,7 @@ jobs:
     # cut off before a slice finished measured nothing, so it is cancelled, not red. Failing here
     # made a cancelled run read as a failed check in the run list, and sent the next reader after
     # a fault that does not exist (Irvan, 28 December 2026).
-    if: ${{ always() && needs.coverage-core.result != 'cancelled' && needs.harness.result != 'cancelled' }}
+    if: ${{ always() && needs.checks.result != 'cancelled' && needs.coverage-core.result != 'cancelled' && needs.harness.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - name: Refuse a report with a slice missing
