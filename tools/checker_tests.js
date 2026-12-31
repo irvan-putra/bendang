@@ -496,6 +496,25 @@ async function harnessTests() {
     clean.t("fine", () => undefined);
     assert.strictEqual(clean.code(), 0);
   });
+  // --only names one group, and a name no group has runs nothing rather than everything: the
+  // suite is run by name from coverage and by hand, and a filter nobody has driven is a filter
+  // nobody knows works.
+  await t("--only runs the group it names and nothing at all for a name no group has", () => {
+    const self = path.join(__dirname, "checker_tests.js");
+    const one = spawnSync(process.execPath, [self, "--only", "spell"], {
+      encoding: "utf8",
+      timeout: 120000,
+    });
+    assert.strictEqual(one.status, 0, "one group alone passes: " + one.stderr);
+    const counted = Number((one.stdout.match(/(\d+) passed, 0 failed/) || [])[1]);
+    assert.ok(counted > 0, "the named group ran and passed: " + one.stdout);
+    const none = spawnSync(process.execPath, [self, "--only", "no-such-group"], {
+      encoding: "utf8",
+      timeout: 120000,
+    });
+    assert.strictEqual(none.status, 0, "a name no group has is not a failure");
+    assert.match(none.stdout, /0 passed, 0 failed/, "nothing ran under a name no group has");
+  });
 }
 
 // ---------------------------------------------------------------- budget_check.js
