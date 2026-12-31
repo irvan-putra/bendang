@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { summarise } from "./mutation_common.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -44,27 +45,9 @@ const strykerLog = arg("stryker-log", "/tmp/stryker.log");
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
 const files = Object.entries(report.files || {});
-const all = files.flatMap(([, f]) => f.mutants || []);
-const count = (status) => all.filter((m) => m.status === status).length;
-const killed = count("Killed");
-const timeout = count("Timeout");
-const survived = count("Survived");
-const noCoverage = count("NoCoverage");
-const errors = count("RuntimeError") + count("CompileError");
-const total = all.length;
+const { total, killed, timeout, survived, noCoverage, errors, byFile } =
+  summarise(report);
 const score = total ? (100 * (killed + timeout)) / total : 100;
-
-const byFile = files
-  .map(([file, f]) => {
-    const ms = f.mutants || [];
-    return {
-      file,
-      total: ms.length,
-      survived: ms.filter((m) => m.status === "Survived").length,
-    };
-  })
-  .filter((f) => f.survived > 0)
-  .sort((a, b) => b.survived - a.survived);
 
 // The wall clock, in the run's own words rather than only in a workflow comment three files away.
 // Three numbers and one that is not a number: the job's own time, Stryker's own total, the first

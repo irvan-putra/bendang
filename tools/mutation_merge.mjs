@@ -15,34 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
-
-/** One report's counts, and the survivors it carries. */
-function summarise(report) {
-  const files = Object.entries(report.files || {});
-  const all = files.flatMap(([, f]) => f.mutants || []);
-  const count = (status) => all.filter((m) => m.status === status).length;
-  const byFile = files
-    .map(([file, f]) => {
-      const ms = f.mutants || [];
-      return {
-        file,
-        total: ms.length,
-        survived: ms.filter((m) => m.status === "Survived").length,
-      };
-    })
-    .filter((f) => f.survived > 0)
-    .sort((a, b) => b.survived - a.survived || (a.file < b.file ? -1 : 1));
-  return {
-    total: all.length,
-    killed: count("Killed"),
-    timeout: count("Timeout"),
-    survived: count("Survived"),
-    noCoverage: count("NoCoverage"),
-    errors: count("RuntimeError") + count("CompileError"),
-    byFile,
-  };
-}
+import { summarise, isMain, arg } from "./mutation_common.mjs";
 
 /** The shards added together: counts summed, survivors by file, and whether any shard is missing. */
 function merge(shards) {
@@ -214,16 +187,6 @@ function why(s) {
   return ran + " without writing a report" + (s.last ? ": " + s.last : "");
 }
 
-/** Whether this file is the program being run, rather than a module being imported by a test. */
-function isMain(argv1, url) {
-  return Boolean(argv1) && url === pathToFileURL(argv1).href;
-}
-
-const arg = (name, fallback) => {
-  const i = process.argv.indexOf("--" + name);
-  return i === -1 ? fallback : process.argv[i + 1];
-};
-
 if (isMain(process.argv[1], import.meta.url)) {
   const dir = arg("dir", "reports/mutation");
   const shards = Number(arg("shards", "18"));
@@ -261,4 +224,4 @@ if (isMain(process.argv[1], import.meta.url)) {
   }
 }
 
-export { summarise, merge, body, readShards, why, isMain };
+export { merge, body, readShards, why };

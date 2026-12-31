@@ -22,7 +22,7 @@
 // of the tree's mutants and their mutants are literals, so they are not what this run is for.
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isMain, arg } from "./mutation_common.mjs";
 
 const SITE = path.join(
   path.dirname(new URL(import.meta.url).pathname),
@@ -84,16 +84,6 @@ function plan(files, shards) {
   }));
 }
 
-/** Whether this file is the program being run, rather than a module being imported by a test. */
-function isMain(argv1, url) {
-  return Boolean(argv1) && url === pathToFileURL(argv1).href;
-}
-
-const arg = (name, fallback) => {
-  const i = process.argv.indexOf("--" + name);
-  return i === -1 ? fallback : process.argv[i + 1];
-};
-
 if (isMain(process.argv[1], import.meta.url)) {
   const shards = Number(arg("of", "18"));
   const planned = plan(codeFiles(arg("site", SITE)), shards);
@@ -130,4 +120,4 @@ if (isMain(process.argv[1], import.meta.url)) {
   }
 }
 
-export { isTable, codeFiles, chunksOf, plan, isMain };
+export { isTable, codeFiles, chunksOf, plan };

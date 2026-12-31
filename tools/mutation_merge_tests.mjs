@@ -8,14 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import {
-  summarise,
-  merge,
-  body,
-  readShards,
-  why,
-  isMain,
-} from "./mutation_merge.mjs";
+import { merge, body, readShards, why } from "./mutation_merge.mjs";
+import { summarise, isMain } from "./mutation_common.mjs";
 
 let failed = 0;
 const t = (name, fn) => {

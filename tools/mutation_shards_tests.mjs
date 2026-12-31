@@ -7,13 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import {
-  isTable,
-  codeFiles,
-  chunksOf,
-  plan,
-  isMain,
-} from "./mutation_shards.mjs";
+import { isTable, codeFiles, chunksOf, plan } from "./mutation_shards.mjs";
+import { isMain } from "./mutation_common.mjs";
 
 let failed = 0;
 const t = (name, fn) => {
