@@ -55,6 +55,13 @@ on:
         description: "Why this run is being started by hand"
         required: false
         default: "on demand"
+      code:
+        # The code-tree run: the 41 hand-written files, in 18 shards, each mutating a slice of
+        # them. It is dispatch-only on purpose and it is not the weekly run: 18 jobs of about
+        # three hours each is a thing a person asks for, not a thing a schedule does.
+        description: "Type yes to run the code tree: the 41 hand-written files in 18 shards"
+        required: false
+        default: ""
       files:
         # Empty keeps the curated list in stryker.weekly.mjs, which is what the weekly run uses.
         # A value here replaces it for this dispatch only, for proving the mechanism on one file
@@ -152,3 +159,110 @@ jobs:
           path: reports/mutation/weekly.json
           if-no-files-found: error
           retention-days: 30
+
+  # The code-tree run: the 41 hand-written files, 18 shards, dispatched and never scheduled.
+  #
+  # Why shards: those files are about 28,000 mutants, and with coverage analysis off every mutant
+  # carries the whole suite, so one job cannot hold them. Split 18 ways each shard is about 1,500
+  # mutants, roughly three hours at the 6.84 s a mutant the logic dispatch measured. A file bigger
+  # than a shard's budget is cut into line ranges, which is what tools/mutation_shards.mjs emits.
+  #
+  # The generated tables are not in it: they are 96% of the tree's mutants and their mutants are
+  # literals, so the score they would produce says nothing a data assertion does not say better.
+  code:
+    if: github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Restore node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        run: npm ci --legacy-peer-deps
+      - name: Which files this shard mutates
+        run: |
+          set -eu
+          node tools/mutation_shards.mjs --shard ${{ matrix.shard }} --of 18 | tee /tmp/mutate.txt
+          test -s /tmp/mutate.txt
+      - name: Run the mutants over this shard
+        # A shard that runs out of time still uploads what it has: the report step refuses to print
+        # a score for a run with a missing shard, so a half-finished tree cannot read as a figure.
+        run: |
+          set -eu
+          start=$(date +%s)
+          set +e
+          npx stryker run stryker.weekly.mjs --mutate "$(cat /tmp/mutate.txt)" 2>&1 | tee /tmp/stryker.log
+          status=${PIPESTATUS[0]}
+          set -e
+          end=$(date +%s)
+          mkdir -p out
+          # What this shard did, in a file the report can read: the seconds it ran, Stryker's exit
+          # status, whether a report was written, and the last line of the log. A shard that times
+          # out leaves no report, and the comment then names it and says why instead of printing a
+          # figure over the shards that did finish.
+          have=false
+          if [ -f reports/mutation/weekly.json ]; then
+            cp reports/mutation/weekly.json "out/shard-${{ matrix.shard }}.json"
+            have=true
+          fi
+          node -e '
+            const fs = require("fs");
+            const log = fs.existsSync("/tmp/stryker.log")
+              ? fs.readFileSync("/tmp/stryker.log", "utf8").trim().split("\n").filter(Boolean).pop() || ""
+              : "";
+            fs.writeFileSync(
+              process.argv[1],
+              JSON.stringify({
+                seconds: Number(process.argv[2]),
+                exit: Number(process.argv[3]),
+                report: process.argv[4] === "true",
+                last: log.replace(/\x1b\[[0-9;]*m/g, "").slice(-200),
+              }),
+            );
+          ' "out/shard-${{ matrix.shard }}-timing.json" "$((end - start))" "$status" "$have"
+          {
+            echo "### Stryker output, last 40 lines"
+            echo '```'
+            tail -40 /tmp/stryker.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Keep this shard's report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-shard-${{ matrix.shard }}
+          path: out
+          if-no-files-found: warn
+          retention-days: 30
+
+  # One number with its arithmetic: every shard's totals, then the combined score.
+  code-report:
+    needs: code
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Collect the shards
+        uses: actions/download-artifact@v4
+        with:
+          path: reports
+          pattern: mutation-shard-*
+          merge-multiple: true
+      - name: Combine them and post the figure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          ls reports
+          node tools/mutation_merge.mjs --dir reports --shards 18 --issue 89 --run-url "$RUN_URL"

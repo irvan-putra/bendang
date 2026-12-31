@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+// The merge's own tests: one report's counts, several added together, the comment both ways, the
+// reason a shard left no report, and both answers of the command line, including the one where a
+// shard never reported.
+// Run: node tools/mutation_merge_tests.mjs
+import assert from "node:assert";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import {
+  summarise,
+  merge,
+  body,
+  readShards,
+  why,
+  isMain,
+} from "./mutation_merge.mjs";
+
+let failed = 0;
+const t = (name, fn) => {
+  try {
+    fn();
+    console.log("ok   " + name);
+  } catch (e) {
+    failed++;
+    console.log("FAIL " + name + ": " + e.message);
+  }
+};
+
+const report = (mutants) => ({ files: { "site/a.js": { mutants } } });
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "bendang-merge-"));
+const run = (args, opts = {}) =>
+  spawnSync(
+    process.execPath,
+    [path.join(import.meta.dirname, "mutation_merge.mjs"), ...args],
+    { encoding: "utf8", ...opts },
+  );
+
+t("summarise counts every status it knows", () => {
+  const one = summarise(
+    report([
+      { status: "Killed" },
+      { status: "Killed" },
+      { status: "Survived" },
+      { status: "Timeout" },
+      { status: "NoCoverage" },
+      { status: "CompileError" },
+    ]),
+  );
+  assert.deepStrictEqual(
+    [
+      one.total,
+      one.killed,
+      one.timeout,
+      one.survived,
+      one.noCoverage,
+      one.errors,
+    ],
+    [6, 2, 1, 1, 1, 1],
+  );
+  assert.deepStrictEqual(one.byFile, [
+    { file: "site/a.js", total: 6, survived: 1 },
+  ]);
+});
+
+t(
+  "a report with no files, and a file with no mutants, count as nothing",
+  () => {
+    const bare = summarise({});
+    assert.deepStrictEqual(
+      [bare.total, bare.survived, bare.byFile],
+      [0, 0, []],
+    );
+    const empty = summarise({ files: { "site/a.js": {} } });
+    assert.deepStrictEqual([empty.total, empty.byFile.length], [0, 0]);
+    assert.strictEqual(isMain("", "file:///x.mjs"), false);
+    assert.strictEqual(isMain("/tmp/x.mjs", "file:///tmp/x.mjs"), true);
+  },
+);
+
+t("merge adds the shards and withholds the score when one is missing", () => {
+  const merged = merge([
+    {
+      shard: 1,
+      report: report([{ status: "Killed" }, { status: "Survived" }]),
+    },
+    { shard: 2, report: null },
+  ]);
+  assert.deepStrictEqual(merged.missing, [2]);
+  assert.strictEqual(merged.total, 2);
+  assert.strictEqual(merged.survived, 1);
+  assert.strictEqual(merged.score, 50);
+  assert.deepStrictEqual(merged.byFile, [
+    { file: "site/a.js", total: 2, survived: 1 },
+  ]);
+  const empty = merge([{ shard: 1, report: { files: {} } }]);
+  assert.strictEqual(empty.score, null);
+});
+
+t(
+  "the comment prints the figure when every shard reported, and refuses when not",
+  () => {
+    const full = merge([
+      {
+        shard: 1,
+        report: report([{ status: "Killed" }, { status: "Survived" }]),
+      },
+    ]);
+    const said = body(full, {
+      runUrl: "https://example.invalid/run/1",
+      shards: 1,
+      shardTotals: [
+        { shard: 1, total: 2, killed: 1, timeout: 0, survived: 1, seconds: 90 },
+      ],
+    });
+    assert.match(said, /Score: \*\*50\.00%\*\* \(1 caught of 2\)/);
+    assert.match(said, /\| 1 \| 2 \| 1 \| 1 \| 1m30s \|/);
+    assert.match(said, /`site\/a\.js`: 1 of 2/);
+    const short = body(full, {
+      startedBy: "irvan-putra",
+      shards: 1,
+      shardTotals: [
+        { shard: 1, total: 2, killed: 1, timeout: 0, survived: 1, seconds: 30 },
+      ],
+    });
+    assert.match(short, /- Started: irvan-putra\n/);
+    assert.match(short, /\| 1 \| 2 \| 1 \| 1 \| 30s \|/);
+    assert.match(
+      body(full, {}),
+      /- Scope: the 41 hand-written files, 18 shards/,
+    );
+    const partial = merge([{ shard: 1, report: null }]);
+    const refused = body(partial, {
+      shards: 1,
+      shardTotals: [],
+      missingNotes: [
+        {
+          shard: 1,
+          reason:
+            "no artifact at all: the job was cancelled or timed out, so nothing was uploaded",
+        },
+      ],
+    });
+    assert.match(refused, /Shards with no report: 1/);
+    assert.doesNotMatch(refused, /Score:/);
+    assert.match(refused, /### What is outstanding/);
+    assert.match(refused, /- shard 1: no artifact at all/);
+  },
+);
+
+t("a shard that left no report is named with the reason it left none", () => {
+  assert.match(
+    why({ exit: null, seconds: null }),
+    /no artifact at all: the job was cancelled or timed out/,
+  );
+  assert.match(
+    why({ exit: 1, seconds: 300, wroteReport: false, last: "Error: boom" }),
+    /Stryker ran 5m00s and exited 1 without writing a report: Error: boom/,
+  );
+  assert.match(
+    why({ exit: 0, seconds: 0, wroteReport: false, last: null }),
+    /Stryker ran 0s without writing a report$/,
+  );
+  assert.match(
+    why({ exit: 2, seconds: 90, wroteReport: true, last: null }),
+    /Stryker ran 1m30s and exited 2, and the report it wrote did not reach the artifacts/,
+  );
+});
+
+t("readShards reads what is there and reports what is not", () => {
+  const dir = tmp();
+  fs.writeFileSync(
+    path.join(dir, "shard-1.json"),
+    JSON.stringify(report([{ status: "Killed" }])),
+  );
+  fs.writeFileSync(
+    path.join(dir, "shard-1-timing.json"),
+    JSON.stringify({ seconds: 60, exit: 0, report: true, last: "done" }),
+  );
+  const read = readShards(dir, 2);
+  assert.strictEqual(read[0].report.files["site/a.js"].mutants.length, 1);
+  assert.strictEqual(read[0].seconds, 60);
+  assert.strictEqual(read[0].exit, 0);
+  assert.strictEqual(read[0].wroteReport, true);
+  assert.strictEqual(read[0].last, "done");
+  assert.strictEqual(read[1].report, null);
+  assert.strictEqual(read[1].seconds, null);
+  assert.strictEqual(read[1].exit, null);
+  assert.strictEqual(read[1].wroteReport, false);
+  assert.strictEqual(read[1].last, null);
+});
+
+t(
+  "the command line prints the comment, names what is missing, and says when it cannot post",
+  () => {
+    const dir = tmp();
+    fs.writeFileSync(
+      path.join(dir, "shard-1.json"),
+      JSON.stringify(report([{ status: "Killed" }])),
+    );
+    const dry = run(["--dir", dir, "--shards", "1", "--dry-run"]);
+    assert.strictEqual(dry.status, 0, dry.stderr);
+    assert.match(dry.stdout, /## The code-tree mutation run/);
+
+    // One shard ran and failed, one never uploaded anything: the comment names both and prints no
+    // figure at all.
+    fs.writeFileSync(
+      path.join(dir, "shard-2-timing.json"),
+      JSON.stringify({
+        seconds: 600,
+        exit: 1,
+        report: false,
+        last: "Error: out of time",
+      }),
+    );
+    const gaps = run(["--dir", dir, "--shards", "3", "--dry-run"]);
+    assert.strictEqual(gaps.status, 0, gaps.stderr);
+    assert.match(gaps.stdout, /Shards with no report: 2, 3/);
+    assert.match(
+      gaps.stdout,
+      /- shard 2: Stryker ran 10m00s and exited 1 without writing a report: Error: out of time/,
+    );
+    assert.match(gaps.stdout, /- shard 3: no artifact at all/);
+    assert.doesNotMatch(gaps.stdout, /Score:/);
+
+    const noGh = run(["--dir", dir, "--shards", "1", "--issue", "89"], {
+      env: { ...process.env, PATH: "/nonexistent" },
+    });
+    assert.strictEqual(noGh.status, 1);
+    assert.match(noGh.stderr, /the comment was not posted/);
+  },
+);
+
+console.log(failed ? failed + " failed" : "all passed");
+if (failed) process.exitCode = 1;

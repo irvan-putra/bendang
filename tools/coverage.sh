@@ -297,6 +297,11 @@ node tools/mutation_report_tests.js
 # clock line the workflow's times build, and both answers of the posting step with a `gh` the test
 # writes instead of GitHub. Nothing here reaches the network.
 node tools/mutation_weekly_report_tests.js
+# The code tree's split and its merge: what counts as a generated table, how a file becomes
+# chunks, how the chunks balance over 18 shards, and the comment both when every shard reported
+# and when one did not. The workflow runs the same two programs.
+node tools/mutation_shards_tests.mjs
+node tools/mutation_merge_tests.mjs
 # One group on its own, which is the way the mutation check runs the tests it plants faults in.
 node tools/checker_tests.js --only mutation > /dev/null
 node tools/check_page_refs_tests.js

@@ -328,6 +328,10 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
     # clock line the workflow's times build, and both answers of the posting step with a `gh` the
     # test writes instead of GitHub. Nothing here reaches the network.
     node tools/mutation_weekly_report_tests.js
+    # The code tree's split and its merge, the two programs the dispatched job runs. The gate read
+    # them at 0 until this slice learned their tests (31 December 2026).
+    node tools/mutation_shards_tests.mjs
+    node tools/mutation_merge_tests.mjs
     # One group on its own, which is the way the mutation check runs the tests it plants faults in.
     node tools/checker_tests.js --only mutation > /dev/null
     node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
