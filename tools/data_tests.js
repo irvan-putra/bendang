@@ -428,6 +428,45 @@ t("the river build names the page's file when nothing else does", () => {
   );
 });
 
+// The resistance build's own default, for the reason the river build's is here: every caller names
+// another file (the drift check writes beside the tree), so the default was the one path nothing
+// took, and the coverage gate named it (tools/build_resist.js: 29, 31 December 2026). The build is
+// asked where it would write rather than run, so nothing is written to measure the answer.
+t("the resistance build names the page's file when nothing else does", () => {
+  const resist = require("./build_resist.js");
+  const rows = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "..", "site", "data-resist.json"),
+      "utf8",
+    ),
+  );
+  assert.strictEqual(
+    resist.outPath({}),
+    path.join(__dirname, "..", "site", "game-cards-resist.js"),
+    "an empty environment did not name the file the page loads",
+  );
+  assert.strictEqual(
+    resist.outPath({ BENDANG_BUILD_OUT: "/tmp/elsewhere.js" }),
+    "/tmp/elsewhere.js",
+    "a named output was not used",
+  );
+  // and the build carries the table, so the rows are what the page reads
+  const ctx = vm.createContext({});
+  new vm.Script(resist.build(rows), {
+    filename: "built-resist.js",
+  }).runInContext(ctx);
+  assert.strictEqual(
+    vm.runInContext("RESIST.length", ctx),
+    rows.length,
+    "the build does not carry the table's rows",
+  );
+  assert.strictEqual(
+    vm.runInContext("RESIST[0].id", ctx),
+    rows[0].id,
+    "the first row did not survive the build",
+  );
+});
+
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 // The start year the note gives each realm, quoted so an edit to the note fails here rather than
 // letting the two drift: the sentence has to still be on the page, and the year in it has to be the
