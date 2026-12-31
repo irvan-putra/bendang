@@ -64,6 +64,25 @@ def test_a_per_file_map_is_summed_rather_than_read_as_empty():
     assert counts["lines"] is None
 
 
+def test_a_figure_reads_100_only_when_nothing_is_uncovered():
+    """123729 of 123732 is not 100.0 (#126).
+
+    round(100.0 * covered / total, 2) turned a short count into a complete one, so a stored
+    point could read 100.0 with three statements uncovered, and the history and the page are
+    what a reader sees. The writer floors from the counts instead, so the only way to read
+    100.0 is for covered to equal total.
+    """
+    short = point._with_percentages({"statements": 123729, "statements_total": 123732})
+    assert short["statements"] == 99.99
+    whole = point._with_percentages({"statements": 123732, "statements_total": 123732})
+    assert whole["statements"] == 100.0
+    # Flooring is not rounding down from the nearest hundredth: two of three is 66.66, and
+    # the counts it came from travel with it so the aggregate can be checked against them.
+    two_of_three = point._with_percentages({"lines": 2, "lines_total": 3})
+    assert two_of_three["lines"] == 66.66
+    assert (two_of_three["lines_covered"], two_of_three["lines_total"]) == (2, 3)
+
+
 def test_a_report_with_neither_shape_has_no_counters():
     assert point.parse_istanbul({}) == {}
     assert point.parse_istanbul({"nothing": 1}) == {}
