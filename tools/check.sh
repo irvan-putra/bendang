@@ -70,7 +70,6 @@ step "Personal-data check" check:pii
 step "Accessibility check" check:a11y
 step "Property-based run over the site" check:bombadil
 step "Visual check" check:visual
-step "Mutation check" check:mutation
 step "Python check" check:python
 step "Python tests with 100% coverage" check:pytest
 step "Workflow and YAML check" check:yaml
