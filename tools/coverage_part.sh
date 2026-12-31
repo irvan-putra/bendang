@@ -183,6 +183,9 @@ fi
     # The data invariants check reads the realms and cards it ships, so its own tests hand it data
     # doctored one rule at a time.
     node tools/data_invariants_check_tests.js
+    # The version guard's own tests: the two answers its self test cannot reach, because that self
+    # test builds a history that never moves. Neither had ever printed a line (31 December 2026).
+    node tools/version_guard_check_tests.js
     node tools/archaeoglobe_yields_check_tests.js
     node tools/plan_guard_check_tests.js
     # The world name check reads the table it ships, so its own tests hand it tables doctored one
