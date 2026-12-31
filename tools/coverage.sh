@@ -29,7 +29,10 @@ node tools/patch_staged_check_tests.js
 # at all: the file is an adapter that exists only while vitest runs. Its forks inherit
 # NODE_V8_COVERAGE, so their coverage lands in the same directory as every other process here and
 # the one c8 report at the end merges it. No coverage provider is needed for that.
-npx vitest run --config vitest.config.mjs
+# --reporter=verbose because the mutation run's dry run gives each of its four test-runner processes
+# this same suite, and the only way to size a per-test ceiling from a measurement rather than a guess
+# is to have the runner's own per-test times in the log (31 December 2026).
+npx vitest run --config vitest.config.mjs --reporter=verbose
 node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.
