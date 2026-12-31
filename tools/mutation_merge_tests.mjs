@@ -8,32 +8,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import {
+  t,
+  count,
+  summary,
+  finish,
+  outcome,
+  failures,
+} from "./mutation_test_runner.mjs";
 import { merge, body, readShards, why } from "./mutation_merge.mjs";
 import { summarise, isMain } from "./mutation_common.mjs";
-
-let failed = 0;
-// The three pieces of the harness, each a value a test can drive, because a harness whose own
-// failure path is only reachable by failing a test is a harness with three statements nothing
-// runs: that was this file's whole shortfall on 31 December 2026.
-const outcome = (name, fn) => {
-  try {
-    fn();
-    return { ok: true, line: "ok   " + name };
-  } catch (e) {
-    return { ok: false, line: "FAIL " + name + ": " + e.message };
-  }
-};
-const count = (result) => (result.ok ? 0 : 1);
-const summary = (bad) => (bad ? bad + " failed" : "all passed");
-const finish = (bad, set = (code) => (process.exitCode = code)) => {
-  if (bad) set(1);
-  return bad;
-};
-const t = (name, fn) => {
-  const result = outcome(name, fn);
-  console.log(result.line);
-  failed += count(result);
-};
 
 const report = (mutants) => ({ files: { "site/a.js": { mutants } } });
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "bendang-merge-"));
@@ -298,5 +282,5 @@ t(
   },
 );
 
-console.log(summary(failed));
-finish(failed);
+console.log(summary(failures()));
+finish(failures());

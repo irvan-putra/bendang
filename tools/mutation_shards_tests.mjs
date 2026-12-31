@@ -9,30 +9,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { isTable, codeFiles, chunksOf, plan } from "./mutation_shards.mjs";
 import { isMain } from "./mutation_common.mjs";
-
-let failed = 0;
-// The three pieces of the harness, each a value a test can drive, because a harness whose own
-// failure path is only reachable by failing a test is a harness with three statements nothing
-// runs: that was this file's whole shortfall on 31 December 2026.
-const outcome = (name, fn) => {
-  try {
-    fn();
-    return { ok: true, line: "ok   " + name };
-  } catch (e) {
-    return { ok: false, line: "FAIL " + name + ": " + e.message };
-  }
-};
-const count = (result) => (result.ok ? 0 : 1);
-const summary = (bad) => (bad ? bad + " failed" : "all passed");
-const finish = (bad, set = (code) => (process.exitCode = code)) => {
-  if (bad) set(1);
-  return bad;
-};
-const t = (name, fn) => {
-  const result = outcome(name, fn);
-  console.log(result.line);
-  failed += count(result);
-};
+import { t, summary, finish, failures } from "./mutation_test_runner.mjs";
 
 const tmpSite = (files) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-shards-"));
@@ -41,30 +18,8 @@ const tmpSite = (files) => {
   return dir;
 };
 
-t(
-  "the harness counts a failure, says how many failed, and sets the exit code",
-  () => {
-    assert.equal(count({ ok: true }), 0);
-    assert.equal(count({ ok: false }), 1);
-    assert.equal(summary(0), "all passed");
-    assert.equal(summary(1), "1 failed");
-    assert.equal(summary(3), "3 failed");
-    const codes = [];
-    finish(0, (c) => codes.push(c));
-    finish(2, (c) => codes.push(c));
-    assert.deepEqual(codes, [1]);
-    // The default setter too, then put the process back: this test must not leave the run failing.
-    const before = process.exitCode;
-    finish(1);
-    assert.equal(process.exitCode, 1);
-    process.exitCode = before;
-    const thrown = outcome("a test that throws", () => {
-      throw new Error("boom");
-    });
-    assert.equal(thrown.ok, false);
-    assert.equal(thrown.line, "FAIL a test that throws: boom");
-  },
-);
+// The shared runner's own answers are tested once, in tools/mutation_merge_tests.mjs, where the
+// runner is used; a second copy of that test was what jscpd counted as a clone (31 December 2026).
 
 t("a generated table is a table, a script is not", () => {
   assert.strictEqual(isTable("data-hexes.js"), true);
@@ -165,5 +120,5 @@ t("the command line prints a plan and one shard's argument", () => {
   assert.match(bad.stderr, /no shard 9 of 2/);
 });
 
-console.log(summary(failed));
-finish(failed);
+console.log(summary(failures()));
+finish(failures());
