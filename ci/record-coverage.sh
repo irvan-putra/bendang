@@ -31,6 +31,12 @@ attempts=${COVERAGE_ATTEMPTS:-5}
 git config user.name irvan-putra
 git config user.email irvan.putra@gmail.com
 
+# The issue this record serves, read from the repository's own file. This script commits as Irvan,
+# so the commit-title rule judges the record like any other commit and it has to name an issue;
+# the number is per repository because the issue is, and a repository without the key stops here
+# instead of committing a record nobody owns.
+issue=$(python3 -c 'import json,sys; n=(json.load(open("patuh.json")).get("automation_issue")); print(n) if n else sys.exit("no issue owns this record")')
+
 # A record commit may touch the history file and nothing else. The retry below once committed a
 # tree built from an older checkout, which deleted every file the branch had gained since that
 # checkout - sapa and bidik lost test files to it on 27 December 2026. This refuses that commit
@@ -51,7 +57,7 @@ while :; do
         echo "this run is already recorded"
         exit 0
     fi
-    git commit -q -m "chore: record this run's coverage"
+    git commit -q -m "chore: record this run's coverage (#${issue})"
     only_history
     if git push -q "$remote" "HEAD:$branch"; then
         echo "pushed this run's coverage record (attempt $attempt)"
