@@ -27,6 +27,12 @@ const sweep = require("./sweep.js");
 const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
 
+/** The number of tests a child suite says it ran, or NaN when it printed no summary. */
+function passedCount(stdout) {
+  const found = String(stdout).match(/(\d+) passed, 0 failed/);
+  return found ? Number(found[1]) : NaN;
+}
+
 /** Wait for a child to print `needle`, or kill it and fail with what it did print after `ms`. */
 const waitForLine = (child, needle, ms) =>
   new Promise((resolve, reject) => {
@@ -512,10 +518,13 @@ async function harnessTests() {
         0,
         "one group alone passes: " + one.stderr,
       );
-      const counted = Number(
-        (one.stdout.match(/(\d+) passed, 0 failed/) || [])[1],
+      assert.ok(
+        passedCount(one.stdout) > 0,
+        "the named group ran and passed: " + one.stdout,
       );
-      assert.ok(counted > 0, "the named group ran and passed: " + one.stdout);
+      // A child that printed no summary says nothing rather than zero: the count is unknown, not
+      // empty, and the assertion above is what notices.
+      assert.ok(Number.isNaN(passedCount("no summary here")));
       const none = spawnSync(
         process.execPath,
         [self, "--only", "no-such-group"],
