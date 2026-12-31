@@ -352,13 +352,11 @@ function record(root) {
       2,
     ) + "\n",
   );
-  console.log(
-    `version guard: recorded ${version} at ${commit.slice(0, 7)}` +
-      (inHistory(root, commit)
-        ? ", in this history"
-        : ", which is not in this history: an amend, a rebase or a squash merge moves that commit," +
-          " and the record no longer reads through it"),
-  );
+  // No reachability claim here: this function has just written the record for HEAD, so the commit
+  // it names is in this history by construction and the other arm could never print. The claim
+  // belongs where it can be false - check(), when a rewrite has moved a commit an older record
+  // still names - and it is said there.
+  console.log(`version guard: recorded ${version} at ${commit.slice(0, 7)}`);
   return 0;
 }
 

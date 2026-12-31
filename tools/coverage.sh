@@ -171,6 +171,11 @@ node tools/archaeoglobe_check_tests.js
 # The data invariants check reads the realms and cards it ships, so its own tests hand it data
 # doctored one rule at a time.
 node tools/data_invariants_check_tests.js
+# The version guard's own tests: the two answers its self test cannot reach, because that self test
+# builds a history that never moves - a content-hashed record whose commit a rewrite moved, and a
+# record from before the hashes naming a commit this checkout does not have. Neither had ever
+# printed a line, and the gate read the file at 776 of 782 statements (31 December 2026).
+node tools/version_guard_check_tests.js
 node tools/archaeoglobe_yields_check_tests.js
 node tools/plan_guard_check_tests.js
 # The world name check reads the table it ships, so its own tests hand it tables doctored one
