@@ -220,6 +220,15 @@ if (isMain(process.argv[1], import.meta.url)) {
     missingNotes,
   });
   console.log(text);
+  // Every shard missing is not a shard or two short: it is a dispatch that measured nothing, and
+  // a green run over no work is worse than a red one because nobody looks at it. Run 52954800458
+  // was green in fifteen minutes having sharded nothing at all (31 December 2026).
+  if (merged.missing.length === shards) {
+    console.error(
+      "no shard reported: this run measured nothing, so it fails rather than reporting a figure",
+    );
+    process.exitCode = 1;
+  }
   const issue = arg("issue", "");
   if (!process.argv.includes("--dry-run") && issue) {
     const said = spawnSync(

@@ -56,12 +56,14 @@ on:
         required: false
         default: "on demand"
       code:
-        # The code-tree run: the 41 hand-written files, in 18 shards, each mutating a slice of
-        # them. It is dispatch-only on purpose and it is not the weekly run: 18 jobs of about
-        # three hours each is a thing a person asks for, not a thing a schedule does.
-        description: "Type yes to run the code tree: the 41 hand-written files in 18 shards"
+        # The code-tree run: the hand-written files, in 28 shards, each mutating a slice of them.
+        # A dispatch runs it unless this says "no", because a dispatch is a person asking for the
+        # measurement and the old default made the ask depend on typing one word: on 31 December
+        # 2026 a dispatch without it produced a green fifteen-minute run that sharded nothing
+        # (run 52954800458). The schedule never runs it; that is the whole point of the split.
+        description: 'Type "no" to skip the code tree; anything else runs it'
         required: false
-        default: ""
+        default: "yes"
       files:
         # Empty keeps the curated list in stryker.weekly.mjs, which is what the weekly run uses.
         # A value here replaces it for this dispatch only, for proving the mechanism on one file
@@ -170,7 +172,7 @@ jobs:
   # The generated tables are not in it: they are 96% of the tree's mutants and their mutants are
   # literals, so the score they would produce says nothing a data assertion does not say better.
   code:
-    if: github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
+    if: github.event_name == 'workflow_dispatch' && inputs.files == '' && inputs.code != 'no'
     runs-on: ubuntu-latest
     # A backstop, not the real limit: the shard's own limit is the `timeout` in the step below,
     # which stops a stuck shard at 330 minutes and says so in words. This only bounds the job if
@@ -326,7 +328,7 @@ jobs:
   # One number with its arithmetic: every shard's totals, then the combined score.
   code-report:
     needs: code
-    if: always() && github.event_name == 'workflow_dispatch' && inputs.code == 'yes'
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.files == '' && inputs.code != 'no'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -344,4 +346,7 @@ jobs:
         run: |
           set -eu
           ls reports
+          # A dispatch that asked for the code tree and produced no shard at all is a run that
+          # measured nothing, and it must not be green: the merge posts the comment either way and
+          # exits non-zero when every shard is missing.
           node tools/mutation_merge.mjs --dir reports --shards 28 --issue 89 --run-url "$RUN_URL"

@@ -298,6 +298,13 @@ t(
     assert.match(gaps.stdout, /- shard 3: no artifact at all/);
     assert.doesNotMatch(gaps.stdout, /Score:/);
 
+    // A run that measured nothing fails, even though the comment still prints.
+    const empty = tmp();
+    const nothing = run(["--dir", empty, "--shards", "2", "--dry-run"]);
+    assert.strictEqual(nothing.status, 1);
+    assert.match(nothing.stderr, /measured nothing/);
+    assert.match(nothing.stdout, /Shards with no report: 1, 2/);
+
     const noGh = run(["--dir", dir, "--shards", "1", "--issue", "89"], {
       env: { ...process.env, PATH: "/nonexistent" },
     });
