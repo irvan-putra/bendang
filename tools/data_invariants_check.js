@@ -63,7 +63,11 @@ function load() {
     ctx,
     ["data-map.js", "data-realms.js"].concat(
       realmFiles(),
-      ["game-cards.js"],
+      // RESIST lives in its own file since #86, and these files are concatenated into one
+      // script, so the file that declares it has to be in the list before the one that reads
+      // it. Without this the check dies on "ReferenceError: RESIST is not defined" and reports
+      // nothing about the data it exists to hold.
+      ["game-cards-resist.js", "game-cards.js"],
       cardFiles(),
     ),
   );

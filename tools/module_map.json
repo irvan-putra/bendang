@@ -56,7 +56,7 @@
         "MODERN_CARDS": "events-modern.js",
         "REALM_CARDS": "game-cards.js",
         "REGIONAL_CARDS": "game-cards.js",
-        "RESIST": "game-cards.js",
+        "RESIST": "game-cards-resist.js",
         "SHOCKS": "sim-time.js",
         "allianceChoiceFrom": "events-serve.js",
         "antLostCard": "antarctic.js",
@@ -908,6 +908,12 @@
         "G": "sim-state.js"
       }
     },
+    "game-cards-resist.js": {
+      "declares": [
+        "RESIST"
+      ],
+      "reads": {}
+    },
     "game-cards.js": {
       "declares": [
         "DIPLO_CARDS",
@@ -917,7 +923,6 @@
         "REALM_CARDS",
         "REGIONAL_CARDS",
         "REGION_LINKS",
-        "RESIST",
         "RESIST_FX",
         "reachOf",
         "resistCard",
@@ -926,6 +931,7 @@
       "reads": {
         "G": "sim-state.js",
         "KINGDOMS": "data-realms.js",
+        "RESIST": "game-cards-resist.js",
         "costOpt": "events-modern.js",
         "dateT": "data-map.js"
       }
