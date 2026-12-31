@@ -169,7 +169,9 @@ node tools/build_walkthrough_tests.js
 # hand it a layer doctored one rule at a time.
 node tools/archaeoglobe_check_tests.js
 # The data invariants check reads the realms and cards it ships, so its own tests hand it data
-# doctored one rule at a time.
+# doctored one rule at a time. The run itself is here too: its entry block is the only thing that
+# reads the shipped tree, and without it those two statements are measured nowhere.
+node tools/data_invariants_check.js
 node tools/data_invariants_check_tests.js
 # The version guard's own tests: the two answers its self test cannot reach, because that self test
 # builds a history that never moves - a content-hashed record whose commit a rewrite moved, and a

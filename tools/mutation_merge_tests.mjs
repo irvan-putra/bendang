@@ -216,6 +216,12 @@ t("a shard that left no report is named with the reason it left none", () => {
     why({ exit: 2, seconds: 90, wroteReport: true, last: null }),
     /Stryker ran 1m30s and exited 2, and the report it wrote did not reach the artifacts/,
   );
+  // A shard stopped at its limit that did not write a limit into its timing file: the sentence
+  // still has to say it was stopped rather than run out of time on its own (31 December 2026).
+  assert.match(
+    why({ exit: 124, seconds: 1800, wroteReport: false, last: null }),
+    /ran past its time limit and was stopped, so it has no report: this shard is stuck, not slow/,
+  );
 });
 
 t("readShards reads what is there and reports what is not", () => {
@@ -228,7 +234,13 @@ t("readShards reads what is there and reports what is not", () => {
     path.join(dir, "shard-1-timing.json"),
     JSON.stringify({ seconds: 60, exit: 0, report: true, last: "done" }),
   );
-  const read = readShards(dir, 2);
+  // A third shard that wrote a timing file without an exit status: a shard killed before it could
+  // record one reads as "no exit", not as exit 0.
+  fs.writeFileSync(
+    path.join(dir, "shard-3-timing.json"),
+    JSON.stringify({ seconds: 30, report: false }),
+  );
+  const read = readShards(dir, 3);
   assert.strictEqual(read[0].report.files["site/a.js"].mutants.length, 1);
   assert.strictEqual(read[0].seconds, 60);
   assert.strictEqual(read[0].exit, 0);
@@ -238,6 +250,12 @@ t("readShards reads what is there and reports what is not", () => {
   assert.strictEqual(read[1].seconds, null);
   assert.strictEqual(read[1].exit, null);
   assert.strictEqual(read[1].wroteReport, false);
+  assert.strictEqual(
+    read[2].exit,
+    null,
+    "a timing file with no exit is not exit 0",
+  );
+  assert.strictEqual(read[2].seconds, 30);
   assert.strictEqual(read[1].last, null);
 });
 

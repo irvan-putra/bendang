@@ -181,7 +181,9 @@ fi
     # tests hand it a layer doctored one rule at a time.
     node tools/archaeoglobe_check_tests.js
     # The data invariants check reads the realms and cards it ships, so its own tests hand it data
-    # doctored one rule at a time.
+    # doctored one rule at a time. The run itself is here too: its entry block is the only thing that
+    # reads the shipped tree.
+    node tools/data_invariants_check.js
     node tools/data_invariants_check_tests.js
     # The version guard's own tests: the two answers its self test cannot reach, because that self
     # test builds a history that never moves. Neither had ever printed a line (31 December 2026).

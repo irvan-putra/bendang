@@ -21,13 +21,23 @@ const { t, finish } = runner();
  * page loads, committed once. The folder is removed however the test ends.
  * @param {(f: {dir: string, git: (args: string[]) => string, page: (v: string) => string}) => Promise<void>} fn the test's own work
  */
+/**
+ * Run git in a folder, or say which command failed and what git said about it. A test that builds
+ * its own history has to notice a git that refused, because the failure after it would name the
+ * wrong thing: the guard's answer instead of the setup that never happened.
+ * @param {string} dir the folder
+ * @param {string[]} args the git arguments
+ * @returns {string} git's output, trimmed
+ */
+function gitIn(dir, args) {
+  const r = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  return r.stdout.trim();
+}
+
 async function tree(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "version-guard-tests-"));
-  const git = (args) => {
-    const r = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
-    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
-    return r.stdout.trim();
-  };
+  const git = (args) => gitIn(dir, args);
   const page = (v) => `const VERSION = "${v}";\n`;
   fs.mkdirSync(path.join(dir, "site"));
   fs.mkdirSync(path.join(dir, "tools"));
@@ -217,6 +227,24 @@ async function tree(fn) {
         assert.strictEqual(recorded.files["site/ghost.js"], null);
         assert.notStrictEqual(recorded.files["site/page.js"], null);
       });
+    },
+  );
+
+  await t(
+    "a git that refuses is named, not read as an empty answer",
+    async () => {
+      const dir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "version-guard-tests-"),
+      );
+      try {
+        assert.throws(
+          () => gitIn(dir, ["rev-parse", "HEAD"]),
+          /git rev-parse HEAD:/,
+          "a folder that is not a repository is a failure, not an empty sha",
+        );
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
     },
   );
 
