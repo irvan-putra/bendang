@@ -51,7 +51,14 @@ export default {
   // after five minutes without naming a test - which reads like a broken tree and is not one. This
   // is the budget for one pass of the suite under that contention, with room to spare; it does not
   // relax any test's own limit, which is set in tools/unit_tests.vitest.mjs.
-  dryRunTimeoutMinutes: 15,
+  //
+  // Twenty, not fifteen, and the number is measured rather than padded: on a four-core runner the
+  // suite is 123 s as one process and the dry run starts four of them (run 52924157179, whose
+  // coverage shard logged "4 core(s), load before 1.50" and one vitest child), so five times the
+  // single-process time is a quarter of an hour before anything unexpected happens. The heaviest
+  // tests' own ceilings are in tools/unit_tests.vitest.mjs and are sized from that run's per-test
+  // times.
+  dryRunTimeoutMinutes: 20,
   reporters: ["clear-text", "json"],
   jsonReporter: {
     fileName: "reports/mutation/weekly.json",

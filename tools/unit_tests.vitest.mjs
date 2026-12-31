@@ -24,34 +24,42 @@
 // pass above does not wait for it.
 import { test } from "vitest";
 
-// Three of these tests are heavy by design, and vitest's 30 s default is shorter than they need on
-// a shared runner. Measured in a plain node run of this same suite on 28 December 2026, all three
-// passing: the scripted playthrough over every documented option 29.7 s, the selftest over every
-// check 21.8 s, and the borders layer 3.0 s that took longer than 30 s on the runner. The ceiling
-// was what was wrong, not the tests - so they get their own limits, and every other test keeps the
-// default, which is what makes a test that really hangs still fail at 30 s instead of hiding.
+// The heavy tests, and the numbers their ceilings come from.
 //
-// 31 December 2026: two more tests timed out at the default 30 s inside a mutation run's dry run
-// (shards 10 and 13 of run 52869817608), and the playthrough timed out again at its own 120 s
-// (shard 17). Measured in a plain vitest run of this same suite on one core: the world tiles check
-// 4.7 s, the sea crossings check 9.0 s, the playthrough 25.4 s. So none of them is slow on its own,
-// and the ceiling that failed is wall clock, not cost: Stryker starts four test runner processes
-// ("Creating 4 test runner process(es)" in that run's log) and they share one runner, so a test
-// that takes 9 s alone can pass 30 s there. The limits below are sized from that: 120 s is 13x the
-// world tiles check and 4x the point at which it failed, 120 s is 13x the sea crossings check, and
-// 300 s is 12x the playthrough. The whole suite, one process, measured 123.45 s on the runner in
-// run 52532214798, which is why the dry run needs its own budget as well (stryker.weekly.mjs).
+// vitest's default is 30 s. Three tests were given their own limits on 28 December 2026 because
+// they are heavy by design, two more on 31 December because a mutation run's dry run timed out on
+// them at the default, and the ceilings were wrong both times for the same reason: they were sized
+// from a box that is not the runner.
 //
-// This is a ceiling sized from a measurement, not a timeout raised to get green: every test not in
-// this list keeps the 30 s default, so a test that really hangs still fails at 30 s. The deeper fix
-// - these checks rebuild the world in every test that asks for it, so a shared load would cut all
-// three - is a refactor with its own risk and is not done here.
+// So they are sized from the runner now. Measured by the coverage shard on a runner with four
+// cores, one vitest process, load 1.50 (run 52924157179, job 163851130346):
+//
+//   scripted playthrough   34.5 s
+//   selftest               31.0 s
+//   sea crossings          14.7 s
+//   world tiles            12.3 s
+//   world move              2.5 s
+//   world rules             2.4 s
+//
+// The same suite on a one-core development box reads 25.4, 21.8, 9.0 and 4.7 s for the first
+// four, so the runner is 1.3 to 2.6 times slower per test and is not oversubscribed by core count.
+// Yet the dry run, which starts four test-runner processes, has twice timed out a test that costs
+// 9-15 s alone: shard 13 of run 52908093307 reported "Test timed out in 120000ms" for the sea
+// crossings check, which is more than eight times its own measured cost. Whatever that factor is -
+// a shared runner's throttling is the likeliest - it is above four and below ten, and the ceilings
+// below are the runner's measured times times ten, rounded up, so each one is above the worst
+// factor actually observed rather than a number that sounded generous.
+//
+// Every test not in this list keeps the 30 s default, so a test that really hangs still fails at
+// 30 s. The heavier fix - these checks rebuild the world in every test that asks for it - is a
+// refactor, and one attempt at a cheaper check was reverted because it stopped catching a fault
+// the broken-world fixture plants.
 const SLOW = [
-  [/^scripted playthrough: every documented option/, 300000],
-  [/^selftest: each system check names its own fault/, 90000],
+  [/^scripted playthrough: every documented option/, 360000],
+  [/^selftest: each system check names its own fault/, 360000],
+  [/^sea crossings: land pieces and gaps are measured/, 180000],
+  [/^world tiles: counts, neighbour lists and the adjacency check/, 180000],
   [/^the borders layer holds the modern world/, 90000],
-  [/^world tiles: counts, neighbour lists and the adjacency check/, 120000],
-  [/^sea crossings: land pieces and gaps are measured/, 120000],
 ];
 
 const timeoutFor = (name) =>

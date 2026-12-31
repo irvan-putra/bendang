@@ -75,10 +75,10 @@ const handover = () => {
     // the tests are registered in the suite's order, which is not the same order. A name that loses
     // its ceiling, or gains one it should not have, still fails here.
     const expected = [
-      [/^world tiles: counts, neighbour lists and the adjacency check/, 120000],
-      [/^sea crossings: land pieces and gaps are measured/, 120000],
-      [/^scripted playthrough: every documented option/, 300000],
-      [/^selftest: each system check names its own fault/, 90000],
+      [/^world tiles: counts, neighbour lists and the adjacency check/, 180000],
+      [/^sea crossings: land pieces and gaps are measured/, 180000],
+      [/^scripted playthrough: every documented option/, 360000],
+      [/^selftest: each system check names its own fault/, 360000],
       [/^the borders layer holds the modern world/, 90000],
     ];
     for (const [pattern, ms] of expected) {
