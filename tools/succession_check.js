@@ -481,6 +481,10 @@ const NO_HANDOVER_IN_NOTE = {
   // The section ends with the 1025 raid and the 1377 sack of Palembang; the line carrying on under
   // Majapahit is in the realm data's own entry and in the map's arrow, not in a sentence here.
   srivijaya: "the note states the 1377 sack, not the line carrying on",
+  // The section ends on the surrender and the exile and names no successor; the note leaves open
+  // whether the realm data's 1904 is the right year, and the sources behind it give 1903 and 1907,
+  // so the reason says what the note states and takes no position on the year (main, 1 January 2027).
+  aceh: "the note states the surrender and the exile, not the line carrying on",
 };
 
 /** The note's section text, tags off and whitespace closed up, for a sentence to be found in. */
