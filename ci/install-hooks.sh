@@ -82,8 +82,33 @@ fetch pre-commit "$pre"
 fetch pre-push "$push"
 
 mkdir -p "$dest"
-cp "$tmp/pre-commit" "$dest/pre-commit"
-cp "$tmp/pre-push" "$dest/pre-push"
+# The fetched hooks keep their own names and their pinned digests, and the names git runs are
+# wrappers around them: one hook directory, cetakan's check and this repository's identity guard
+# in the same place. A plain `git push` used to skip the identity guard entirely, because the guard
+# lived in ci/push.sh and the hook did not ask for it (1 January 2027).
+cp "$tmp/pre-commit" "$dest/cetakan-pre-commit"
+cp "$tmp/pre-push" "$dest/cetakan-pre-push"
+chmod 755 "$dest/cetakan-pre-commit" "$dest/cetakan-pre-push"
+
+cat > "$dest/pre-commit" <<'HOOK'
+#!/bin/sh
+# cetakan's pre-commit, and nothing of this repository's to add to it.
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$dir/cetakan-pre-commit" "$@"
+HOOK
+
+cat > "$dest/pre-push" <<'HOOK'
+#!/bin/sh
+# cetakan's pre-push, then this repository's identity guard, on the same lines: a push that ci/push.sh
+# would refuse is refused here too, whether or not anyone remembered to use ci/push.sh.
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+"$dir/cetakan-pre-push" "$@" < "$tmp" || exit $?
+exec sh "$(git rev-parse --show-toplevel)/ci/pre-push-identity.sh" "$@" < "$tmp"
+HOOK
+
 chmod 755 "$dest/pre-commit" "$dest/pre-push"
 git config --local core.hooksPath "$dest"
 
