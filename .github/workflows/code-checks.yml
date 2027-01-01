@@ -364,10 +364,20 @@ jobs:
       - name: Install dev tools
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
-      - name: Download coverage slices
+      - name: Download the coverage-core slices
+        # Named per producer, not the coverage-* prefix. That prefix also matches coverage-python
+        # (a coverage.py JSON) and coverage-point, and c8 reads every file in its temp directory as
+        # V8 data: it ignores them today, and the day it stops, a Python JSON becomes V8 input and
+        # the figure moves for a reason nobody will find (cetakan #40, 1 January 2027).
         uses: actions/download-artifact@v4
         with:
-          pattern: coverage-*
+          pattern: coverage-core-*
+          path: coverage/tmp
+          merge-multiple: true
+      - name: Download the coverage-harness slices
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-harness-*
           path: coverage/tmp
           merge-multiple: true
       - name: Download the Python coverage report
