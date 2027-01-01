@@ -76,7 +76,6 @@ on:
       - "typos.toml"
       - "lychee.toml"
       - ".c8rc.json"
-      - "stryker.config.json"
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 
