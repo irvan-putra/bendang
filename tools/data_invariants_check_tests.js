@@ -43,6 +43,81 @@ const aboutCard = (over) =>
     assert.deepStrictEqual(aboutCard({}), []);
   });
 
+  await t("archaeoglobe data with no slice at all is named", () => {
+    // The region the multiplier reads is data the game cannot run without, and a file that lost its
+    // slices is a file nothing else notices: world-rules reads AG_SLICES without a guard.
+    const said = data.check({
+      realms: [realm()],
+      decks: [],
+      slices: [],
+      hexRegion: "",
+      regions: [],
+      mult: {},
+    });
+    assert.ok(
+      said.some((p) => /archaeoglobe: AG_SLICES is empty/.test(p)),
+      said.join(" | "),
+    );
+  });
+
+  await t(
+    "a slice with no multipliers, and a region with none, are named",
+    () => {
+      const said = data.check({
+        realms: [realm()],
+        decks: [],
+        slices: [
+          ["1500CE", 1],
+          ["1750CE", 2],
+        ],
+        hexRegion: "0",
+        regions: ["sumatra"],
+        mult: { "1500CE": { sumatra: 1 } },
+      });
+      assert.ok(
+        said.some((p) => /slice 1750CE has no multipliers/.test(p)),
+        said.join(" | "),
+      );
+      assert.ok(
+        said.some((p) =>
+          /"sumatra" has no multiplier for slice 1750CE/.test(p),
+        ),
+        said.join(" | "),
+      );
+    },
+  );
+
+  await t("a hex naming a region the data does not have is named", () => {
+    const said = data.check({
+      realms: [realm()],
+      decks: [],
+      slices: [["1500CE", 1]],
+      // "1" is the second region, and the data names only one.
+      hexRegion: "1",
+      regions: ["sumatra"],
+      mult: { "1500CE": { sumatra: 1 } },
+    });
+    assert.ok(
+      said.some((p) => /hex 0 names the region undefined/.test(p)),
+      said.join(" | "),
+    );
+  });
+
+  await t("a hex naming the none region is named", () => {
+    const said = data.check({
+      realms: [realm()],
+      decks: [],
+      slices: [["1500CE", 1]],
+      hexRegion: "0",
+      regions: ["none"],
+      mult: { "1500CE": { none: 1 } },
+    });
+    assert.ok(
+      said.some((p) => /hex 0 names the region "none"/.test(p)),
+      said.join(" | "),
+    );
+  });
+
   await t("two realms with one id are named", () => {
     const said = data.check({
       realms: [realm({}), realm({ name: "Other" })],

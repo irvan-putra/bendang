@@ -200,7 +200,11 @@ function check(data) {
               ", which no realm holds",
           );
     }
-  problems.push(...checkArchaeoglobe(data));
+  // The archaeological data is held to its own rules only when the caller handed it over. A board
+  // built in a test to break one rule of the realms or the cards carries no slices, no hexes and no
+  // multipliers, and asking it about them says nothing about the data the site ships; the test that
+  // the shipped data holds every rule is what keeps this check running on the real thing.
+  if (data.slices !== undefined) problems.push(...checkArchaeoglobe(data));
   return problems;
 }
 
