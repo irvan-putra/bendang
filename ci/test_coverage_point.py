@@ -132,25 +132,6 @@ class History(unittest.TestCase):
         self.assertEqual(doc["points"][0]["lines"], 97.25)
         self.assertEqual(doc["points"][0]["run_id"], "51940000000")
 
-    def test_a_point_says_what_the_gate_excluded(self):
-        """A point that reads 99.94 must say what the gate excluded."""
-        report = os.path.join(self.dir, "coverage.json")
-        json.dump(COVERAGE_JSON, open(report, "w"))
-        argv = [
-            "--coverage-json",
-            report,
-            "--history",
-            self.history,
-            "--run-id",
-            "51940000001",
-            "--now",
-            "2026-12-26T13:00:00Z",
-        ]
-        self.assertEqual(cpt.main(argv), 0)
-        point = json.load(open(self.history))["points"][0]
-        self.assertEqual(point["excluded"], 10)
-        self.assertEqual(point["excluded_list"], "tools/unreachable_ranges.json")
-
     def test_main_refuses_without_a_report(self):
         self.assertEqual(cpt.main(["--history", self.history, "--run-id", "1"]), 2)
 

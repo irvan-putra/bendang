@@ -4663,7 +4663,7 @@ if (!EMBED)
 // never drift away from what the game can produce.
 function openFirstView(i) {
   const k = KINGDOMS[i];
-  const rec = k ? FIRST_VIEW[k.id] : null;
+  const rec = FIRST_VIEW[k.id];
   if (!rec) {
     startGame(i);
     return;

@@ -57,16 +57,19 @@ function worldRulesBuild(W, hexReg, hexRid) {
         i >= AG_HEXREGION.length
       )
         return 1;
+      // No guard for a region that is missing or named "none": every hex names one that is
+      // there, which tools/data_invariants_check.js holds the data to, so a hex added without a
+      // region fails that check loudly instead of leaving a branch here nothing can take.
       const r = AG_REGIONS[parseInt(AG_HEXREGION.charAt(i), 36)];
-      if (!r || r === "none") return 1;
       const slices = /** @type {[string, number][]} */ (AG_SLICES);
       let best = null;
       for (const [name, y] of slices) {
         const d = Math.abs(year - y);
         if (!best || d < best.d) best = { d, name };
       }
-      const m = AG_MULT[best.name][r];
-      return typeof m === "number" ? m : 1;
+      // Every region has a number in every slice, which the same check holds the data to, so the
+      // 1 for a region with no multiplier is not a state this data can reach.
+      return AG_MULT[best.name][r];
     },
     // The slice a year reads, with its stated year: what the label says beside the figure.
     agSlice: (year) => {
@@ -76,7 +79,8 @@ function worldRulesBuild(W, hexReg, hexRid) {
         const d = Math.abs(year - y);
         if (!best || d < best.d) best = { d, name, year: y };
       }
-      return best ? { slice: best.name, year: best.year } : null;
+      // AG_SLICES has entries, which the check holds the data to, so the loop always sets best.
+      return { slice: best.name, year: best.year };
     },
     yieldFloor: () => {
       if (yFloor) return yFloor.slice();

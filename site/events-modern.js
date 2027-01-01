@@ -130,7 +130,7 @@ function realmCard(K) {
     (c) =>
       pool.includes(c.realmId) &&
       G.t + 1e-9 >= c.y &&
-      G.t < c.y + (c.w || 40) &&
+      G.t < c.y + c.w &&
       !(c.boon && G.boons.includes(c.boon)) &&
       !(G.dipDone || []).includes(c.id),
   );

@@ -6986,6 +6986,112 @@ t("a realm with no voyages on its record sails none and is not held up", () => {
   assert.strictEqual(o.units, 0, "a voyage was sent for a realm with none");
 });
 
+t(
+  "a shore inside the clear distance is not offered, and the guard is what skips it",
+  () => {
+    const o = run(`(() => {
+    const keep = { fic: G.fic, cities: G.cities, nodeXY: globalThis.nodeXY };
+    G.fic = true;
+    G.cities = [{ hex: 0, tile: 0, name: "Home" }];
+    // Every world tile ten units from the home city: inside the 60 a far shore keeps clear.
+    globalThis.nodeXY = (i) => (i < HEXES.length ? HEXES[i] : [HEXES[0][0] + 10, HEXES[0][1]]);
+    const near = farNoLandTile();
+    // And every world tile two hundred units out, which is a shore the card should offer.
+    globalThis.nodeXY = (i) => (i < HEXES.length ? HEXES[i] : [HEXES[0][0] + 200, HEXES[0][1]]);
+    const far = farNoLandTile();
+    G.fic = keep.fic; G.cities = keep.cities; globalThis.nodeXY = keep.nodeXY;
+    return { near: near === null, far: far && far.tile >= HEXES.length };
+  })()`);
+    assert.ok(o.near, "a shore inside the clear distance is not offered");
+    assert.ok(o.far, "a shore beyond it is");
+  },
+);
+
+t(
+  "a far shore tile with no yield is not offered, and the guard is what skips it",
+  () => {
+    const o = run(`(() => {
+    const keep = {
+      fic: G.fic, cities: G.cities, nodeXY: globalThis.nodeXY,
+      names: globalThis.worldNamesReady, name: globalThis.worldTileName, yieldOf: WR.yieldOf,
+    };
+    G.fic = true;
+    G.cities = [{ hex: 0, tile: 0, name: "Home" }];
+    globalThis.worldNamesReady = () => true;
+    globalThis.worldTileName = () => ({ name: "a shore", source: "test" });
+    globalThis.nodeXY = (i) => (i < HEXES.length ? HEXES[i] : [HEXES[0][0] + 200, HEXES[0][1]]);
+    WR.yieldOf = () => 0;
+    const cold = farShoreTiles(3).length;
+    WR.yieldOf = () => 5;
+    const warm = farShoreTiles(3).length;
+    G.fic = keep.fic; G.cities = keep.cities; globalThis.nodeXY = keep.nodeXY;
+    globalThis.worldNamesReady = keep.names; globalThis.worldTileName = keep.name;
+    WR.yieldOf = keep.yieldOf;
+    return { cold, warm };
+  })()`);
+    assert.strictEqual(o.cold, 0, "a tile with no yield is skipped");
+    assert.ok(o.warm > 0, "a tile with a yield is offered");
+  },
+);
+
+t(
+  "a far town founded by a unit whose vehicles are gone arrives by ship",
+  () => {
+    const o = run(`(() => {
+    const keep = { fic: G.fic, arr: G.arr };
+    G.fic = true;
+    foundFarTown({ hex: WR.count - 1, vehs: [], path: [WR.count - 1] });
+    const veh = G.arr && G.arr.veh;
+    G.fic = keep.fic; G.arr = keep.arr;
+    return { veh };
+  })()`);
+    assert.strictEqual(
+      o.veh,
+      "ship",
+      "the fallback a save from an older shape reaches",
+    );
+  },
+);
+
+t("a far town whose holder table could not be read says so", () => {
+  const o = run(`(() => {
+    const keep = {
+      load: globalThis.farHoldersLoad, failed: globalThis.farHoldersFailed,
+      holder: globalThis.farHolder, arr: G.arr,
+    };
+    globalThis.farHolder = () => null;
+    globalThis.farHoldersLoad = (cb) => cb();
+    globalThis.farHoldersFailed = () => true;
+    foundFarTown({ hex: WR.count - 1, vehs: ["sv"], path: [WR.count - 1] });
+    const town = G.cities[G.cities.length - 1];
+    const unknown = town && town.holdUnknown === true;
+    globalThis.farHoldersLoad = keep.load; globalThis.farHoldersFailed = keep.failed;
+    globalThis.farHolder = keep.holder; G.arr = keep.arr;
+    return { unknown };
+  })()`);
+  assert.ok(o.unknown, "a holder that could not be read is marked unknown");
+});
+
+t(
+  "a plan over world tiles counts only the hexes when the world rules are not loaded",
+  () => {
+    const o = run(`(() => {
+    const keep = globalThis.worldMove;
+    // A page that loaded its movement rules without site/world-switch.js: the binding is there
+    // and names nothing, which is what the guard is for.
+    globalThis.worldMove = undefined;
+    const n = planNodeCount(HEXES.length);
+    globalThis.worldMove = keep;
+    return { n, hexes: HEXES.length };
+  })()`);
+    assert.strictEqual(
+      o.n,
+      o.hexes,
+      "the page without its movement rules plans over the hexes alone",
+    );
+  },
+);
+
 if (!underVitest) {
   console.log(pass + " passed, " + fail + " failed");
   process.exit(Math.min(fail, 1));

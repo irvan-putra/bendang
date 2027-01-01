@@ -69,6 +69,9 @@ function load() {
       // nothing about the data it exists to hold.
       ["game-cards-resist.js", "game-cards.js"],
       cardFiles(),
+      // The region data the archaeological multiplier reads: its own rules are below, and they
+      // are what lets site/world-rules.js answer without a guard for a hex that names no region.
+      ["data-archaeoglobe.js"],
     ),
   );
   const realms = vm.runInContext("KINGDOMS", ctx);
@@ -77,6 +80,10 @@ function load() {
     realms: realms,
     decks: decks,
     cards: decks.reduce((all, deck) => all.concat(deck), []),
+    hexRegion: vm.runInContext("AG_HEXREGION", ctx),
+    regions: vm.runInContext("AG_REGIONS", ctx),
+    slices: vm.runInContext("AG_SLICES", ctx),
+    mult: vm.runInContext("AG_MULT", ctx),
   };
 }
 
@@ -174,6 +181,16 @@ function check(data) {
             who + ": ends at " + c.y1 + ", before it starts at " + c.y0,
           );
       }
+      // The window a realm card is offered in, read by realmCard without a default: a card
+      // added without one is a card that would be offered for ever, so the data states it and
+      // this refuses a card that does not.
+      if (
+        deck === decks[DECKS.indexOf("REALM_CARDS")] &&
+        typeof c.w !== "number"
+      )
+        problems.push(
+          who + ": no window w, and realmCard reads it without a default",
+        );
       for (const r of c.regions || [])
         if (!regions.has(r))
           problems.push(
@@ -183,6 +200,50 @@ function check(data) {
               ", which no realm holds",
           );
     }
+  problems.push(...checkArchaeoglobe(data));
+  return problems;
+}
+
+/**
+ * The archaeological region data, which site/world-rules.js reads without a guard: every hex
+ * names a region that exists and is not "none", every region has a number in every slice, and
+ * there is at least one slice. Each of those was a branch nothing could take until the data was
+ * held to them here (bendang #143).
+ * @param {{hexRegion?: string, regions?: string[], slices?: unknown[], mult?: object}} data
+ * @returns {string[]} one line per broken rule, empty when the data holds
+ */
+function checkArchaeoglobe(data) {
+  const problems = [];
+  const hexRegion = data.hexRegion || "";
+  const regions = data.regions || [];
+  const slices = data.slices || [];
+  const mult = data.mult || {};
+  if (!slices.length) problems.push("archaeoglobe: AG_SLICES is empty");
+  for (const [name] of slices) {
+    if (!mult[name] || typeof mult[name] !== "object")
+      problems.push("archaeoglobe: slice " + name + " has no multipliers");
+  }
+  for (let i = 0; i < hexRegion.length; i++) {
+    const r = regions[parseInt(hexRegion.charAt(i), 36)];
+    if (!r || r === "none")
+      problems.push(
+        "archaeoglobe: hex " +
+          i +
+          " names the region " +
+          JSON.stringify(r) +
+          ", which is not one the data has",
+      );
+    for (const [name] of slices) {
+      const m = (mult[name] || {})[r];
+      if (typeof m !== "number")
+        problems.push(
+          "archaeoglobe: " +
+            JSON.stringify(r) +
+            " has no multiplier for slice " +
+            name,
+        );
+    }
+  }
   return problems;
 }
 
