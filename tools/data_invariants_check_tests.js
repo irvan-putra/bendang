@@ -332,6 +332,35 @@ const aboutCard = (over) =>
     );
   });
 
+  // The three defaults inside checkArchaeoglobe: check() only reaches it when slices were handed
+  // over, so a bare object is the only way to take them (1 January 2027, the coverage gate's
+  // open branches 222, 223 and 224 on b058a889).
+  await t(
+    "the archaeological check holds up when it is given nothing at all",
+    () => {
+      assert.deepStrictEqual(data.checkArchaeoglobe({}), [
+        "archaeoglobe: AG_SLICES is empty",
+      ]);
+    },
+  );
+
+  // A card in the realm deck with no window: realmCard reads w without a default, so the data
+  // has to state it (the gate's open branch on line 191).
+  await t("a realm card with no window is named", () => {
+    // REALM_CARDS is the third deck, and realmCard reads w without a default: a card in it that
+    // does not state one would be offered for ever.
+    const said = data.check({
+      realms: [realm()],
+      decks: [[], [], [card({ w: undefined })]],
+    });
+    assert.ok(
+      said.some((p) =>
+        /no window w, and realmCard reads it without a default/.test(p),
+      ),
+      said.join("\n"),
+    );
+  });
+
   await failureArms(t, counts);
   finish();
 })();

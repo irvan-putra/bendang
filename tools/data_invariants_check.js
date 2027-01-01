@@ -279,4 +279,16 @@ if (require.main === module) {
   process.exit(report(load()));
 }
 
-module.exports = { check, load, report, realmFiles, cardFiles, heldRegions };
+// checkArchaeoglobe is exported so its own defaults can be measured: `check` only calls it when
+// the caller handed slices over, so `data.regions || []`, `data.slices || []` and `data.mult || {}`
+// were branches nothing could take and the coverage gate refused the file for them (1 January
+// 2027, on b058a889). A test that calls it with an empty object takes all three.
+module.exports = {
+  check,
+  checkArchaeoglobe,
+  load,
+  report,
+  realmFiles,
+  cardFiles,
+  heldRegions,
+};
