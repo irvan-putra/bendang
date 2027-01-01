@@ -4,9 +4,10 @@ name: Crawl the live site
 # has to be live, and every internal reference on it has to answer 200, fetched with a
 # cache-busting query so the CDN cannot answer for the origin.
 #
-# Report-only on purpose for now: the crawl runs and says what it found, and does not fail the
-# run, so a bad minute on the CDN cannot look like a broken build. To make it gate, drop
-# --report-only from the crawl step; nothing else changes.
+# This gates now. Every failure it can report is an in-repo fact: a page the repository carries
+# that does not answer, an internal reference that does not answer, or bytes served that are not
+# the tree's. External links are not fetched at all (tools/crawl_live.js only follows references
+# that resolve inside the site), so no transient third-party answer can red this job.
 #
 # Why it exists: thirty links to pages deleted on 14 December were written as full addresses
 # across two lines, so the local link check could not see them, and only a crawl of the deployed
@@ -45,7 +46,13 @@ jobs:
           version: "2026.12.6"
           install_args: "--locked node"
       - name: Crawl the deployed site
-        run: node tools/crawl_live.js --report-only | tee crawl.txt
+        # pipefail, because `| tee` would otherwise hand the step tee's status and a crawl that
+        # found a broken page would still finish green - which is exactly what the first proof run
+        # of this change did (53102968918: a 404 reported, job green).
+        shell: bash
+        run: |
+          set -o pipefail
+          node tools/crawl_live.js | tee crawl.txt
       - name: Put the result in the run summary
         if: always()
         run: |
