@@ -1,7 +1,7 @@
 {
-  "version": "v1.3.606",
-  "commit": "45fe80bcc19e834c4e47cf95b2251364cd68a9be",
-  "date": "2026-12-31",
+  "version": "v1.3.607",
+  "commit": "d0f7b09b76a7815e6da20df0e2a59607415bb670",
+  "date": "2027-01-01",
   "files": {
     "site/antarctic.js": "1b42ee343776c4ec",
     "site/bendang.css": "85fba76bc55d2a43",
@@ -48,7 +48,7 @@
     "site/events-fog.js": "be59c93b17b75d77",
     "site/events-hints.js": "72533b7452d48ac1",
     "site/events-loss.js": "6cd06d99f8357b90",
-    "site/events-modern.js": "35bc8ea03be35822",
+    "site/events-modern.js": "1b19a5e0604b439d",
     "site/events-rivals.js": "caa6ddd94781ca05",
     "site/events-serve.js": "528cd04959bedfc1",
     "site/events-waiting.js": "0c608d5296eeec60",
@@ -61,7 +61,7 @@
     "site/geo-ring.js": "aeb596e0783345f9",
     "site/index.html": "bdf78f8daac780d1",
     "site/page-data.js": "7ca55ad3c0fa8ace",
-    "site/page.js": "d3c97b0a681f22f9",
+    "site/page.js": "b66247703bbbfc7a",
     "site/realm-name.js": "2f030b0da54bd467",
     "site/save-text.js": "f10be2649ad1f1ef",
     "site/selftest.js": "989ab539eba22ea1",
@@ -77,7 +77,7 @@
     "site/view-3d.js": "e445631b314c93fe",
     "site/world-move.js": "63c911c2993d7718",
     "site/world-names.js": "feb404080fd0b83b",
-    "site/world-rules.js": "a43d5716dc87dd12",
+    "site/world-rules.js": "e95491d4b26f886e",
     "site/world-switch.js": "8f02a9ab5c107cb5",
     "site/world-tiles.js": "4d261eea50265603"
   }
