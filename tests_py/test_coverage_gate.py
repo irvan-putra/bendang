@@ -473,8 +473,6 @@ def test_report_fails_on_a_shortfall_with_no_list_to_explain_it(capsys):
     assert "branches 75.00%" in capsys.readouterr().out
 
 
-
-
 def test_the_gate_names_no_excused_branch(monkeypatch, capsys):
     """There is no list of branches no run can take, and the gate says nothing about one (#143).
 
