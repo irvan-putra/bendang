@@ -1,6 +1,6 @@
 {
-  "version": "v1.3.608",
-  "commit": "430064ffe61d19e57d12ad2f0f16a03d9b6c4c04",
+  "version": "v1.3.609",
+  "commit": "be95c3cdd6740770f510841f3ad7d493e99581ac",
   "date": "2027-01-02",
   "files": {
     "site/antarctic.js": "1b42ee343776c4ec",
@@ -39,7 +39,7 @@
     "site/data-terrain.js": "7e92369a1aef88a0",
     "site/data-war-entry.js": "9e24e2ea4ceab763",
     "site/data-world-names.js": "92e6d39aff377ce7",
-    "site/data-world-tiles.js": "4c794a4f17ec8dff",
+    "site/data-world-tiles.js": "fff937620bda277b",
     "site/data-world-yields.js": "96479c6d27007b7c",
     "site/data-world.js": "801c4edd21b6e75f",
     "site/data-yieldprov.js": "a83a5a318b364ffc",
@@ -61,7 +61,7 @@
     "site/geo-ring.js": "aeb596e0783345f9",
     "site/index.html": "bdf78f8daac780d1",
     "site/page-data.js": "7ca55ad3c0fa8ace",
-    "site/page.js": "0c20ef51c0b05939",
+    "site/page.js": "2e7153483f72769f",
     "site/realm-name.js": "2f030b0da54bd467",
     "site/save-text.js": "f10be2649ad1f1ef",
     "site/selftest.js": "989ab539eba22ea1",

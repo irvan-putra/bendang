@@ -117,6 +117,154 @@ for (const [tool, file, jsonFile, key, args] of [
   );
 }
 
+// World tiles (bendang #86): the table lives in site/data-world-tiles.json and the page's script is
+// rendered from it, so a tool can read the tiles without running the page. The pair is held by
+// parsed structure, and --compute is how the JSON is rebuilt from the lattice.
+{
+  const vm = require("vm");
+  const m = require("./build_world_tiles.js");
+  const d = JSON.parse(fs.readFileSync(site("data-world-tiles.json"), "utf8"));
+  const box = {};
+  vm.runInNewContext(
+    fs.readFileSync(site("data-world-tiles.js"), "utf8") +
+      "\nthis.W=WORLD_TILES;",
+    box,
+  );
+  ok(
+    "world tiles: the JSON holds the table the page's script carries",
+    JSON.stringify(box.W) === JSON.stringify(d),
+  );
+  // The pair ships as the build writes it: a real build into a temporary tree must produce both
+  // files byte for byte, which is what makes the committed script reproducible from the JSON.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-tiles-"));
+  const builtJs = path.join(tmp, "data-world-tiles.js");
+  const builtJson = path.join(tmp, "data-world-tiles.json");
+  const r = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_tiles.js")],
+    {
+      env: Object.assign({}, process.env, {
+        BENDANG_BUILD_OUT: builtJs,
+        BENDANG_BUILD_JSON: builtJson,
+      }),
+    },
+  );
+  ok(
+    "world tiles: a build reproduces the committed pair byte for byte",
+    r.status === 0 &&
+      fs.readFileSync(builtJs, "utf8") ===
+        fs.readFileSync(site("data-world-tiles.js"), "utf8") &&
+      fs.readFileSync(builtJson, "utf8") ===
+        fs.readFileSync(site("data-world-tiles.json"), "utf8"),
+    r.status !== 0 ? "the build failed: " + String(r.stderr).slice(0, 200) : "",
+  );
+  ok(
+    "world tiles: the JSON sits beside the page's own script",
+    m.jsonPath(site("data-world-tiles.js")) === site("data-world-tiles.json"),
+  );
+  ok(
+    "world tiles: no JSON for a script written elsewhere",
+    m.jsonPath("/tmp/x.js") === null,
+  );
+  ok(
+    "world tiles: takes the JSON path a test names",
+    m.jsonPath("/tmp/x.js", { BENDANG_BUILD_JSON: "/tmp/x.json" }) ===
+      "/tmp/x.json",
+  );
+  const back = quiet();
+  const computed = m.compute();
+  back();
+  ok(
+    "world tiles: the table computed from the lattice is the JSON's",
+    JSON.stringify(computed) === JSON.stringify(d),
+  );
+  // The way the JSON is rebuilt: the function the flag calls, the flag itself, a build that writes
+  // no JSON because the script went elsewhere, and a build whose source is missing.
+  const cJson = path.join(tmp, "computed.json");
+  const said = [];
+  const written = m.writeComputed(cJson, (line) => said.push(line));
+  ok(
+    "world tiles: --compute writes the table the JSON holds",
+    JSON.stringify(written) === JSON.stringify(d) &&
+      fs.readFileSync(cJson, "utf8") ===
+        fs.readFileSync(site("data-world-tiles.json"), "utf8") &&
+      said.length === 1 &&
+      said[0].includes("levels 2"),
+  );
+  const cSpawn = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_tiles.js"), "--compute"],
+    { env: Object.assign({}, process.env, { BENDANG_BUILD_JSON: cJson }) },
+  );
+  ok(
+    "world tiles: the --compute flag writes the JSON the test names",
+    cSpawn.status === 0 &&
+      JSON.parse(fs.readFileSync(cJson, "utf8")).L2.n === d.L2.n,
+    cSpawn.status !== 0 ? String(cSpawn.stderr).slice(0, 200) : "",
+  );
+  // The flag with nothing naming a destination writes the shipped JSON, and what it writes must be
+  // the file that was already there: a --compute that changed the pair would be the drift itself.
+  const before = fs.readFileSync(site("data-world-tiles.json"), "utf8");
+  const env = Object.assign({}, process.env);
+  delete env.BENDANG_BUILD_JSON;
+  const shipped = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_tiles.js"), "--compute"],
+    { env },
+  );
+  ok(
+    "world tiles: --compute with no path rewrites the shipped JSON unchanged",
+    shipped.status === 0 &&
+      fs.readFileSync(site("data-world-tiles.json"), "utf8") === before,
+    shipped.status !== 0 ? String(shipped.stderr).slice(0, 200) : "",
+  );
+  const plain = path.join(tmp, "plain.js");
+  const noJson = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_tiles.js"), "--out", plain],
+    { env: Object.assign({}, process.env, { BENDANG_BUILD_JSON: "" }) },
+  );
+  ok(
+    "world tiles: a build to a path of its own writes no JSON beside it",
+    noJson.status === 0 &&
+      fs.existsSync(plain) &&
+      !fs.existsSync(path.join(tmp, "plain.json")),
+  );
+  const gone = spawnSync(
+    process.execPath,
+    [
+      path.join(__dirname, "build_world_tiles.js"),
+      "--source",
+      path.join(tmp, "gone.json"),
+      "--out",
+      path.join(tmp, "gone.js"),
+    ],
+    { env: process.env },
+  );
+  ok(
+    "world tiles: the flag reader takes a value, and nothing when there is none",
+    m.flag(["--out", "x.js"], "out") === "x.js" &&
+      m.flag(["--out"], "out") === null &&
+      m.flag([], "out") === null,
+  );
+  // main() with no argument at all: its output comes from the environment, which is set for the
+  // length of the call and put back, so the shipped file is not the one written.
+  const envBefore = process.env.BENDANG_BUILD_OUT;
+  process.env.BENDANG_BUILD_OUT = path.join(tmp, "noarg.js");
+  const noArg = m.main();
+  if (envBefore === undefined) delete process.env.BENDANG_BUILD_OUT;
+  else process.env.BENDANG_BUILD_OUT = envBefore;
+  ok(
+    "world tiles: main with no argument still returns its build",
+    typeof noArg.then === "function",
+  );
+  ok(
+    "world tiles: a build whose source is missing fails, and says so",
+    gone.status === 1 && String(gone.stderr).includes("gone.json"),
+    "exit " + gone.status,
+  );
+}
+
 // The ArchaeoGLOBE build's own --check reads both files and says which one is missing: the pair is
 // what ships, so a check that only looked at the script would pass while the JSON was gone.
 {

@@ -84,8 +84,7 @@ function isLand(lon, lat) {
   }
   return false;
 }
-const N0 = hexes.length,
-  L0lon = [],
+const L0lon = [],
   L0lat = [],
   L0g = new Map();
 hexes.forEach((h, i) => {
@@ -119,73 +118,152 @@ const rowInfo = (Rk, r) => {
     ncol = Math.max(3, Math.round((360 * Math.cos(lat * R) * KM) / (SQ3 * Rk)));
   return { lat, ncol, dLon: 360 / ncol };
 };
-const out = {};
-for (let li = 0; li < 2; li++) {
-  const Rk = li ? 50 : 25,
-    dLat = (1.5 * Rk) / KM,
-    rA = Math.ceil(-88 / dLat),
-    rB = Math.floor(88 / dLat);
-  const rows = [];
-  let count = 0;
-  for (let r = rA; r <= rB; r++) {
-    const ri = rowInfo(Rk, r);
-    const runs = [];
-    let cur = null;
-    if (!(li === 0 && (ri.lat < BOX.lat0 || ri.lat > BOX.lat1)))
-      for (let c = 0; c < ri.ncol; c++) {
-        const lon = -180 + (c + 0.5 * (r & 1)) * ri.dLon;
-        const ok =
-          !(li === 0 ? !inBox(lon, ri.lat) : inBox(lon, ri.lat)) &&
-          !(li === 0 && nearL0(lon, ri.lat, 30)) &&
-          isLand(lon, ri.lat);
-        if (ok) {
-          count++;
-          if (cur && cur[0] + cur[1] === c) cur[1]++;
-          else runs.push((cur = [c, 1]));
+// The table, computed from the lattice and the land test. It lives in site/data-world-tiles.json,
+// which the build reads; --compute rebuilds that JSON from here when either changes.
+function compute() {
+  const out = {};
+  for (let li = 0; li < 2; li++) {
+    const Rk = li ? 50 : 25,
+      dLat = (1.5 * Rk) / KM,
+      rA = Math.ceil(-88 / dLat),
+      rB = Math.floor(88 / dLat);
+    const rows = [];
+    let count = 0;
+    for (let r = rA; r <= rB; r++) {
+      const ri = rowInfo(Rk, r);
+      const runs = [];
+      let cur = null;
+      if (!(li === 0 && (ri.lat < BOX.lat0 || ri.lat > BOX.lat1)))
+        for (let c = 0; c < ri.ncol; c++) {
+          const lon = -180 + (c + 0.5 * (r & 1)) * ri.dLon;
+          const ok =
+            !(li === 0 ? !inBox(lon, ri.lat) : inBox(lon, ri.lat)) &&
+            !(li === 0 && nearL0(lon, ri.lat, 30)) &&
+            isLand(lon, ri.lat);
+          if (ok) {
+            count++;
+            if (cur && cur[0] + cur[1] === c) cur[1]++;
+            else runs.push((cur = [c, 1]));
+          }
         }
-      }
-    if (runs.length)
-      rows.push(
-        r.toString(36) +
-          ":" +
-          runs
-            .map(
-              (x) =>
-                x[0].toString(36) + (x[1] > 1 ? "+" + x[1].toString(36) : ""),
-            )
-            .join(","),
-      );
+      if (runs.length)
+        rows.push(
+          r.toString(36) +
+            ":" +
+            runs
+              .map(
+                (x) =>
+                  x[0].toString(36) + (x[1] > 1 ? "+" + x[1].toString(36) : ""),
+              )
+              .join(","),
+        );
+    }
+    out["L" + (li + 1)] = { R: Rk, n: count, rows: rows.join(";") };
+    console.log(
+      "level " +
+        (li + 1) +
+        " (" +
+        Rk +
+        " km): " +
+        count +
+        " tiles, " +
+        rows.length +
+        " rows",
+    );
   }
-  out["L" + (li + 1)] = { R: Rk, n: count, rows: rows.join(";") };
-  console.log(
-    "level " +
-      (li + 1) +
-      " (" +
-      Rk +
-      " km): " +
-      count +
-      " tiles, " +
-      rows.length +
-      " rows",
-  );
+  return out;
 }
-console.log("Indonesia tiles: " + N0);
-const js =
-  "// bendang world tiles: which 25 km and 50 km hex tiles are " +
-  "land (row:column runs, base 36).\n// Built by tools/build_world_tiles.js. " +
-  "Same lattice and land test as the horizon world tiles pages.\nconst " +
-  "WORLD_TILES = " +
-  JSON.stringify(out) +
-  ";\n";
+const { build } = require("./data_source_build.js");
+const SOURCE = path.join(__dirname, "..", "site", "data-world-tiles.json");
+const HEADER =
+  "// bendang world tiles: which 25 km and 50 km hex tiles are land " +
+  "(row:column runs, base 36).\n// Built by tools/build_world_tiles.js. " +
+  "Same lattice and land test as the horizon world tiles pages.\n";
+
+/** The script the page loads, rendered from the data object alone. */
+function render(d) {
+  return HEADER + "const WORLD_TILES = " + JSON.stringify(d) + ";\n";
+}
+
+/** The JSON source, exactly as the build writes it. */
+function jsonOf(d) {
+  return JSON.stringify(d, null, 2) + "\n";
+}
+
+/**
+ * Where the JSON goes: beside the page's own file, and nowhere else. BENDANG_BUILD_JSON names
+ * another path, which is how a test writes both files into a temporary tree.
+ */
+function jsonPath(out, env = process.env) {
+  if (env.BENDANG_BUILD_JSON) return env.BENDANG_BUILD_JSON;
+  return out === path.join(__dirname, "..", "site", "data-world-tiles.js")
+    ? SOURCE
+    : null;
+}
+
+function main(o) {
+  o = o || {};
+  const out = outPath(o.out || process.env.BENDANG_BUILD_OUT);
+  return build({
+    name: "world tiles",
+    source: o.source || SOURCE,
+    out,
+    text: render,
+    say: (d, text) =>
+      Object.keys(d).length + " levels, " + text.length + " bytes",
+    log: o.log,
+    err: o.err,
+  }).then((code) => {
+    const json = jsonPath(out);
+    if (code === 0 && json) {
+      const d = JSON.parse(fs.readFileSync(o.source || SOURCE, "utf8"));
+      fs.writeFileSync(json, jsonOf(d));
+    }
+    return code;
+  });
+}
+
 // BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
 // generator makes today with the file that is committed. The destination is a function so both of
 // its arms can be reached: tools/build_tools_tests.js calls it with one and without.
 function outPath(out) {
   return out || path.join(__dirname, "..", "site", "data-world-tiles.js");
 }
-module.exports = { outPath, pathBounds };
+
+/** The value of a --flag in an argv, or null when the flag is absent or has none. */
+function flag(argv, name) {
+  const i = argv.indexOf("--" + name);
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : null;
+}
+
+/** The table computed from the lattice, written where --compute puts it. */
+function writeComputed(dest, log = console.log) {
+  const d = compute();
+  fs.writeFileSync(dest, jsonOf(d));
+  log("wrote " + dest + ", levels " + Object.keys(d).length);
+  return d;
+}
+
+module.exports = {
+  outPath,
+  pathBounds,
+  compute,
+  render,
+  jsonOf,
+  jsonPath,
+  main,
+  writeComputed,
+  flag,
+};
 if (require.main === module) {
-  const dest = outPath(process.env.BENDANG_BUILD_OUT);
-  fs.writeFileSync(dest, js);
-  console.log("wrote " + dest + ", " + js.length + " bytes");
+  if (process.argv.includes("--compute")) {
+    writeComputed(process.env.BENDANG_BUILD_JSON || SOURCE);
+  } else {
+    main({
+      source: flag(process.argv, "source"),
+      out: flag(process.argv, "out"),
+    }).then((code) => {
+      process.exitCode = code;
+    });
+  }
 }
