@@ -61,6 +61,7 @@ function comment(text, indent) {
 function js(v, key, indent) {
   const pad = indent || "";
   if (Array.isArray(v)) {
+    if (v.length === 0) return "[]";
     if (key === "notes" && v.every((n) => n && n.date && n.text))
       return (
         "[\n" +
@@ -108,8 +109,11 @@ function js(v, key, indent) {
           x && typeof x === "object" && !Array.isArray(x) && x.why
             ? comment(x.why, pad + "  ")
             : "";
+        const name = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)
+          ? k
+          : JSON.stringify(k);
         return (
-          head + inner + pad + "  " + k + ": " + js(x, k, pad + "  ") + ","
+          head + inner + pad + "  " + name + ": " + js(x, k, pad + "  ") + ","
         );
       })
       .join("\n");
@@ -136,7 +140,8 @@ function render(realm) {
         realm[k].why
           ? comment(realm[k].why, "  ")
           : "";
-      return head + inner + "  " + k + ": " + js(realm[k], k, "  ") + ",";
+      const name = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? k : JSON.stringify(k);
+      return head + inner + "  " + name + ": " + js(realm[k], k, "  ") + ",";
     })
     .join("\n");
   return (

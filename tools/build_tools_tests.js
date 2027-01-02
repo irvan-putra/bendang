@@ -2083,6 +2083,17 @@ ok(
     .includes('notes: [\n    {\n      text: "no date",\n    },\n  ],'),
 );
 ok(
+  "an empty notes list stays an empty list",
+  realmBuild.render({ name: "X", notes: [] }).includes("notes: [],"),
+);
+ok(
+  "a key that is not an identifier is quoted",
+  realmBuild
+    .render({ name: "X", sites: { "Kota Gede": 1 } })
+    .includes('"Kota Gede": 1') &&
+    realmBuild.render({ "Kota Gede": 1 }).includes('"Kota Gede": 1,'),
+);
+ok(
   "an empty comment writes nothing at all",
   realmBuild.comment("   ", "  ") === "",
 );
