@@ -735,6 +735,39 @@ t("far holders: the JSON source and the script carry the same table", () => {
   assert.match(src, /GPL-3\.0/, "the licence line stays on the table");
 });
 
+t("hyde: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-hyde.json"), "utf8"),
+  );
+  const src = fs.readFileSync(path.join(root, "site", "data-hyde.js"), "utf8");
+  const layer = new vm.Script(
+    src +
+      "\n({ HYDE_Y, HYDE_AL, HYDE_LO, HYDE_HI, HYDE_CROP, HYDE_POP, HYDE_GRAZ })",
+    { filename: "data-hyde.js" },
+  ).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer.HYDE_Y),
+    JSON.stringify(doc.years),
+    "the anchor years",
+  );
+  assert.strictEqual(layer.HYDE_AL, doc.alphabet, "the alphabet");
+  assert.strictEqual(layer.HYDE_LO, doc.lo, "the low clamp");
+  assert.strictEqual(layer.HYDE_HI, doc.hi, "the high clamp");
+  for (const [name, key] of [
+    ["CROP", "crop"],
+    ["POP", "pop"],
+    ["GRAZ", "graz"],
+  ]) {
+    assert.strictEqual(
+      JSON.stringify(layer["HYDE_" + name]),
+      JSON.stringify(doc[key]),
+      name + " rows",
+    );
+    assert.strictEqual(doc[key].length, doc.years.length, "one row per year");
+  }
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
