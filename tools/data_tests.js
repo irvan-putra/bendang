@@ -572,4 +572,52 @@ t("a note the realm data disagrees with is named, three ways", () => {
   );
 });
 
+// The ArchaeoGLOBE table is one table in two shapes (bendang #86): site/data-archaeoglobe.json is
+// the source another tool reads, and site/data-archaeoglobe.js is what the page loads. This
+// compares the parsed structures, so a hand edit to either one fails here rather than at a page.
+t("archaeoglobe: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-archaeoglobe.json"), "utf8"),
+  );
+  // the script declares its table as consts, which do not land on a sandbox object, so the
+  // values are asked for by appending the expression, the way tools/archaeoglobe_check.js does
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-archaeoglobe.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(
+    src +
+      "\n({ AG_PIN, AG_SLICES, AG_REGIONS, AG_HEXREGION, AG_LEVELS, AG_MULT, AG_UNCOVERED })",
+    { filename: "data-archaeoglobe.js" },
+  ).runInNewContext({});
+  // the script's values come from another realm, so they are compared as plain data rather than
+  // by reference: same table is the question, not same prototype
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepStrictEqual(plain(layer.AG_PIN), doc.pin, "the pin");
+  assert.deepStrictEqual(plain(layer.AG_SLICES), doc.slices, "the slices");
+  assert.deepStrictEqual(plain(layer.AG_REGIONS), doc.regions, "the regions");
+  assert.strictEqual(
+    layer.AG_HEXREGION,
+    doc.hexregion,
+    "the per-hex region digits",
+  );
+  assert.deepStrictEqual(
+    plain(layer.AG_LEVELS),
+    doc.levels,
+    "the intensities and urban values",
+  );
+  assert.deepStrictEqual(plain(layer.AG_MULT), doc.mult, "the multipliers");
+  assert.deepStrictEqual(
+    plain(layer.AG_UNCOVERED),
+    doc.uncovered,
+    "the uncovered choice",
+  );
+  assert.strictEqual(
+    doc.hexregion.length,
+    run("HEXES.length"),
+    "one region digit per hex",
+  );
+});
+
 process.exit(code());

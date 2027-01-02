@@ -12,6 +12,9 @@
 //
 // Run: node tools/build_archaeoglobe.js [--source ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab] [--out FILE]
 //      node tools/build_archaeoglobe.js --check     rebuild and compare with the committed layer
+//
+// A run at the page's own file writes site/data-archaeoglobe.json beside it (bendang #86): the same
+// table as a source another tool can read, held to the script by tools/data_tests.js.
 // The uncovered choice defaults to indonesia, the choice the game ships; --uncovered none asks for
 // the other one. A plain run reproduces site/data-archaeoglobe.js byte for byte.
 const fs = require("fs");
@@ -22,6 +25,10 @@ const { load } = require("./core_sim.js");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "site", "data-archaeoglobe.js");
+// The same table as JSON, beside the script the page loads (bendang #86): a tool, a test or another
+// data file can read it without running the page. It is written by this build and held to the
+// script by tools/data_tests.js, which compares the parsed structures rather than the bytes.
+const JSON_OUT = path.join(ROOT, "site", "data-archaeoglobe.json");
 
 // The release, pinned. docs/archaeoglobe-notice.md carries the same values for a reader.
 const PIN = {
@@ -298,6 +305,37 @@ function layer() {
       ];
     }
   }
+  const data = {
+    pin: PIN,
+    slices: SLICES,
+    regions: names,
+    hexregion: body,
+    mult,
+    levels,
+    uncovered: UNCOVERED,
+  };
+  return { text: render(data), data, tally, hexes };
+}
+
+/** The JSON source, exactly as the build writes it. */
+function jsonOf(data) {
+  return JSON.stringify(data, null, 2) + "\n";
+}
+
+/**
+ * The script the page loads, from the JSON source alone: every number it carries comes from the
+ * data object, so the two files are one table in two shapes rather than two tables.
+ */
+function render(data) {
+  const {
+    pin: PIN,
+    slices: SLICES,
+    regions: names,
+    hexregion: body,
+    levels,
+    mult,
+    uncovered: UNCOVERED,
+  } = data;
   const lines = [
     "// bendang world data: the ArchaeoGLOBE yield model, built by tools/build_archaeoglobe.js.",
     "// Source: " +
@@ -331,20 +369,7 @@ function layer() {
     "// What a hex outside the five regions gets: " + UNCOVERED + ".",
     "const AG_UNCOVERED = " + JSON.stringify(UNCOVERED) + ";",
   ];
-  return {
-    text: lines.join("\n") + "\n",
-    data: {
-      pin: PIN,
-      slices: SLICES,
-      regions: names,
-      hexregion: body,
-      mult,
-      levels,
-      uncovered: UNCOVERED,
-    },
-    tally,
-    hexes,
-  };
+  return lines.join("\n") + "\n";
 }
 
 const chunk = (s, n) => s.match(new RegExp(".{1," + n + "}", "g"));
@@ -358,24 +383,39 @@ const outArg = (() => {
   return i > 0 ? process.argv[i + 1] : OUT;
 })();
 
+// The JSON is written beside the page's own file and nowhere else: a run pointed elsewhere with
+// --out writes only that file, so a test building into a temporary tree never touches the
+// committed JSON, and the pair that ships is the pair that is checked.
+const jsonArg = outArg === OUT ? JSON_OUT : null;
+
 if (require.main === module) {
   const l = layer();
+  const wantJson = jsonOf(l.data);
   if (process.argv.includes("--check")) {
     const have = fs.existsSync(outArg) ? fs.readFileSync(outArg, "utf8") : null;
-    if (have === l.text) {
+    const haveJson = !jsonArg
+      ? wantJson
+      : fs.existsSync(jsonArg)
+        ? fs.readFileSync(jsonArg, "utf8")
+        : null;
+    if (have === l.text && haveJson === wantJson) {
       console.log(
-        "archaeoglobe: the committed layer is what the builder writes, byte for byte",
+        "archaeoglobe: the committed layer and its JSON are what the builder writes, byte for byte",
       );
       process.exit(0);
     }
     console.error(
       "archaeoglobe: the committed layer is not what the builder writes" +
         (have === null ? " (there is no file at " + outArg + ")" : "") +
+        (jsonArg && haveJson === null
+          ? " (there is no JSON at " + jsonArg + ")"
+          : "") +
         "; run node tools/build_archaeoglobe.js",
     );
     process.exit(1);
   }
   fs.writeFileSync(outArg, l.text);
+  if (jsonArg) fs.writeFileSync(jsonArg, wantJson);
   console.log(
     "archaeoglobe: " +
       l.hexes +
@@ -389,6 +429,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  jsonOf,
+  render,
   layer,
   readSource,
   multipliers,
