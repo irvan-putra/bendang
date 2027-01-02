@@ -123,9 +123,71 @@ def simplify(points, tol):
     return [p for p, k in zip(points, keep, strict=True) if k]
 
 
+def header(data, global_name):
+    """The comment block the layer carries, written from the values in its own data."""
+    return (
+        "// bendang borders: the coastlines and polities of the years Realms over time plays, derived\n"
+        "// from Cliopatria "
+        + data["release"]
+        + " (Seshat Global History Databank, CC BY 4.0, doi:"
+        + data["doi"]
+        + ")\n"
+        "// by tools/build_borders.py on "
+        + data["built"]
+        + ". Source sha256 "
+        + data["sha256"]
+        + ".\n"
+        "// Clipped to "
+        + str(tuple(round(v, 3) for v in data["box"]))
+        + ", simplified at "
+        + str(data["simplifyDeg"])
+        + " degrees, POLITY rows only, "
+        + str(data["from"])
+        + " to "
+        + str(data["to"])
+        + ".\n"
+        "// Stored as change windows, not one map per year. Do not edit by hand.\n"
+        "globalThis."
+        + global_name
+        + " = "
+    )
+
+
+def wrap(source, out, global_name):
+    """Write the .js the page loads from the layer's JSON source (#86).
+
+    The payload is the source's own text rather than a re-serialization of it, so wrapping a wrap
+    is the same file byte for byte: the committed layer and the JSON beside it cannot drift, and a
+    reader who wants the numbers reads the JSON instead of parsing the script.
+    """
+    text = Path(source).read_text().strip()
+    data = json.loads(text)
+    js = header(data, global_name) + text + ";\n"
+    Path(out).write_text(js)
+    print(
+        json.dumps(
+            {
+                "source": str(source),
+                "out": str(out),
+                "polities": len(data["polities"]),
+                "windows": len(data["windows"]),
+                "bytes": len(js),
+            }
+        )
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("source", help="cliopatria.geojson.zip from the pinned release")
+    ap.add_argument(
+        "source", nargs="?", help="cliopatria.geojson.zip from the pinned release"
+    )
+    ap.add_argument(
+        "--from-json",
+        dest="from_json",
+        help="the layer's JSON source: wrap it into the .js the page loads, instead of "
+        "rebuilding the layer from the archive",
+    )
     ap.add_argument("--out", default="site/data-borders.js")
     ap.add_argument("--release", default="v0.2.2")
     ap.add_argument("--doi", default="10.5281/zenodo.24518977")
@@ -137,7 +199,18 @@ def main():
     ap.add_argument("--simplify", type=float, default=SIMPLIFY_DEG)
     ap.add_argument("--min-area", type=float, default=MIN_AREA)
     ap.add_argument("--concept-recid", default="13363120")
+    ap.add_argument(
+        "--no-json",
+        action="store_true",
+        help="write only the .js: for a trial build whose layer is not the one that ships",
+    )
     args = ap.parse_args()
+
+    out = Path(args.out)
+    if args.from_json:
+        return wrap(args.from_json, out, args.global_name)
+    if not args.source:
+        ap.error("give the Cliopatria archive, or --from-json for the layer's JSON source")
 
     src = Path(args.source)
     file_hash = sha256_of(src)
@@ -229,36 +302,11 @@ def main():
         "windows": windows,
         "polities": rows,
     }
-    out = Path(args.out)
-    js = (
-        "// bendang borders: the coastlines and polities of the years Realms over time plays, derived\n"
-        "// from Cliopatria "
-        + args.release
-        + " (Seshat Global History Databank, CC BY 4.0, doi:"
-        + args.doi
-        + ")\n"
-        "// by tools/build_borders.py on "
-        + data["built"]
-        + ". Source sha256 "
-        + file_hash
-        + ".\n"
-        "// Clipped to "
-        + str(tuple(round(v, 3) for v in box))
-        + ", simplified at "
-        + str(simp_deg)
-        + " degrees, POLITY rows only, "
-        + str(FROM_YEAR)
-        + " to "
-        + str(to_year)
-        + ".\n"
-        "// Stored as change windows, not one map per year. Do not edit by hand.\n"
-        "globalThis."
-        + args.global_name
-        + " = "
-        + json.dumps(data, separators=(",", ":"))
-        + ";\n"
-    )
+    payload = json.dumps(data, separators=(",", ":"))
+    js = header(data, args.global_name) + payload + ";\n"
     out.write_text(js)
+    if not args.no_json:
+        out.with_suffix(".json").write_text(payload + "\n")
     verts = sum(len(ring) for _, _, _, rings in rows for ring in rings)
     print(
         json.dumps(

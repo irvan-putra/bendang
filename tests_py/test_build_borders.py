@@ -9,6 +9,8 @@ import json
 import zipfile
 from pathlib import Path
 
+import pytest
+
 from conftest import load_tool, run_script
 
 bb = load_tool("build_borders.py")
@@ -160,3 +162,61 @@ def test_a_broken_line_in_the_source_is_skipped_not_fatal(tmp_path):
     out = tmp_path / "d.js"
     said = json.loads(run_script("build_borders.py", [str(src), "--out", str(out)]))
     assert said["polities"] == 1
+
+
+def test_the_json_source_wraps_back_into_the_layer(tmp_path):
+    payload = {
+        "built": "2026-12-21",
+        "source": "Cliopatria",
+        "release": "v0.2.2",
+        "doi": "10.5281/zenodo.24518977",
+        "conceptDoi": "10.5281/zenodo.13363120",
+        "conceptRecid": "13363120",
+        "sha256": "ab" * 32,
+        "licence": "CC BY 4.0, Seshat Global History Databank",
+        "box": [90.0, -14.0, 145.0, 24.0],
+        "simplifyDeg": 0.15,
+        "from": 400,
+        "to": 2024,
+        "windows": [[400, 699], [700, 2024]],
+        "polities": [["Inside", 400, 700, [[[100.0, 0.0], [105.0, 5.0], [100.0, 0.0]]]]],
+    }
+    src = tmp_path / "data-borders.json"
+    payload_text = json.dumps(payload, separators=(",", ":"))
+    src.write_text(payload_text + "\n")
+    out = tmp_path / "data-borders.js"
+    said = json.loads(
+        run_script("build_borders.py", ["--from-json", str(src), "--out", str(out)])
+    )
+    assert said["polities"] == 1
+    text = out.read_text()
+    assert text.endswith("globalThis.BORDERS = " + payload_text + ";\n")
+    assert "v0.2.2" in text
+    assert "ab" * 32 in text
+    assert "Do not edit by hand" in text
+    # A wrap of a wrap is the same file: the payload is the source's own text.
+    again = tmp_path / "again.js"
+    run_script("build_borders.py", ["--from-json", str(src), "--out", str(again)])
+    assert again.read_text() == text
+
+
+def test_the_build_writes_the_json_source_beside_the_layer(tmp_path):
+    src = write_zip(
+        tmp_path, [feature("Inside", 600, 1500, poly(square(100, 0, 105, 5)))]
+    )
+    out = tmp_path / "data-borders.js"
+    run_script("build_borders.py", [str(src), "--out", str(out)])
+    doc = json.loads((tmp_path / "data-borders.json").read_text())
+    assert [p[0] for p in doc["polities"]] == ["Inside"]
+    assert doc["box"] == [90.0, -14.0, 145.0, 24.0]
+    assert len(doc["sha256"]) == 64
+    # A trial build can leave the JSON out, so a layer that is not the one that ships
+    # never overwrites the committed source.
+    trial = tmp_path / "trial.js"
+    run_script("build_borders.py", [str(src), "--out", str(trial), "--no-json"])
+    assert not (tmp_path / "trial.json").exists()
+
+
+def test_a_build_with_no_source_and_no_json_is_refused(tmp_path):
+    with pytest.raises(SystemExit):
+        run_script("build_borders.py", ["--out", str(tmp_path / "x.js")])

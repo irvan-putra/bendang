@@ -48,6 +48,10 @@ site/data-world-yields.json
 # run that writes the script, and held to it by tools/data_tests.js.
 site/data-first-view.json
 
+# The border layer's JSON source (bendang #86): the text the build wraps into the script the page
+# loads, written one object on one line so the two are the same bytes rather than two renderings.
+site/data-borders.json
+
 # The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
 # the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
 # Both parse the file before they write it and fail loudly when it cannot be read, so its shape is
