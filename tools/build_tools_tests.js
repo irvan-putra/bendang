@@ -2019,6 +2019,96 @@ ok(
     fs.readFileSync(notesShipped, "utf8") === notesBefore,
 );
 
+// The realm scripts' JSON sources (#86): a realm is data, and the two things JSON cannot say by
+// itself - a date and a comment about a value - are written by the builder.
+const realmBuild = require("./build_realm.js");
+const realmSample = {
+  id: "sample",
+  name: "Sample",
+  hex: 1,
+  whyFields: {
+    hex: "A comment about a field, long enough to need wrapping so the wrapper is exercised in the test that reads it back.",
+  },
+  joins: [{ why: "A comment about an object.", y: 686, when: "680s" }],
+  end: { why: "A comment about the end.", y: 1600, text: "it ends." },
+  notes: [{ date: [1524, 1, 1], text: "1524: it starts." }],
+  status: [
+    {
+      id: "s1",
+      y: { date: [686, 1, 1] },
+      whyFields: { id: "An id keeps its year." },
+      deep: { why: "A comment inside an object.", n: 1 },
+    },
+  ],
+  cities: ["A", "B"],
+  when: { date: "a string, not a date" },
+};
+const realmText = realmBuild.render(realmSample);
+ok(
+  "the realm renderer writes a date as the dateT call the game reads",
+  realmText.includes("y: dateT(686, 1, 1)") &&
+    realmText.includes('[dateT(1524, 1, 1), "1524: it starts."]'),
+);
+ok(
+  "the realm renderer prints a comment above the object it explains",
+  /\/\/ A comment about an object\.\n\s+\{\n\s+y: 686,/.test(realmText),
+);
+ok(
+  "the realm renderer prints a comment above the object a field holds",
+  /\/\/ A comment about the end\.\n\s+end: \{/.test(realmText),
+);
+ok(
+  "the realm renderer prints a comment above the field it explains",
+  /\/\/ A comment about a field[^\n]*\n\s+(\/\/ [^\n]*\n\s+)?hex: 1,/.test(
+    realmText,
+  ) && /\/\/ An id keeps its year\.\n\s+id: "s1",/.test(realmText),
+);
+ok(
+  "a long comment is wrapped to the width the hand-written files used",
+  realmBuild
+    .render(realmSample)
+    .split("\n")
+    .every((line) => line.length <= 90),
+);
+ok(
+  "a realm with no comments to write renders nothing where they would go",
+  realmBuild.render({ name: "Plain", cities: ["A"], when: { date: "x" } }) ===
+    "// bendang rules core: world data, realm: Plain. Pure move, no behavior change.\n" +
+      'KINGDOMS.push({\n  name: "Plain",\n  cities: ["A"],\n  when: {\n    date: "x",\n  },\n});\n',
+);
+ok(
+  "a note with no date is not written as a dated note",
+  realmBuild
+    .render({ name: "X", notes: [{ text: "no date" }] })
+    .includes('notes: [\n    {\n      text: "no date",\n    },\n  ],'),
+);
+ok(
+  "an empty comment writes nothing at all",
+  realmBuild.comment("   ", "  ") === "",
+);
+const realmBad = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_realm.js"), "--realm", "no-such-realm"],
+  { encoding: "utf8" },
+);
+ok(
+  "a realm source that cannot be read is named, not thrown",
+  realmBad.status === 1 && realmBad.stderr.includes("realm no-such-realm:"),
+);
+const realmShipped = path.join(__dirname, "..", "site", "data-realm-aceh.js");
+const realmBefore = fs.readFileSync(realmShipped, "utf8");
+const realmPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_realm.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a realm run with no arguments rebuilds aceh byte for byte",
+  realmPlain.status === 0 &&
+    realmPlain.stdout.includes("realm aceh:") &&
+    fs.readFileSync(realmShipped, "utf8") === realmBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

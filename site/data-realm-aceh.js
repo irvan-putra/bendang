@@ -11,21 +11,16 @@ KINGDOMS.push({
   note: "pepper sultanate of the northern strait, Sumatra",
   end: {
     y: 1904,
-    text:
-      "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch " +
-      "after three decades of war. The sultanate's authority " +
-      "breaks, though resistance carries on in the hills to 1914.",
+    text: "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch after three decades of war. The sultanate's authority breaks, though resistance carries on in the hills to 1914.",
   },
   notes: [
     [
       dateT(1524, 1, 1),
-      "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the " +
-        "northern strait.",
+      "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the northern strait.",
     ],
     [
       dateT(1607, 1, 1),
-      "1607: Iskandar Muda takes the throne; under him Aceh's " +
-        "power reaches its height across the strait.",
+      "1607: Iskandar Muda takes the throne; under him Aceh's power reaches its height across the strait.",
     ],
   ],
   cities: ["Kutaraja", "Pedir", "Pasai", "Lamuri", "Daya"],

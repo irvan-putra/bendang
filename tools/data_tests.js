@@ -1027,6 +1027,53 @@ t("status notes: the JSON source and the script carry the same entries", () => {
   assert.ok(doc.length > 0, "no notes recorded");
 });
 
+t("realms: each JSON source and its script carry the same realm", () => {
+  const root = path.join(__dirname, "..");
+  const site = path.join(root, "site");
+  const files = fs
+    .readdirSync(site)
+    .filter((f) => /^data-realm-.+\.json$/.test(f))
+    .sort();
+  assert.ok(files.length > 0, "no realm sources");
+  // The script writes a date as dateT(y, m, d) and a dated note as [dateT(...), text]; the source
+  // holds both as data, so the two are compared in the source's own shape.
+  const asSource = (v, key) => {
+    if (Array.isArray(v)) {
+      if (
+        key === "notes" &&
+        v.every((n) => Array.isArray(n) && n[0] && n[0].date)
+      )
+        return v.map((n) => ({ date: n[0].date, text: n[1] }));
+      return v.map((x) => asSource(x));
+    }
+    if (v && typeof v === "object") {
+      const out = {};
+      for (const [k, x] of Object.entries(v))
+        if (k !== "why" && k !== "whyFields") out[k] = asSource(x, k);
+      return out;
+    }
+    return v;
+  };
+  for (const f of files) {
+    const id = f.slice("data-realm-".length, -".json".length);
+    const doc = JSON.parse(fs.readFileSync(path.join(site, f), "utf8"));
+    const src = fs.readFileSync(path.join(site, `data-realm-${id}.js`), "utf8");
+    const KINGDOMS = [];
+    new vm.Script(src, { filename: `data-realm-${id}.js` }).runInNewContext({
+      KINGDOMS,
+      dateT: (y, m, d) => ({ date: [y, m, d] }),
+    });
+    assert.strictEqual(KINGDOMS.length, 1, `${id}: one realm`);
+    // Compared as text: the script runs in its own context, so its objects are not this realm's.
+    assert.strictEqual(
+      JSON.stringify(asSource(KINGDOMS[0])),
+      JSON.stringify(doc),
+      `${id}: the same realm`,
+    );
+    assert.strictEqual(KINGDOMS[0].id, id, `${id}: its own id`);
+  }
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
