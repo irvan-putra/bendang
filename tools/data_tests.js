@@ -936,6 +936,32 @@ t("terrain: the JSON source and the script carry the same classes", () => {
   assert.strictEqual(doc.perHex.length, hexes.length, "one class per hex");
 });
 
+t("regency: the JSON source and the script carry the same rows", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-regency.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-regency.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\n({ REGENCY, REGENCY_MISSING })", {
+    filename: "data-regency.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer.REGENCY),
+    JSON.stringify(doc.rows),
+    "the same rows",
+  );
+  assert.strictEqual(
+    JSON.stringify(layer.REGENCY_MISSING),
+    JSON.stringify(doc.missing),
+    "the same missing list",
+  );
+  assert.match(doc.transform, /ll2xy/, "the source names the transform");
+  assert.ok(doc.rows.length > 0, "no regencies recorded");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(

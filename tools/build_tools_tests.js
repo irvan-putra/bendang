@@ -1800,6 +1800,77 @@ ok(
     fs.readFileSync(terrainShipped, "utf8") === terrainBefore,
 );
 
+// The regency table's JSON source (#86): paths wrapped at 90 characters, and the missing list.
+const regencyBuild = require("./build_regency.js");
+ok(
+  "the regency renderer wraps a path at 90 characters and writes the missing list",
+  regencyBuild
+    .render({
+      missing: ["Gone, Aceh"],
+      rows: [["A", "P", 7, "x".repeat(95), 1000, null]],
+    })
+    .includes('"' + "x".repeat(90) + '" +\n  "' + "x".repeat(5) + '"') &&
+    regencyBuild
+      .render({ missing: [], rows: [] })
+      .includes("const REGENCY_MISSING = [];"),
+);
+const regencyDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-regency-"));
+const regencySrc = path.join(regencyDir, "data-regency.json");
+fs.writeFileSync(
+  regencySrc,
+  JSON.stringify({
+    transform: "game map coordinates",
+    missing: [],
+    rows: [["A", "P", 7, "M1 1L2 2Z", 1000, null]],
+  }),
+);
+const regencyOut = path.join(regencyDir, "data-regency.js");
+const regencyRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_regency.js"),
+    "--source",
+    regencySrc,
+    "--out",
+    regencyOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the regency build writes the script where it is told",
+  regencyRan.status === 0 &&
+    regencyRan.stdout.includes("1 regencies") &&
+    fs.readFileSync(regencyOut, "utf8").includes('"M1 1L2 2Z"'),
+);
+const regencyBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_regency.js"),
+    "--source",
+    path.join(regencyDir, "gone.json"),
+    "--out",
+    regencyOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a regency source that cannot be read is named, not thrown",
+  regencyBad.status === 1 && regencyBad.stderr.includes("regency:"),
+);
+const regencyShipped = path.join(__dirname, "..", "site", "data-regency.js");
+const regencyBefore = fs.readFileSync(regencyShipped, "utf8");
+const regencyPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_regency.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a regency run with no arguments rebuilds the shipped table byte for byte",
+  regencyPlain.status === 0 &&
+    regencyPlain.stdout.includes("514 regencies") &&
+    fs.readFileSync(regencyShipped, "utf8") === regencyBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

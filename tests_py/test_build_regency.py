@@ -90,24 +90,29 @@ def run(tmp_path, args):
     (tmp_path / "site").mkdir(exist_ok=True)
     (tmp_path / "kab.json").write_text(json.dumps(KAB))
     out = run_script("build_regency.py", args, cwd=tmp_path)
-    return out, (tmp_path / "site" / "data-regency.js").read_text()
+    return out, json.loads((tmp_path / "site" / "data-regency.json").read_text())
 
 
 def test_builds_without_population(tmp_path):
-    out, js = run(tmp_path, ["kab.json"])
+    out, doc = run(tmp_path, ["kab.json"])
     assert out.startswith("4 regencies, 1 missing; no population: []")
-    assert 'const REGENCY_MISSING = ["Gone, Aceh"' in js
-    assert js.count('"Kabupaten Alpha"') == 1
-    assert (
-        '"Kepulauan Seribu"' in js
-        and '"Sliver"' in js
-        and '"Dot"' not in js.split("REGENCY = [")[1]
-    )
+    assert doc["transform"].startswith("game map coordinates")
+    assert doc["missing"] == ["Gone, Aceh"]
+    names = [row[0] for row in doc["rows"]]
+    assert names.count("Kabupaten Alpha") == 1
+    assert "Kepulauan Seribu" in names and "Sliver" in names and "Dot" not in names
+    alpha = [row for row in doc["rows"] if row[0] == "Kabupaten Alpha"][0]
+    assert alpha[1] == "Aceh" and isinstance(alpha[2], int)
+    assert alpha[3].startswith("M") or "L" in alpha[3]
 
 
 def test_builds_with_population_and_money(tmp_path):
     (tmp_path / "pend.sql").write_text(SQL)
     (tmp_path / "gdp.json").write_text(json.dumps({"11.01": 77}))
-    out, js = run(tmp_path, ["kab.json", "pend.sql", "gdp.json"])
+    out, doc = run(tmp_path, ["kab.json", "pend.sql", "gdp.json"])
     assert out.startswith("4 regencies, 1 missing; no population: ['Sliver']")
-    assert "1000, 77]" in js and "2000, null]" in js and "3000, null]" in js
+    money = {row[0]: (row[4], row[5]) for row in doc["rows"]}
+    assert money["Kabupaten Alpha"] == (1000, 77)
+    assert money["Kepulauan Seribu"] == (3000, None)
+    # The one the population file does not name: no figure, and the run said so above.
+    assert money["Sliver"] == (None, None)

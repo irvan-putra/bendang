@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build site/data-regency.js from the district GeoJSON of dmxsan/indonesia-admin-boundaries,
+"""Build site/data-regency.json from the district GeoJSON of dmxsan/indonesia-admin-boundaries,
 which republishes Badan Informasi Geospasial (BIG) boundaries (Edisi Tahun 2026 Semester 1,
 June 2026) under BIG's terms: credit BIG, no resale of the raw data, indicative boundaries are
 not a legal reference. Usage:
@@ -7,7 +7,11 @@ python3 tools/build_regency.py /path/kab.json [/path/wilayah_penduduk.sql [gdp.j
 Population: Kemendagri file (cahyadsn/wilayah, MIT), matched by regency code, then by name.
 gdp.json: {"<code or name>": billion Rp} from the BPS regency PDRB tables.
 Paths use the game's SVG coordinates (ll2xy), simplified with Douglas-Peucker. Area in km2 is
-computed from the full-detail polygons (equirectangular, spherical)."""
+computed from the full-detail polygons (equirectangular, spherical).
+
+The output is the table as data, not the script the page loads: tools/build_regency.js writes
+site/data-regency.js from it, which is the side that can run prettier. The JSON names the
+transform, because these are the game's map coordinates and not longitude and latitude."""
 
 import json
 import math
@@ -114,28 +118,19 @@ for f in json.load(open(sys.argv[1]))["features"]:
     out.append([p["WADMKK"], p["WADMPR"], round(km), "".join(segs), pv, gp])
 
 
-def wrap(d, n=90):
-    return " +\n  ".join(json.dumps(d[i : i + n]) for i in range(0, len(d), n))
+# What the paths are in. The game draws on a plate-carree board and every vertex has been through
+# ll2xy, so these are not longitude and latitude and the source says so rather than leaving a
+# reader to find out by drawing them on a map.
+TRANSFORM = (
+    "game map coordinates: each vertex is ll2xy(lon, lat) with WLON from site/data-map.js, "
+    "not longitude and latitude"
+)
 
-
-with open("site/data-regency.js", "w") as fh:
-    fh.write(
-        "// Regency outlines (kabupaten and kota) in game map coordinates. Source: BIG\n"
-        "// (Badan Informasi Geospasial), Edisi Tahun 2026 Semester 1, via dmxsan/\n"
-        "// indonesia-admin-boundaries. "
-        "Built by tools/build_regency.py.\n"
-        "// Fields: name, province, area km2 (from the polygons), SVG path, population, "
-        "PDRB (billion Rp).\n"
-        "const REGENCY_MISSING = "
-        + json.dumps(missing).replace('", "', '",\n  "')
-        + ";\nconst REGENCY = [\n"
+with open("site/data-regency.json", "w") as fh:
+    json.dump(
+        {"transform": TRANSFORM, "missing": missing, "rows": out},
+        fh,
+        separators=(",", ":"),
     )
-    fh.write(
-        ",\n".join(
-            f"[{json.dumps(n)}, {json.dumps(pr)}, {a:d},\n  {wrap(d)},\n  "
-            f"{json.dumps(pv)}, {json.dumps(gp)}]"
-            for n, pr, a, d, pv, gp in out
-        )
-        + "\n];\n"
-    )
+    fh.write("\n")
 print(len(out), "regencies,", len(missing), "missing; no population:", nomatch)

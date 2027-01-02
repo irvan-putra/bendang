@@ -72,6 +72,10 @@ site/data-world-names.json
 # tiles no source documented, one object on one line so the two files stay the same bytes.
 site/data-world-names-invented.json
 
+# The regency outlines' JSON source (bendang #86): 514 rows whose geometry is an SVG path in the
+# game's own map coordinates, written by tools/build_regency.py, one object on one line.
+site/data-regency.json
+
 # The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
 # the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
 # Both parse the file before they write it and fail loudly when it cannot be read, so its shape is
