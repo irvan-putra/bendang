@@ -33,7 +33,14 @@ const SKIP = new Set([
 // What is not text: images, fonts, archives and the encoded data blobs. The blobs are long runs of
 // digits and letters, and a window in one is not a person's number.
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|pdf|mp4|wasm)$/i;
-const DATA = new Set(["site/data-hyde.js", "site/data-world-yields.js"]);
+// The tables whose content is an encoded pattern rather than words: the HYDE rows are one character
+// per hex over a 64-character alphabet, so a window in them can spell anything, an address-shaped
+// run included. Both the script and its JSON source (bendang #86) are the same rows.
+const DATA = new Set([
+  "site/data-hyde.js",
+  "site/data-hyde.json",
+  "site/data-world-yields.js",
+]);
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // RFC 2606 keeps these for documentation and testing: example.com, .net and .org, and the .test,
