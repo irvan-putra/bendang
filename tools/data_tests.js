@@ -1067,7 +1067,7 @@ t("realms: each JSON source and its script carry the same realm", () => {
     // Compared as text: the script runs in its own context, so its objects are not this realm's.
     assert.strictEqual(
       JSON.stringify(asSource(KINGDOMS[0])),
-      JSON.stringify(doc),
+      JSON.stringify(asSource(doc)),
       `${id}: the same realm`,
     );
     assert.strictEqual(KINGDOMS[0].id, id, `${id}: its own id`);
