@@ -695,4 +695,45 @@ t("world yields: the JSON source and the script carry the same table", () => {
   assert.strictEqual(doc.wyield.length % 3, 0, "three characters per tile");
 });
 
+// The first-view table is one table in two shapes (bendang #86): site/data-first-view.json is the
+// source another tool reads, and site/data-first-view.js is what the page loads. This compares the
+// parsed structures, so a hand edit to either one fails here rather than at a page.
+t("first view: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-first-view.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-first-view.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\nFIRST_VIEW", {
+    filename: "data-first-view.js",
+  }).runInNewContext({});
+  const ids = Object.keys(doc.realms);
+  assert.ok(ids.length > 0, "no first views recorded");
+  assert.deepStrictEqual(
+    Object.keys(layer).sort(),
+    ids.sort(),
+    "the same realms",
+  );
+  for (const id of ids) {
+    assert.strictEqual(
+      layer[id].year,
+      doc.realms[id].year,
+      id + ": the peak year played",
+    );
+    assert.strictEqual(
+      layer[id].peak,
+      doc.realms[id].peak,
+      id + ": the year it is recorded at",
+    );
+    assert.strictEqual(
+      layer[id].state,
+      doc.realms[id].state,
+      id + ": the state replayed",
+    );
+  }
+});
+
 process.exit(code());

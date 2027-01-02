@@ -12,6 +12,32 @@ const peaks = require("./build_peak_state.js");
 
 const { counts, t, finish } = runner();
 
+// The JSON source the build writes beside the script (bendang #86): the data object, where it goes,
+// and a run that writes both files into a temporary tree.
+t("the first-view JSON is the same table the script carries", () => {
+  const entry = {
+    id: "srivijaya",
+    year: 1000,
+    source: "the record",
+    card: "c1",
+    got: { year: 1000, state: "{}" },
+  };
+  const doc = JSON.parse(peaks.jsonOf([entry]));
+  assert.deepStrictEqual(Object.keys(doc.realms), ["srivijaya"]);
+  assert.strictEqual(doc.realms.srivijaya.peak, 1000);
+  assert.strictEqual(doc.realms.srivijaya.year, 1000);
+  assert.strictEqual(doc.realms.srivijaya.state, "{}");
+  assert.strictEqual(
+    peaks.jsonPath(peaks.OUT).split("/").pop(),
+    "data-first-view.json",
+  );
+  assert.strictEqual(peaks.jsonPath("/tmp/x.js"), null);
+  assert.strictEqual(
+    peaks.jsonPath("/tmp/x.js", { BENDANG_BUILD_JSON: "/tmp/x.json" }),
+    "/tmp/x.json",
+  );
+});
+
 // What a run printed, one recorder for the whole file.
 const said = [];
 const log = (...a) => said.push(a.join(" "));
@@ -324,6 +350,37 @@ const treeOf = () => {
       }
     },
   );
+
+  await t("a run given a JSON path writes the same table as data", async () => {
+    said.length = 0;
+    const { dir, file } = treeOf();
+    const json = path.join(dir, "data-first-view.json");
+    try {
+      const code = await peaks.main({
+        peaks: [{ id: "a", realm: "A", year: 1000, source: "s", card: "c" }],
+        out: file,
+        env: { BENDANG_BUILD_JSON: json },
+        walk: () => ({
+          year: 1000.1,
+          cities: 7,
+          towns: ["a"],
+          gold: 12,
+          documented: 0,
+          misses: [],
+          state: "SAVE",
+        }),
+        log,
+        err,
+      });
+      assert.strictEqual(code, 0);
+      const doc = JSON.parse(fs.readFileSync(json, "utf8"));
+      assert.deepStrictEqual(Object.keys(doc.realms), ["a"]);
+      assert.strictEqual(doc.realms.a.peak, 1000);
+      assert.strictEqual(doc.realms.a.state, "SAVE");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   await t(
     "the run names what went wrong when a realm cannot be played",

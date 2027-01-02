@@ -334,6 +334,42 @@ function peakState(realm, until) {
 }
 
 /** The file's own text, from the entries the walk produced. */
+/** The JSON source (bendang #86): the same entries the script carries, so a tool, a test or another
+ * data file can read the first views without running the page. */
+function jsonOf(entries) {
+  return (
+    JSON.stringify(
+      {
+        // Keyed by realm id, the same shape the script's FIRST_VIEW carries, so a reader of the
+        // JSON and a reader of the script see one table.
+        realms: Object.fromEntries(
+          entries.map((e) => [
+            e.id,
+            {
+              peak: e.year,
+              year: e.got.year,
+              source: e.source,
+              card: e.card,
+              state: e.got.state,
+            },
+          ]),
+        ),
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
+
+/**
+ * Where the JSON goes: beside the page's own file, and nowhere else. BENDANG_BUILD_JSON names
+ * another path, which is how a test writes both files into a temporary tree.
+ */
+function jsonPath(out, env = process.env) {
+  if (env.BENDANG_BUILD_JSON) return env.BENDANG_BUILD_JSON;
+  return out === OUT ? path.join(ROOT, "site", "data-first-view.json") : null;
+}
+
 function render(entries) {
   const body = entries
     .map(
@@ -381,6 +417,7 @@ async function main(o) {
     {
       peaks: PEAKS,
       out: OUT,
+      env: process.env,
       walk: peakState,
       log: console.log,
       err: console.error,
@@ -398,6 +435,8 @@ async function main(o) {
       filepath: opt.out,
     });
     fs.writeFileSync(opt.out, formatted);
+    const json = jsonPath(opt.out, opt.env);
+    if (json) fs.writeFileSync(json, jsonOf(entries));
     for (const e of entries)
       opt.log(
         e.id,
@@ -417,7 +456,17 @@ async function main(o) {
   }
 }
 
-module.exports = { peakState, walk, render, main, PEAKS, HELD, OUT };
+module.exports = {
+  peakState,
+  walk,
+  render,
+  jsonOf,
+  jsonPath,
+  main,
+  PEAKS,
+  HELD,
+  OUT,
+};
 
 if (require.main === module)
   main().then((code) => {
