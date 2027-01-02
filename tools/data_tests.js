@@ -794,6 +794,37 @@ t("world names: the JSON source and the script carry the same table", () => {
   assert.strictEqual(doc.meta.km, 35, "the radius the names were found within");
 });
 
+t("invented names: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(
+      path.join(root, "site", "data-world-names-invented.json"),
+      "utf8",
+    ),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-world-names-invented.js"),
+    "utf8",
+  );
+  const at = "  tiles: ";
+  const payload = src.slice(
+    src.indexOf(at) + at.length,
+    src.lastIndexOf(",\n};"),
+  );
+  assert.strictEqual(
+    payload,
+    JSON.stringify(doc.tiles),
+    "the script carries the source's own tiles",
+  );
+  assert.ok(doc.tiles.length > 0, "no invented names recorded");
+  assert.deepStrictEqual(
+    doc.tiles[0].slice(2),
+    ["invented"],
+    "labelled invented",
+  );
+  assert.match(src, /build_world_names_calque\.js/, "the build is named");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(

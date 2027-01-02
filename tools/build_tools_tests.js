@@ -1419,6 +1419,44 @@ const badWrap = spawnSync(
 );
 ok("a JSON source naming an unknown layer is refused", badWrap.status !== 0);
 
+// The invented table's JSON source (#86): the wrap writes the table from the source's own tiles.
+const calque = require("./build_world_names_calque.js");
+const invJson = path.join(farDir, "invented.json");
+fs.writeFileSync(
+  invJson,
+  JSON.stringify({
+    tiles: [
+      [1, "A North", "invented"],
+      [2, "B South", "invented"],
+    ],
+  }),
+);
+const invText = calque.wrapBody(invJson);
+ok(
+  "the invented table is written from its JSON source",
+  invText.startsWith("// Invented names for the world tiles") &&
+    invText.includes(
+      'var WORLD_NAMES_INVENTED = {\n  tiles: [[1,"A North","invented"],[2,"B South","invented"]],\n};\n',
+    ),
+);
+const invRun = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names_calque.js"),
+    "--from-json",
+    invJson,
+    "--out",
+    path.join(farDir, "invented.js"),
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the invented tool wraps a JSON source when asked, and says how many names",
+  invRun.status === 0 &&
+    invRun.stderr.includes("2 names") &&
+    fs.readFileSync(path.join(farDir, "invented.js"), "utf8") === invText,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

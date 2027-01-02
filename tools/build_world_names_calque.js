@@ -310,6 +310,24 @@ function calqueNames(opts = {}) {
 }
 
 /**
+ * The file the site loads, from the table's JSON source (#86): the source's own tiles text, so the
+ * committed table and the JSON beside it are the same bytes.
+ * @param {string} source the JSON source's path
+ * @returns {string} the file's text
+ */
+function wrapBody(source) {
+  const doc = JSON.parse(fs.readFileSync(source, "utf8"));
+  return (
+    "// Invented names for the world tiles no source documented, rewritten 21 December 2026 the way\n" +
+    "// Irvan asked: an invented name borrows from the nearest real place, and where there is nothing\n" +
+    "// to borrow the tile is described by what is on it. Built by tools/build_world_names_calque.js.\n" +
+    "var WORLD_NAMES_INVENTED = {\n  tiles: " +
+    JSON.stringify(doc.tiles) +
+    ",\n};\n"
+  );
+}
+
+/**
  * The file the site loads, for the names a run gave.
  * @param {{tile: number, name: string}[]} out the names
  * @returns {string} the file's text
@@ -326,6 +344,14 @@ function fileBody(out) {
 }
 
 if (require.main === module) {
+  const fromJson = arg("from-json", null);
+  if (fromJson) {
+    const file = outPath(arg("out", null));
+    fs.writeFileSync(file, wrapBody(fromJson));
+    const n = JSON.parse(fs.readFileSync(fromJson, "utf8")).tiles.length;
+    console.error("wrapped " + fromJson + " -> " + file + " (" + n + " names)");
+    return;
+  }
   const write = process.argv.includes("--write");
   const r = calqueNames({ radiusKm: +arg("radius", 200) });
   console.log(JSON.stringify(r.summary, null, 1));
@@ -339,6 +365,7 @@ if (require.main === module) {
 module.exports = {
   calqueNames,
   fileBody,
+  wrapBody,
   outPath,
   calque,
   bearing,
