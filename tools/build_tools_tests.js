@@ -1538,6 +1538,64 @@ ok(
   countryBad.status === 1 && countryBad.stderr.includes("countries:"),
 );
 
+// The hex grid's JSON source (#86): the same shape as the country table's, over 4,505 rows.
+const hexes = require("./build_hexes.js");
+ok(
+  "the hex renderer writes the coordinates with their one decimal and the size as it is",
+  hexes.render([[20.6, 22, 25]]).includes("[20.6, 22.0, 25]") &&
+    hexes.coord(1184.8) === "1184.8",
+);
+ok(
+  "an error with no message of its own still reads as a line, in the hex build",
+  hexes.message(new Error("it broke")) === "it broke" &&
+    hexes.message(42) === "42",
+);
+const hexDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-hexes-"));
+const hexSrc = path.join(hexDir, "data-hexes.json");
+fs.writeFileSync(hexSrc, JSON.stringify([[20.6, 22, 25]]));
+const hexOut = path.join(hexDir, "data-hexes.js");
+const hexRan = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_hexes.js"), "--source", hexSrc, "--out", hexOut],
+  { encoding: "utf8" },
+);
+ok(
+  "the hex build writes the script where it is told",
+  hexRan.status === 0 &&
+    hexRan.stdout.includes("1 rows") &&
+    fs.readFileSync(hexOut, "utf8").includes("[20.6, 22.0, 25]"),
+);
+const hexBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_hexes.js"),
+    "--source",
+    path.join(hexDir, "gone.json"),
+    "--out",
+    hexOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a hex source that cannot be read is named, not thrown",
+  hexBad.status === 1 && hexBad.stderr.includes("hexes:"),
+);
+const hexShipped = path.join(__dirname, "..", "site", "data-hexes.js");
+const hexBefore = fs.readFileSync(hexShipped, "utf8");
+const hexPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_hexes.js")],
+  {
+    encoding: "utf8",
+  },
+);
+ok(
+  "a hex run with no arguments rebuilds the shipped grid byte for byte",
+  hexPlain.status === 0 &&
+    hexPlain.stdout.includes("4505 rows") &&
+    fs.readFileSync(hexShipped, "utf8") === hexBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

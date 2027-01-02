@@ -845,6 +845,23 @@ t("countries: the JSON source and the script carry the same table", () => {
   assert.ok(doc.length > 0, "no countries recorded");
 });
 
+t("hexes: the JSON source and the script carry the same grid", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-hexes.json"), "utf8"),
+  );
+  const src = fs.readFileSync(path.join(root, "site", "data-hexes.js"), "utf8");
+  const layer = new vm.Script(src + "\nHEXES", {
+    filename: "data-hexes.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer),
+    JSON.stringify(doc),
+    "the same rows",
+  );
+  assert.ok(doc.length > 0, "no hexes recorded");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
