@@ -123,6 +123,10 @@ for (const [tool, file, jsonFile, key, args] of [
 {
   const vm = require("vm");
   const m = require("./build_world_tiles.js");
+  // Why a spawn failed, as the third argument to ok(). A conditional there would be a branch the
+  // green run never takes, so it says the exit and the stderr every time.
+  const fail = (r) =>
+    "exit " + r.status + ": " + String(r.stderr).slice(0, 200);
   const d = JSON.parse(fs.readFileSync(site("data-world-tiles.json"), "utf8"));
   const box = {};
   vm.runInNewContext(
@@ -156,7 +160,7 @@ for (const [tool, file, jsonFile, key, args] of [
         fs.readFileSync(site("data-world-tiles.js"), "utf8") &&
       fs.readFileSync(builtJson, "utf8") ===
         fs.readFileSync(site("data-world-tiles.json"), "utf8"),
-    r.status !== 0 ? "the build failed: " + String(r.stderr).slice(0, 200) : "",
+    fail(r),
   );
   ok(
     "world tiles: the JSON sits beside the page's own script",
@@ -200,7 +204,7 @@ for (const [tool, file, jsonFile, key, args] of [
     "world tiles: the --compute flag writes the JSON the test names",
     cSpawn.status === 0 &&
       JSON.parse(fs.readFileSync(cJson, "utf8")).L2.n === d.L2.n,
-    cSpawn.status !== 0 ? String(cSpawn.stderr).slice(0, 200) : "",
+    fail(cSpawn),
   );
   // The flag with nothing naming a destination writes the shipped JSON, and what it writes must be
   // the file that was already there: a --compute that changed the pair would be the drift itself.
@@ -216,7 +220,7 @@ for (const [tool, file, jsonFile, key, args] of [
     "world tiles: --compute with no path rewrites the shipped JSON unchanged",
     shipped.status === 0 &&
       fs.readFileSync(site("data-world-tiles.json"), "utf8") === before,
-    shipped.status !== 0 ? String(shipped.stderr).slice(0, 200) : "",
+    fail(shipped),
   );
   const plain = path.join(tmp, "plain.js");
   const noJson = spawnSync(
@@ -248,12 +252,21 @@ for (const [tool, file, jsonFile, key, args] of [
       m.flag([], "out") === null,
   );
   // main() with no argument at all: its output comes from the environment, which is set for the
-  // length of the call and put back, so the shipped file is not the one written.
-  const envBefore = process.env.BENDANG_BUILD_OUT;
-  process.env.BENDANG_BUILD_OUT = path.join(tmp, "noarg.js");
-  const noArg = m.main();
-  if (envBefore === undefined) delete process.env.BENDANG_BUILD_OUT;
-  else process.env.BENDANG_BUILD_OUT = envBefore;
+  // length of the call and put back, so the shipped file is not the one written. It runs twice, with
+  // the variable absent and with it already set, so both ways of putting it back are taken.
+  const buildFromEnv = () => {
+    const before = process.env.BENDANG_BUILD_OUT;
+    process.env.BENDANG_BUILD_OUT = path.join(tmp, "noarg.js");
+    const p = m.main();
+    if (before === undefined) delete process.env.BENDANG_BUILD_OUT;
+    else process.env.BENDANG_BUILD_OUT = before;
+    return p;
+  };
+  delete process.env.BENDANG_BUILD_OUT;
+  const noArg = buildFromEnv();
+  process.env.BENDANG_BUILD_OUT = path.join(tmp, "set-before.js");
+  buildFromEnv();
+  delete process.env.BENDANG_BUILD_OUT;
   ok(
     "world tiles: main with no argument still returns its build",
     typeof noArg.then === "function",
