@@ -54,6 +54,116 @@ for (const [tool, file] of TOOLS) {
   );
 }
 
+// The JSON source each converted table writes beside its script (bendang #86): the renderer, the
+// JSON writer, and where the JSON goes - the page's own directory, nothing for a file written
+// elsewhere, and the path a test names. The spawn at the end runs a real build into a temporary
+// tree with BENDANG_BUILD_JSON, which is the only way both files are written without touching the
+// pair that ships.
+for (const [tool, file, jsonFile, key, args] of [
+  ["build_yieldprov", "data-yieldprov.js", "data-yieldprov.json", "hexyp", []],
+  [
+    "build_archaeoglobe",
+    "data-archaeoglobe.js",
+    "data-archaeoglobe.json",
+    "hexregion",
+    null,
+  ],
+]) {
+  const m = require("./" + tool + ".js");
+  const d = m.data ? m.data() : m.layer().data;
+  ok(
+    tool + " writes JSON that parses",
+    typeof JSON.parse(m.jsonOf(d)) === "object",
+  );
+  ok(
+    tool + " renders its script from the data object",
+    m.render(d).includes(String(d[key]).slice(0, 40)),
+  );
+  ok(
+    tool + " names the JSON beside the page's own file",
+    m.jsonPath(site(file)) === site(jsonFile),
+  );
+  ok(
+    tool + " writes no JSON when told to write elsewhere",
+    m.jsonPath("/tmp/x.js") === null,
+  );
+  ok(
+    tool + " takes the JSON path a test names",
+    m.jsonPath("/tmp/x.js", { BENDANG_BUILD_JSON: "/tmp/x.json" }) ===
+      "/tmp/x.json",
+  );
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-json-"));
+  const js = path.join(tmp, file);
+  const jsn = path.join(tmp, jsonFile);
+  // The yield build takes its output from the environment; the ArchaeoGLOBE build takes --out,
+  // which is the flag it has always had.
+  const argv = args
+    ? [path.join(__dirname, tool + ".js")]
+    : [path.join(__dirname, tool + ".js"), "--out", js];
+  const r = spawnSync(process.execPath, argv, {
+    env: Object.assign({}, process.env, {
+      BENDANG_BUILD_OUT: js,
+      BENDANG_BUILD_JSON: jsn,
+    }),
+  });
+  ok(
+    tool + " builds both files into a temporary tree",
+    r.status === 0 && fs.existsSync(js) && fs.existsSync(jsn),
+  );
+  ok(
+    tool + " writes JSON that is the data it rendered",
+    JSON.parse(fs.readFileSync(jsn, "utf8"))[key] === d[key],
+  );
+}
+
+// The ArchaeoGLOBE build's own --check reads both files and says which one is missing: the pair is
+// what ships, so a check that only looked at the script would pass while the JSON was gone.
+{
+  const tool = path.join(__dirname, "build_archaeoglobe.js");
+  const good = spawnSync(process.execPath, [tool, "--check"], {
+    env: process.env,
+  });
+  ok("archaeoglobe --check passes on the committed pair", good.status === 0);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-check-"));
+  const missing = spawnSync(
+    process.execPath,
+    [tool, "--check", "--out", path.join(tmp, "none.js")],
+    {
+      env: Object.assign({}, process.env, {
+        BENDANG_BUILD_JSON: path.join(tmp, "none.json"),
+      }),
+    },
+  );
+  ok(
+    "archaeoglobe --check fails when neither file is there",
+    missing.status === 1,
+  );
+  // The other uncovered choice, asked for by environment rather than by flag: the layer records
+  // which one it used, and the JSON has to carry the same answer the script does.
+  const alt = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-alt-"));
+  const altJs = path.join(alt, "data-archaeoglobe.js");
+  const altJson = path.join(alt, "data-archaeoglobe.json");
+  const none = spawnSync(process.execPath, [tool, "--out", altJs], {
+    env: Object.assign({}, process.env, {
+      AG_UNCOVERED: "none",
+      BENDANG_BUILD_JSON: altJson,
+    }),
+  });
+  ok(
+    "archaeoglobe builds the other uncovered choice from the environment",
+    none.status === 0,
+  );
+  ok(
+    "the JSON carries the uncovered choice the script was built with",
+    JSON.parse(fs.readFileSync(altJson, "utf8")).uncovered === "none",
+  );
+  ok(
+    "archaeoglobe --check says which file is missing",
+    String(missing.stderr).includes("no file at") &&
+      String(missing.stderr).includes("no JSON at"),
+  );
+}
+
 // The walkthrough's two run cells: a played run with a struggle card and with none, a run that
 // ended and one that stopped early, and a realm the entry table does not name.
 const walk = loaded.find(([t]) => t === "build_walkthrough")[1];

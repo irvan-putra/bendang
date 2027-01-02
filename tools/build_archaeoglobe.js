@@ -383,12 +383,20 @@ const outArg = (() => {
   return i > 0 ? process.argv[i + 1] : OUT;
 })();
 
-// The JSON is written beside the page's own file and nowhere else: a run pointed elsewhere with
-// --out writes only that file, so a test building into a temporary tree never touches the
-// committed JSON, and the pair that ships is the pair that is checked.
-const jsonArg = outArg === OUT ? JSON_OUT : null;
+/**
+ * The JSON is written beside the page's own file and nowhere else: a run pointed elsewhere with
+ * --out writes only that file, so a test building into a temporary tree never touches the committed
+ * JSON, and the pair that ships is the pair that is checked. BENDANG_BUILD_JSON names another path
+ * for the same reason the yield table's build takes one: a test can write both files into a
+ * temporary tree.
+ */
+function jsonPath(out, env = process.env) {
+  if (env.BENDANG_BUILD_JSON) return env.BENDANG_BUILD_JSON;
+  return out === OUT ? JSON_OUT : null;
+}
 
 if (require.main === module) {
+  const jsonArg = jsonPath(outArg);
   const l = layer();
   const wantJson = jsonOf(l.data);
   if (process.argv.includes("--check")) {
@@ -431,6 +439,7 @@ if (require.main === module) {
 module.exports = {
   jsonOf,
   render,
+  jsonPath,
   layer,
   readSource,
   multipliers,

@@ -184,8 +184,13 @@ function render(d) {
   );
 }
 
-/** Where the JSON goes: beside the page's own file, and nowhere else. */
-function jsonPath(out) {
+/**
+ * Where the JSON goes: beside the page's own file, and nowhere else. BENDANG_BUILD_JSON names
+ * another path, which is how a test writes both files into a temporary tree without touching the
+ * one that ships.
+ */
+function jsonPath(out, env = process.env) {
+  if (env.BENDANG_BUILD_JSON) return env.BENDANG_BUILD_JSON;
   return out === path.join(__dirname, "..", "site", "data-yieldprov.js")
     ? path.join(__dirname, "..", "site", "data-yieldprov.json")
     : null;
