@@ -1596,6 +1596,74 @@ ok(
     fs.readFileSync(hexShipped, "utf8") === hexBefore,
 );
 
+// The map's JSON source (#86): only the numbers move, the helpers stay code in the generator.
+const mapBuild = require("./build_map.js");
+ok(
+  "the map renderer splices the frame and the projection tables into the code",
+  mapBuild
+    .render({
+      wlon: [1, 2, 3, 4],
+      robinson: { x: [1, 0.5], y: [0, 1] },
+    })
+    .includes("const WLON = [1,2,3,4];") &&
+    mapBuild
+      .render({ wlon: [1, 2, 3, 4], robinson: { x: [1], y: [0] } })
+      .includes("function worldProj(x, y)"),
+);
+ok(
+  "an error with no message of its own still reads as a line, in the map build",
+  mapBuild.message(new Error("it broke")) === "it broke" &&
+    mapBuild.message("the clock stopped") === "the clock stopped",
+);
+const mapDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-map-"));
+const mapSrc = path.join(mapDir, "data-map.json");
+fs.writeFileSync(
+  mapSrc,
+  JSON.stringify({ wlon: [1, 2, 3, 4], robinson: { x: [1, 0.5], y: [0, 1] } }),
+);
+const mapOut = path.join(mapDir, "data-map.js");
+const mapRan = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_map.js"), "--source", mapSrc, "--out", mapOut],
+  { encoding: "utf8" },
+);
+ok(
+  "the map build writes the script where it is told",
+  mapRan.status === 0 &&
+    mapRan.stdout.includes("4 frame numbers") &&
+    fs.readFileSync(mapOut, "utf8").includes("const WLON = [1, 2, 3, 4];"),
+);
+const mapBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_map.js"),
+    "--source",
+    path.join(mapDir, "gone.json"),
+    "--out",
+    mapOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a map source that cannot be read is named, not thrown",
+  mapBad.status === 1 && mapBad.stderr.includes("map:"),
+);
+const mapShipped = path.join(__dirname, "..", "site", "data-map.js");
+const mapBefore = fs.readFileSync(mapShipped, "utf8");
+const mapPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_map.js")],
+  {
+    encoding: "utf8",
+  },
+);
+ok(
+  "a map run with no arguments rebuilds the shipped frame byte for byte",
+  mapPlain.status === 0 &&
+    mapPlain.stdout.includes("4 frame numbers") &&
+    fs.readFileSync(mapShipped, "utf8") === mapBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

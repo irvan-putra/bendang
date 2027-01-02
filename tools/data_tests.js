@@ -862,6 +862,32 @@ t("hexes: the JSON source and the script carry the same grid", () => {
   assert.ok(doc.length > 0, "no hexes recorded");
 });
 
+t("map: the JSON source and the script carry the same numbers", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-map.json"), "utf8"),
+  );
+  const src = fs.readFileSync(path.join(root, "site", "data-map.js"), "utf8");
+  const layer = new vm.Script(src + "\n({ WLON, ROB_X, ROB_Y })", {
+    filename: "data-map.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer.WLON),
+    JSON.stringify(doc.wlon),
+    "the frame numbers",
+  );
+  assert.strictEqual(
+    JSON.stringify(layer.ROB_X),
+    JSON.stringify(doc.robinson.x),
+    "the Robinson x table",
+  );
+  assert.strictEqual(
+    JSON.stringify(layer.ROB_Y),
+    JSON.stringify(doc.robinson.y),
+    "the Robinson y table",
+  );
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
