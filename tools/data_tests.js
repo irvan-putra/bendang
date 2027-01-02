@@ -910,6 +910,32 @@ t("rail: the JSON source and the script carry the same segments", () => {
   assert.ok(doc.rail.length > 0 && doc.road.length > 0, "both tables recorded");
 });
 
+t("terrain: the JSON source and the script carry the same classes", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-terrain.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-terrain.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\nTERRAIN", {
+    filename: "data-terrain.js",
+  }).runInNewContext({});
+  assert.strictEqual(layer, doc.perHex, "the same string");
+  assert.match(doc.perHex, /^[a-n]+$/, "one letter per hex");
+  assert.match(doc.encoding, /TCLASS/, "the source names the encoding");
+  // One class per hex, checked against the grid rather than a number typed in here.
+  const hexSrc = fs.readFileSync(
+    path.join(root, "site", "data-hexes.js"),
+    "utf8",
+  );
+  const hexes = new vm.Script(hexSrc + "\nHEXES", {
+    filename: "data-hexes.js",
+  }).runInNewContext({});
+  assert.strictEqual(doc.perHex.length, hexes.length, "one class per hex");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(

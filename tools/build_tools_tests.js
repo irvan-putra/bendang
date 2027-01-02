@@ -1739,6 +1739,67 @@ ok(
     fs.readFileSync(railShipped, "utf8") === railBefore,
 );
 
+// The terrain table's JSON source (#86): one character per hex, wrapped at 72 to the line.
+const terrainBuild = require("./build_terrain.js");
+ok(
+  "the terrain renderer wraps the string at 72 characters and names the encoding",
+  terrainBuild
+    .render({ encoding: "a plus the TCLASS index", perHex: "c".repeat(80) })
+    .includes('"' + "c".repeat(72) + '" +\n  "' + "c".repeat(8) + '";'),
+);
+const terrainDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-terrain-"));
+const terrainSrc = path.join(terrainDir, "data-terrain.json");
+fs.writeFileSync(
+  terrainSrc,
+  JSON.stringify({ encoding: "a plus the TCLASS index", perHex: "cb" }),
+);
+const terrainOut = path.join(terrainDir, "data-terrain.js");
+const terrainRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_terrain.js"),
+    "--source",
+    terrainSrc,
+    "--out",
+    terrainOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the terrain build writes the script where it is told",
+  terrainRan.status === 0 &&
+    terrainRan.stdout.includes("2 hexes") &&
+    fs.readFileSync(terrainOut, "utf8").includes('const TERRAIN = "cb";'),
+);
+const terrainBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_terrain.js"),
+    "--source",
+    path.join(terrainDir, "gone.json"),
+    "--out",
+    terrainOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a terrain source that cannot be read is named, not thrown",
+  terrainBad.status === 1 && terrainBad.stderr.includes("terrain:"),
+);
+const terrainShipped = path.join(__dirname, "..", "site", "data-terrain.js");
+const terrainBefore = fs.readFileSync(terrainShipped, "utf8");
+const terrainPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_terrain.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a terrain run with no arguments rebuilds the shipped table byte for byte",
+  terrainPlain.status === 0 &&
+    terrainPlain.stdout.includes("4505 hexes") &&
+    fs.readFileSync(terrainShipped, "utf8") === terrainBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");
