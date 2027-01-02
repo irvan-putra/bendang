@@ -56,6 +56,10 @@ site/data-borders.json
 # above, written one object on one line so the script and its source are the same bytes.
 site/data-borders-world.json
 
+# The far-holders table's JSON source (bendang #86): the meta the header is rebuilt from and the
+# names and tiles the table carries, one object on one line so the two files stay the same bytes.
+site/data-far-holders.json
+
 # The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
 # the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
 # Both parse the file before they write it and fail loudly when it cannot be read, so its shape is

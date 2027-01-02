@@ -713,6 +713,28 @@ t("borders: the JSON source and the script carry the same table", () => {
   }
 });
 
+t("far holders: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-far-holders.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-far-holders.js"),
+    "utf8",
+  );
+  const at = "var FAR_HOLDERS_PEOPLES = ";
+  const payload = src.slice(src.indexOf(at) + at.length, src.lastIndexOf(";"));
+  assert.strictEqual(
+    payload,
+    JSON.stringify({ names: doc.names, tiles: doc.tiles }),
+    "the script carries the source's table",
+  );
+  assert.ok(doc.names.length > 0, "no holder names recorded");
+  assert.ok(Object.keys(doc.tiles).length > 0, "no tiles recorded");
+  assert.strictEqual(doc.meta.layer, "peoples", "the source names its layer");
+  assert.match(src, /GPL-3\.0/, "the licence line stays on the table");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(

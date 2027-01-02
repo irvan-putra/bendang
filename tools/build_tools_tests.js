@@ -1273,6 +1273,98 @@ const emptyRan = spawnSync(
 );
 ok("a directory with no chunks in it is refused", emptyRan.status !== 0);
 
+// The JSON source (#86): the header is rebuilt from the table's own meta, and the wrap writes the
+// table from it, so the committed file and the JSON beside it cannot drift.
+const farMeta = {
+  layer: "peoples",
+  build: "b0",
+  built: "2026-01-01",
+  objectKey: "under",
+  used: 2,
+  records: 3,
+  hash: "ab",
+  fromYear: -100000,
+};
+ok(
+  "the header names the licence, the build and the hash the table came from",
+  farHolders.headOf(farMeta).includes("GPL-3.0") &&
+    farHolders.headOf(farMeta).includes("build b0") &&
+    farHolders.headOf(farMeta).includes("hash to ab"),
+);
+ok(
+  "the polities header carries its own licence and the year it starts at",
+  farHolders
+    .headOf({
+      ...farMeta,
+      layer: "polities",
+      objectKey: "polities",
+      fromYear: 1990,
+    })
+    .includes("CC BY 4.0") &&
+    farHolders
+      .headOf({
+        ...farMeta,
+        layer: "polities",
+        objectKey: "polities",
+        fromYear: 1990,
+      })
+      .includes(", from 1990 on"),
+);
+const farJson = path.join(farDir, "holders.json");
+fs.writeFileSync(
+  farJson,
+  JSON.stringify({
+    meta: farMeta,
+    names: ["A"],
+    tiles: { 5: [[0, 700, 800]] },
+  }),
+);
+const farWrapped = farHolders.wrap(farJson, path.join(farDir, "wrapped.js"));
+ok(
+  "the wrap writes the table from its JSON source",
+  farWrapped.stats.tiles === 1 &&
+    farWrapped.stats.names === 1 &&
+    fs
+      .readFileSync(path.join(farDir, "wrapped.js"), "utf8")
+      .includes(
+        'var FAR_HOLDERS_PEOPLES = {"names":["A"],"tiles":{"5":[[0,700,800]]}};',
+      ),
+);
+const farWrapRun = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_far_holders.js"),
+    "--from-json",
+    farJson,
+    "--out",
+    path.join(farDir, "wrapped2.js"),
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the tool wraps a JSON source when asked, and says where it wrote",
+  farWrapRun.status === 0 &&
+    farWrapRun.stderr.includes("wrapped") &&
+    fs
+      .readFileSync(path.join(farDir, "wrapped2.js"), "utf8")
+      .includes("FAR_HOLDERS_PEOPLES"),
+);
+const badLayerJson = path.join(farDir, "bad.json");
+fs.writeFileSync(
+  badLayerJson,
+  JSON.stringify({
+    meta: { ...farMeta, layer: "peaks" },
+    names: [],
+    tiles: {},
+  }),
+);
+const badWrap = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_far_holders.js"), "--from-json", badLayerJson],
+  { encoding: "utf8" },
+);
+ok("a JSON source naming an unknown layer is refused", badWrap.status !== 0);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

@@ -28,6 +28,10 @@ function arg(name, dflt) {
 // The chunk's own names for the two layers: the peoples layer is written under "under".
 const OBJECT_KEY = { peoples: "under", polities: "polities" };
 
+// The source release both tables are derived from: the atlas build and the day it was published.
+const SOURCE_BUILD = "6f85772c75c5";
+const SOURCE_BUILT = "2026-12-08";
+
 const LAYER_OUT = {
   peoples: "site/data-far-holders.js",
   polities: "site/data-far-polities.js",
@@ -126,6 +130,80 @@ function inPolygon(x, y, rings, boxes) {
   for (let i = 1; i < rings.length; i++)
     if (inBox(boxes[i], x, y) && inRing(x, y, rings[i])) return false;
   return true;
+}
+
+/**
+ * The comment block a table carries: what it is made of, under which licence, and what shape it has.
+ * Every value it names comes from the table's own meta, so a wrap of the JSON source (#86) writes the
+ * same header as the build that made the JSON.
+ * @param {{layer: string, build: string, built: string, objectKey: string, used: number,
+ *   records: number, hash: string, fromYear: number}} m the table's meta
+ */
+function headOf(m) {
+  const licence =
+    m.layer === "peoples"
+      ? "// Licence: GPL-3.0, as the source publishes the peoples layer; this derived table is\n" +
+        "// distributed under the same licence."
+      : "// Licence: CC BY 4.0, as the source publishes the polities layer; this derived table is\n" +
+        "// distributed under the same licence, credited to historitory.com.";
+  return (
+    "// #7 Far settlements: who holds a far tile, from historitory.com's " +
+    m.layer +
+    " layer.\n" +
+    "// Derived, not invented: a tile is held where the layer records a named holder on it, and the\n" +
+    "// years are the years the layer records that holder there. Nothing else holds a tile.\n" +
+    "// Source: historitory.com atlas v3, build " +
+    m.build +
+    ", built " +
+    m.built +
+    ", the dated " +
+    m.layer +
+    " layer\n" +
+    "// (objects." +
+    m.objectKey +
+    ") of the " +
+    m.used +
+    " chunk files that carry it" +
+    (m.fromYear > -100000 ? ", from " + m.fromYear + " on" : "") +
+    ", " +
+    m.records +
+    "\n// holder records in all. The chunks as downloaded hash to " +
+    m.hash +
+    "\n// (sha256 over the sorted file names and their bytes).\n" +
+    licence +
+    "\n" +
+    "// Rebuild it with tools/build_far_holders.js.\n" +
+    "// Shape: names[i] is a holder's name as the layer writes it; tiles[tile] is a flat list of\n" +
+    "// [name index, from year, to year, ...], one pair per run of years the layer records that holder\n" +
+    "// on that tile. Only tiles the layer covers appear.\n"
+  );
+}
+
+/**
+ * Write the table from its JSON source: the meta names the header, names and tiles are the table.
+ * The payload is serialized from the parsed source, so a wrap of a wrap is the same file.
+ * @param {string} source the JSON source's path
+ * @param {string} out where the table goes
+ */
+function wrap(source, out) {
+  const doc = JSON.parse(fs.readFileSync(source, "utf8"));
+  const m = doc.meta;
+  const body =
+    "var FAR_HOLDERS_" +
+    m.layer.toUpperCase() +
+    " = " +
+    JSON.stringify({ names: doc.names, tiles: doc.tiles }) +
+    ";\n";
+  fs.writeFileSync(out, headOf(m) + body);
+  return {
+    stats: {
+      tiles: Object.keys(doc.tiles).length,
+      names: doc.names.length,
+      used: m.used,
+      records: m.records,
+    },
+    body,
+  };
 }
 
 /**
@@ -239,38 +317,16 @@ function buildHolders(opts) {
     return merged;
   }
 
-  const licence =
-    layer === "peoples"
-      ? "// Licence: GPL-3.0, as the source publishes the peoples layer; this derived table is\n" +
-        "// distributed under the same licence."
-      : "// Licence: CC BY 4.0, as the source publishes the polities layer; this derived table is\n" +
-        "// distributed under the same licence, credited to historitory.com.";
-  const head =
-    "// #7 Far settlements: who holds a far tile, from historitory.com's " +
-    layer +
-    " layer.\n" +
-    "// Derived, not invented: a tile is held where the layer records a named holder on it, and the\n" +
-    "// years are the years the layer records that holder there. Nothing else holds a tile.\n" +
-    "// Source: historitory.com atlas v3, build 6f85772c75c5, built 2026-12-08, the dated " +
-    layer +
-    " layer\n" +
-    "// (objects." +
-    OBJECT_KEY[layer] +
-    ") of the " +
-    used +
-    " chunk files that carry it" +
-    (fromYear > -100000 ? ", from " + fromYear + " on" : "") +
-    ", " +
-    records +
-    "\n// holder records in all. The chunks as downloaded hash to " +
-    hash.digest("hex") +
-    "\n// (sha256 over the sorted file names and their bytes).\n" +
-    licence +
-    "\n" +
-    "// Rebuild it with tools/build_far_holders.js.\n" +
-    "// Shape: names[i] is a holder's name as the layer writes it; tiles[tile] is a flat list of\n" +
-    "// [name index, from year, to year, ...], one pair per run of years the layer records that holder\n" +
-    "// on that tile. Only tiles the layer covers appear.\n";
+  const head = headOf({
+    layer,
+    build: SOURCE_BUILD,
+    built: SOURCE_BUILT,
+    objectKey: OBJECT_KEY[layer],
+    used,
+    records,
+    hash: hash.digest("hex"),
+    fromYear,
+  });
   const body =
     "var FAR_HOLDERS_" +
     layer.toUpperCase() +
@@ -291,13 +347,37 @@ function buildHolders(opts) {
 }
 
 if (require.main === module) {
+  // A wrap needs no chunk directory: the JSON source carries everything the table says.
+  const fromJson = arg("from-json", null);
+  if (fromJson) {
+    const doc = JSON.parse(fs.readFileSync(fromJson, "utf8"));
+    const layer = doc.meta.layer;
+    if (layer !== "peoples" && layer !== "polities")
+      throw new Error("--layer is peoples or polities");
+    const out = outPath(layer, arg("out", null));
+    const r = wrap(fromJson, out);
+    process.stderr.write(
+      layer +
+        ": wrapped " +
+        fromJson +
+        " -> " +
+        out +
+        ", tiles " +
+        r.stats.tiles +
+        ", names " +
+        r.stats.names +
+        "\n",
+    );
+    return;
+  }
   const dir = arg(
     "dir",
     process.argv.slice(2).find((a) => !a.startsWith("--") && fs.existsSync(a)),
   );
   if (!dir)
     throw new Error(
-      "usage: build_far_holders.js --layer peoples|polities <chunk dir> [--out FILE] [--write] [--from-year N]",
+      "usage: build_far_holders.js --layer peoples|polities <chunk dir> [--out FILE] [--write] [--from-year N]\n" +
+        "       build_far_holders.js --from-json site/data-far-holders.json [--out FILE]",
     );
   const layer = arg("layer", "peoples");
   if (layer !== "peoples" && layer !== "polities")
@@ -326,6 +406,8 @@ if (require.main === module) {
 
 module.exports = {
   buildHolders,
+  headOf,
+  wrap,
   board,
   outPath,
   ringPoints,
