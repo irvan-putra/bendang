@@ -1871,6 +1871,154 @@ ok(
     fs.readFileSync(regencyShipped, "utf8") === regencyBefore,
 );
 
+// The war entry table's JSON source (#86): the dates are dateT calls and the citations keep the
+// parts the script wraps them in.
+const warBuild = require("./build_war_entry.js");
+ok(
+  "the war renderer writes the date as a dateT call and the citation in its parts",
+  warBuild
+    .render({
+      fight: ["armed"],
+      entries: [
+        {
+          realmId: "perlak",
+          date: [1945, 8, 17],
+          kind: "armed",
+          src: ["a ", "b"],
+        },
+      ],
+    })
+    .includes("y: dateT(1945, 8, 17)") &&
+    warBuild
+      .render({
+        fight: [],
+        entries: [
+          { realmId: "x", date: [1, 2, 3], kind: "armed", src: ["a ", "b"] },
+        ],
+      })
+      .includes('src: "a " + "b"'),
+);
+const warDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-war-"));
+const warSrc = path.join(warDir, "data-war-entry.json");
+fs.writeFileSync(
+  warSrc,
+  JSON.stringify({
+    fight: ["armed"],
+    entries: [
+      { realmId: "perlak", date: [1945, 8, 17], kind: "armed", src: ["a"] },
+    ],
+  }),
+);
+const warOut = path.join(warDir, "data-war-entry.js");
+const warRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_war_entry.js"),
+    "--source",
+    warSrc,
+    "--out",
+    warOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the war build writes the script where it is told",
+  warRan.status === 0 &&
+    warRan.stdout.includes("1 realms") &&
+    fs.readFileSync(warOut, "utf8").includes("y: dateT(1945, 8, 17)"),
+);
+const warBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_war_entry.js"),
+    "--source",
+    path.join(warDir, "gone.json"),
+    "--out",
+    warOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a war entry source that cannot be read is named, not thrown",
+  warBad.status === 1 && warBad.stderr.includes("war entry:"),
+);
+const warShipped = path.join(__dirname, "..", "site", "data-war-entry.js");
+const warBefore = fs.readFileSync(warShipped, "utf8");
+const warPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_war_entry.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a war entry run with no arguments rebuilds the shipped table byte for byte",
+  warPlain.status === 0 &&
+    warPlain.stdout.includes("9 realms") &&
+    fs.readFileSync(warShipped, "utf8") === warBefore,
+);
+
+// The status notes' JSON source (#86): a short table the panel shows, newest first.
+const notesBuild = require("./build_status_notes.js");
+ok(
+  "the status notes renderer writes the entries as data",
+  notesBuild
+    .render([{ date: "2026-12-27", text: "a change" }])
+    .includes(
+      'const STATUS_NOTES = [{"date":"2026-12-27","text":"a change"}];',
+    ),
+);
+const notesDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-notes-"));
+const notesSrc = path.join(notesDir, "data-status-notes.json");
+fs.writeFileSync(
+  notesSrc,
+  JSON.stringify([{ date: "2026-12-27", text: "a change" }]),
+);
+const notesOut = path.join(notesDir, "data-status-notes.js");
+const notesRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_status_notes.js"),
+    "--source",
+    notesSrc,
+    "--out",
+    notesOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the status notes build writes the script where it is told",
+  notesRan.status === 0 &&
+    notesRan.stdout.includes("1 notes") &&
+    fs.readFileSync(notesOut, "utf8").includes('"a change"'),
+);
+const notesBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_status_notes.js"),
+    "--source",
+    path.join(notesDir, "gone.json"),
+    "--out",
+    notesOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a status notes source that cannot be read is named, not thrown",
+  notesBad.status === 1 && notesBad.stderr.includes("status notes:"),
+);
+const notesShipped = path.join(__dirname, "..", "site", "data-status-notes.js");
+const notesBefore = fs.readFileSync(notesShipped, "utf8");
+const notesPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_status_notes.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a status notes run with no arguments rebuilds the shipped file byte for byte",
+  notesPlain.status === 0 &&
+    notesPlain.stdout.includes("6 notes") &&
+    fs.readFileSync(notesShipped, "utf8") === notesBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

@@ -1,0 +1,72 @@
+{
+  "note": "src is carried in the parts the script wraps the citation in; join them for the source",
+  "fight": ["armed", "capital", "split"],
+  "entries": [
+    {
+      "realmId": "perlak",
+      "date": [1945, 8, 17],
+      "kind": "armed",
+      "src": [
+        "Direktorat Sejarah, Sejarah revolusi kemerdekaan Daerah Istimewa ",
+        "Aceh (1983)"
+      ]
+    },
+    {
+      "realmId": "pajajaran",
+      "date": [1945, 8, 17],
+      "kind": "armed",
+      "src": [
+        "Journal of Southeast Asian Studies, Why did Kartosuwiryo start ",
+        "shooting? (1945-49)"
+      ]
+    },
+    {
+      "realmId": "ternate-tidore",
+      "date": [1945, 8, 17],
+      "kind": "split",
+      "src": ["UGM thesis, Kesultanan Ternate pada masa revolusi 1945-1950"]
+    },
+    {
+      "realmId": "medang",
+      "date": [1946, 1, 4],
+      "kind": "capital",
+      "src": [
+        "ANRI, Arsip Yogyakarta sebagai Ibu Kota Republik Indonesia ",
+        "1946-1949"
+      ]
+    },
+    {
+      "realmId": "bali",
+      "date": [1946, 11, 20],
+      "kind": "armed",
+      "src": ["Battle of Margarana"]
+    },
+    {
+      "realmId": "gowa",
+      "date": [1946, 12, 10],
+      "kind": "armed",
+      "src": ["South Sulawesi campaign of 1946-1947"]
+    },
+    {
+      "realmId": "srivijaya",
+      "date": [1947, 1, 1],
+      "kind": "armed",
+      "src": ["Tirto, Pertempuran 5 Hari 5 Malam di Palembang"]
+    },
+    {
+      "realmId": "kutai",
+      "date": [1950, 4, 10],
+      "kind": "federal",
+      "src": [
+        "Kaltim Kece, Kaltim jadi daerah pertama di luar Jawa-Sumatra yang ",
+        "bergabung NKRI"
+      ]
+    },
+    {
+      "realmId": "raja-ampat",
+      "date": [1962, 8, 15],
+      "kind": "transfer",
+      "src": ["Dutch New Guinea (1949-1962); the handover itself is 1 May 1963"]
+    }
+  ]
+}

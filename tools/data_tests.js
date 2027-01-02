@@ -962,6 +962,71 @@ t("regency: the JSON source and the script carry the same rows", () => {
   assert.ok(doc.rows.length > 0, "no regencies recorded");
 });
 
+t("war entry: the JSON source and the script carry the same rows", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-war-entry.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-war-entry.js"),
+    "utf8",
+  );
+  // The script writes each date as dateT(y, m, d), so the stub records the three numbers in the
+  // order the rows are built; that is what the source carries.
+  const dates = [];
+  const layer = new vm.Script(src + "\n({ WAR_ENTRY_FIGHT, WAR_ENTRY })", {
+    filename: "data-war-entry.js",
+  }).runInNewContext({
+    dateT: (y, m, d) => {
+      dates.push([y, m, d]);
+      return y;
+    },
+    SOVEREIGNTY: 0,
+  });
+  assert.strictEqual(
+    JSON.stringify(layer.WAR_ENTRY_FIGHT),
+    JSON.stringify(doc.fight),
+    "the kinds that show a fight",
+  );
+  const rows = layer.WAR_ENTRY.map((r, i) => ({
+    realmId: r.realmId,
+    date: dates[i],
+    kind: r.kind,
+    src: [r.src],
+  }));
+  const wanted = doc.entries.map((e) => ({
+    realmId: e.realmId,
+    date: e.date,
+    kind: e.kind,
+    src: [e.src.join("")],
+  }));
+  assert.strictEqual(
+    JSON.stringify(rows),
+    JSON.stringify(wanted),
+    "the same rows",
+  );
+});
+
+t("status notes: the JSON source and the script carry the same entries", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-status-notes.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-status-notes.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\nSTATUS_NOTES", {
+    filename: "data-status-notes.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer),
+    JSON.stringify(doc),
+    "the same notes",
+  );
+  assert.ok(doc.length > 0, "no notes recorded");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
