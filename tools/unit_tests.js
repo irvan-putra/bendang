@@ -3692,6 +3692,45 @@ const runBuilder = (rows) => {
   fs.unlinkSync(f);
   return r;
 };
+// The builder's own halves (bendang #86): the CSV reader, the data object the JSON is written from,
+// the renderer, and the --json-out run that writes the source beside the script it prints.
+t("world tile yields: the builder hands out the same table it prints", () => {
+  const m = require("./build_world_yields.js");
+  const text =
+    "tile,x,y,z," + COLS.join(",") + "\n" + csvRow(0, { water: 100 });
+  assert.deepStrictEqual(m.readRows(text).length, 1, "the header is dropped");
+  const d = m.data(text);
+  assert.strictEqual(d.n0, 4505, "the first world tile");
+  assert.strictEqual(d.wyield.length, 3, "three characters per tile");
+  assert.strictEqual(d.wsurf.length, 1, "one surface character per tile");
+  assert.ok(
+    m.render(d).includes('WYIELD = "' + d.wyield + '"'),
+    "the renderer carries the yields",
+  );
+  assert.deepStrictEqual(
+    JSON.parse(m.jsonOf(d)),
+    d,
+    "the JSON is the data object",
+  );
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-wy-"));
+  const f = path.join(dir, "rows.csv");
+  fs.writeFileSync(f, text);
+  const out = path.join(dir, "table.json");
+  const r = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_yields.js"), f, "--json-out", out],
+    {
+      encoding: "utf8",
+    },
+  );
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.deepStrictEqual(
+    JSON.parse(fs.readFileSync(out, "utf8")),
+    d,
+    "the written JSON is the data",
+  );
+});
+
 const firstK = (test) => {
   for (let k = 0; k < WE_SRC.length / 2; k++) if (test(elevAt(k))) return k;
   return -1;

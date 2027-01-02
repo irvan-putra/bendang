@@ -674,4 +674,25 @@ t("hexreg: the JSON source and the script carry the same table", () => {
   );
 });
 
+// The world tile yield table is one table in two shapes (bendang #86): site/data-world-yields.json
+// is the source another tool reads, and site/data-world-yields.js is what the page loads. This
+// compares the parsed structures, so a hand edit to either one fails here rather than at a page.
+t("world yields: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-world-yields.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-world-yields.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\n({ WYIELD_N0, WYIELD, WSURF })", {
+    filename: "data-world-yields.js",
+  }).runInNewContext({});
+  assert.strictEqual(layer.WYIELD_N0, doc.n0, "the first world tile");
+  assert.strictEqual(layer.WYIELD, doc.wyield, "three characters per tile");
+  assert.strictEqual(layer.WSURF, doc.wsurf, "one surface character per tile");
+  assert.strictEqual(doc.wyield.length % 3, 0, "three characters per tile");
+});
+
 process.exit(code());

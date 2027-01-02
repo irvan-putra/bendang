@@ -27,55 +27,77 @@ const TY = vm.runInNewContext(
 const el = readElevSource(
   path.join(__dirname, "..", "site", "horizon-world-elev.js"),
 );
-const rows = fs
-  .readFileSync(process.argv[2], "utf8")
-  .trim()
-  .split("\n")
-  .slice(1)
-  .map((l) => l.split(","));
 const N0 = 4505;
-let s = "",
-  s2 = "";
-rows.forEach((r, k) => {
-  if (+r[0] !== N0 + k) throw new Error("tile order broken at " + k);
-  const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] = r
-    .slice(4, 15)
-    .map(Number);
-  const e = parseInt(el.substr(k * 2, 2), 36) * 20,
-    land = tree + shrub + grass + crop + built + bare + wet + mang + moss;
-  let y = null;
-  if (land > 0) {
-    if (e >= 1500) y = TY[0].slice();
-    else if (e >= 600) y = TY[1].slice();
-    else {
-      y = [0, 0, 0];
-      for (const [c, x] of [
-        [2, tree],
-        [3, shrub],
-        [4, grass + moss],
-        [5, crop],
-        [6, built],
-        [7, bare],
-        [8, wet],
-        [9, mang],
-      ])
-        for (let j = 0; j < 3; j++) y[j] += (TY[c][j] * x) / land;
+
+/** The CSV as rows, header dropped. */
+function readRows(text) {
+  return text
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((l) => l.split(","));
+}
+
+/** The table as data (bendang #86): the base tile, the three-character yield per tile and the
+ * one-character surface per tile. Another tool reads this rather than running the page. */
+function data(text) {
+  return { n0: N0, ...codes(readRows(text)) };
+}
+
+function codes(rows) {
+  let s = "",
+    s2 = "";
+  rows.forEach((r, k) => {
+    if (+r[0] !== N0 + k) throw new Error("tile order broken at " + k);
+    const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] =
+      r.slice(4, 15).map(Number);
+    const e = parseInt(el.substr(k * 2, 2), 36) * 20,
+      land = tree + shrub + grass + crop + built + bare + wet + mang + moss;
+    let y = null;
+    if (land > 0) {
+      if (e >= 1500) y = TY[0].slice();
+      else if (e >= 600) y = TY[1].slice();
+      else {
+        y = [0, 0, 0];
+        for (const [c, x] of [
+          [2, tree],
+          [3, shrub],
+          [4, grass + moss],
+          [5, crop],
+          [6, built],
+          [7, bare],
+          [8, wet],
+          [9, mang],
+        ])
+          for (let j = 0; j < 3; j++) y[j] += (TY[c][j] * x) / land;
+      }
     }
-  }
-  // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield
-  // is 1 plus that.
-  // "-" = closed (no land)
-  s += y
-    ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("")
-    : "---";
-  // What the tile's surface is, one character per tile: land where any land class covers part of
-  // it, otherwise ice where the ice share outweighs the water, otherwise water. The shares were
-  // already read for the yields and the ice and water ones were dropped; kept, so a rule can ask
-  // what a tile is instead of guessing it from the yield.
-  s2 += land > 0 ? "l" : ice > water ? "i" : "w";
-});
-console.log(
-  "// World tile settlement yields, built by tools/build_world_yields.js. " +
+    // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield
+    // is 1 plus that.
+    // "-" = closed (no land)
+    s += y
+      ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("")
+      : "---";
+    // What the tile's surface is, one character per tile: land where any land class covers part of
+    // it, otherwise ice where the ice share outweighs the water, otherwise water. The shares were
+    // already read for the yields and the ice and water ones were dropped; kept, so a rule can ask
+    // what a tile is instead of guessing it from the yield.
+    s2 += land > 0 ? "l" : ice > water ? "i" : "w";
+  });
+  return { wyield: s, wsurf: s2 };
+}
+
+/** The JSON source, exactly as the build writes it. */
+function jsonOf(d) {
+  return JSON.stringify(d, null, 2) + "\n";
+}
+
+/** The script the page loads, rendered from the data object alone. */
+function render(d) {
+  const s = d.wyield,
+    s2 = d.wsurf;
+  return (
+    "// World tile settlement yields, built by tools/build_world_yields.js. " +
     "Read through world-rules.js: a\n" +
     "// settlement outside Indonesia earns its tile's yield, and a tile with " +
     "no land earns the floor of\n// the land tiles' ranges. Tile index 4,505 and up, 3 characters " +
@@ -95,5 +117,19 @@ console.log(
     s +
     '",\n  WSURF = "' +
     s2 +
-    '";',
-);
+    '";'
+  );
+}
+
+module.exports = { data, jsonOf, render, readRows };
+
+if (require.main === module) {
+  // The script goes to stdout, which is how it has always been run
+  // (`node tools/build_world_yields.js docs/world_tile_shares.csv > site/data-world-yields.js`).
+  // --json-out writes the JSON source beside it, in the same run, from the same data object.
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--json-out");
+  const d = data(fs.readFileSync(args[0], "utf8"));
+  if (at > 0) fs.writeFileSync(args[at + 1], jsonOf(d));
+  process.stdout.write(render(d));
+}
