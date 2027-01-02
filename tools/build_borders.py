@@ -147,9 +147,7 @@ def header(data, global_name):
         + str(data["to"])
         + ".\n"
         "// Stored as change windows, not one map per year. Do not edit by hand.\n"
-        "globalThis."
-        + global_name
-        + " = "
+        "globalThis." + global_name + " = "
     )
 
 
@@ -210,7 +208,9 @@ def main():
     if args.from_json:
         return wrap(args.from_json, out, args.global_name)
     if not args.source:
-        ap.error("give the Cliopatria archive, or --from-json for the layer's JSON source")
+        ap.error(
+            "give the Cliopatria archive, or --from-json for the layer's JSON source"
+        )
 
     src = Path(args.source)
     file_hash = sha256_of(src)

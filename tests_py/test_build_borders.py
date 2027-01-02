@@ -10,7 +10,6 @@ import zipfile
 from pathlib import Path
 
 import pytest
-
 from conftest import load_tool, run_script
 
 bb = load_tool("build_borders.py")
@@ -179,7 +178,9 @@ def test_the_json_source_wraps_back_into_the_layer(tmp_path):
         "from": 400,
         "to": 2024,
         "windows": [[400, 699], [700, 2024]],
-        "polities": [["Inside", 400, 700, [[[100.0, 0.0], [105.0, 5.0], [100.0, 0.0]]]]],
+        "polities": [
+            ["Inside", 400, 700, [[[100.0, 0.0], [105.0, 5.0], [100.0, 0.0]]]]
+        ],
     }
     src = tmp_path / "data-borders.json"
     payload_text = json.dumps(payload, separators=(",", ":"))
