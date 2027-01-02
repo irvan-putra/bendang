@@ -628,14 +628,21 @@ t("yieldprov: the JSON source and the script carry the same table", () => {
   const doc = JSON.parse(
     fs.readFileSync(path.join(root, "site", "data-yieldprov.json"), "utf8"),
   );
-  const src = fs.readFileSync(path.join(root, "site", "data-yieldprov.js"), "utf8");
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-yieldprov.js"),
+    "utf8",
+  );
   const layer = new vm.Script(src + "\n({ YP_MEAN, HEXYP })", {
     filename: "data-yieldprov.js",
   }).runInNewContext({});
   const plain = (v) => JSON.parse(JSON.stringify(v));
   assert.deepStrictEqual(plain(layer.YP_MEAN), doc.mean, "the mean scores");
   assert.strictEqual(layer.HEXYP, doc.hexyp, "the three-digit code per hex");
-  assert.strictEqual(doc.hexyp.length, run("HEXES.length") * 3, "three digits per hex");
+  assert.strictEqual(
+    doc.hexyp.length,
+    run("HEXES.length") * 3,
+    "three digits per hex",
+  );
 });
 
 process.exit(code());
