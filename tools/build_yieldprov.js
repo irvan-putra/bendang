@@ -148,25 +148,54 @@ console.error(
 function outPath(out) {
   return out || path.join(__dirname, "..", "site", "data-yieldprov.js");
 }
-module.exports = { outPath };
-if (require.main === module)
-  fs.writeFileSync(
-    outPath(process.env.BENDANG_BUILD_OUT),
+// The table as data, so a tool, a test or another data file can read it without running the page
+// (bendang #86): the three-digit code per hex and the mean scores. The JSON is written beside the
+// script and tools/data_tests.js holds the pair together by comparing the parsed structures.
+function data() {
+  return { mean, hexyp: s };
+}
+
+/** The JSON source, exactly as the build writes it. */
+function jsonOf(d) {
+  return JSON.stringify(d, null, 2) + "\n";
+}
+
+/** The script the page loads, rendered from the data object alone. */
+function render(d) {
+  const { mean, hexyp } = d;
+  return (
     "// bendang rules core: province yield scores per hex, built " +
-      "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
-      " science).\n" +
-      "// Design settings of 6 Dec 2026, labeled on Details. Data: " +
-      "Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing " +
-      "jobs 2024,\n" +
-      "// top 10 provinces only, others get their median; colleges " +
-      "2024). A hex in no province: score 0.5 (neutral).\n" +
-      "const YP_MEAN = " +
-      JSON.stringify(mean) +
-      ';\nconst HEXYP = "' +
-      s +
-      '";\n' +
-      "function hexYP(h) { const o = h * 3; if (h == null || h < 0 " +
-      "|| o + 3 > HEXYP.length) return null;\n" +
-      '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null ' +
-      ": [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n",
+    "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
+    " science).\n" +
+    "// Design settings of 6 Dec 2026, labeled on Details. Data: " +
+    "Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing " +
+    "jobs 2024,\n" +
+    "// top 10 provinces only, others get their median; colleges " +
+    "2024). A hex in no province: score 0.5 (neutral).\n" +
+    "const YP_MEAN = " +
+    JSON.stringify(mean) +
+    ';\nconst HEXYP = "' +
+    hexyp +
+    '";\n' +
+    "function hexYP(h) { const o = h * 3; if (h == null || h < 0 " +
+    "|| o + 3 > HEXYP.length) return null;\n" +
+    '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null ' +
+    ": [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n"
   );
+}
+
+/** Where the JSON goes: beside the page's own file, and nowhere else. */
+function jsonPath(out) {
+  return out === path.join(__dirname, "..", "site", "data-yieldprov.js")
+    ? path.join(__dirname, "..", "site", "data-yieldprov.json")
+    : null;
+}
+
+module.exports = { outPath, jsonPath, data, jsonOf, render };
+if (require.main === module) {
+  const out = outPath(process.env.BENDANG_BUILD_OUT);
+  const d = data();
+  fs.writeFileSync(out, render(d));
+  const json = jsonPath(out);
+  if (json) fs.writeFileSync(json, jsonOf(d));
+}

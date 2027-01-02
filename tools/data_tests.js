@@ -620,4 +620,22 @@ t("archaeoglobe: the JSON source and the script carry the same table", () => {
   );
 });
 
+// The province yield table is one table in two shapes (bendang #86): site/data-yieldprov.json is the
+// source another tool reads, and site/data-yieldprov.js is what the page loads. This compares the
+// parsed structures, so a hand edit to either one fails here rather than at a page.
+t("yieldprov: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-yieldprov.json"), "utf8"),
+  );
+  const src = fs.readFileSync(path.join(root, "site", "data-yieldprov.js"), "utf8");
+  const layer = new vm.Script(src + "\n({ YP_MEAN, HEXYP })", {
+    filename: "data-yieldprov.js",
+  }).runInNewContext({});
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepStrictEqual(plain(layer.YP_MEAN), doc.mean, "the mean scores");
+  assert.strictEqual(layer.HEXYP, doc.hexyp, "the three-digit code per hex");
+  assert.strictEqual(doc.hexyp.length, run("HEXES.length") * 3, "three digits per hex");
+});
+
 process.exit(code());
