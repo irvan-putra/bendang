@@ -64,6 +64,10 @@ site/data-far-holders.json
 # variable, written by tools/build_hyde.py in the same run as the script it prints.
 site/data-hyde.json
 
+# The world name table's JSON source (bendang #86): the meta the header is rebuilt from and the
+# 26,290 tiles, one object on one line so the two files stay the same bytes.
+site/data-world-names.json
+
 # The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
 # the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
 # Both parse the file before they write it and fail loudly when it cannot be read, so its shape is

@@ -768,6 +768,32 @@ t("hyde: the JSON source and the script carry the same table", () => {
   }
 });
 
+t("world names: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-world-names.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-world-names.js"),
+    "utf8",
+  );
+  const at = "globalThis.WORLD_NAMES = ";
+  const payload = src.slice(src.indexOf(at) + at.length, src.lastIndexOf(";"));
+  assert.strictEqual(
+    payload,
+    JSON.stringify({
+      built: doc.meta.built,
+      source: doc.meta.source,
+      km: doc.meta.km,
+      tiles: doc.tiles,
+    }),
+    "the script carries the source's table",
+  );
+  assert.ok(Object.keys(doc.tiles).length > 0, "no tiles recorded");
+  assert.match(src, /GeoNames|geonames/, "the source line stays on the table");
+  assert.strictEqual(doc.meta.km, 35, "the radius the names were found within");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(

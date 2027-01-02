@@ -29,6 +29,52 @@ function outPath(given) {
 }
 
 /**
+ * The comment block the table carries. Every value it names comes from the table's own meta, so the
+ * wrap of the JSON source (#86) writes the same header as the merge that made the JSON.
+ * @param {{built: string, source?: string, sources: string}} m the table's meta
+ * @returns {string} the header, ending with the line that starts the table itself
+ */
+function headOf(m) {
+  return (
+    "// bendang world tile names: the place each tile outside Indonesia carries, and the source it came\n" +
+    "// from. Built by tools/build_world_names.js from " +
+    (m.source || "GeoNames") +
+    ", then merged by\n" +
+    "// tools/build_world_names_merge.js on " +
+    m.built +
+    " with the Wikidata and invented passes.\n" +
+    "// Sources: " +
+    m.sources +
+    ". A tile with no documented place anywhere takes an invented\n" +
+    "// name, labelled invented, and the game shows that label where a player meets it. Do not edit by\n" +
+    "// hand.\n"
+  );
+}
+
+/**
+ * Write the table from its JSON source: the meta names the header, the tiles are the table.
+ * @param {string} source the JSON source's path
+ * @param {string} out where the table goes
+ * @returns {{tiles: number, js: string, out: string}} what was written
+ */
+function wrap(source, out) {
+  const doc = JSON.parse(fs.readFileSync(source, "utf8"));
+  const m = doc.meta;
+  const js =
+    headOf(m) +
+    "globalThis.WORLD_NAMES = " +
+    JSON.stringify({
+      built: m.built,
+      source: m.source,
+      km: m.km,
+      tiles: doc.tiles,
+    }) +
+    ";\n";
+  fs.writeFileSync(out, js);
+  return { tiles: Object.keys(doc.tiles).length, js, out };
+}
+
+/**
  * Merge the later passes into a world tile table and write it where it is told.
  * @param {{wikidata?: string, invented?: string, replaceInvented?: boolean, out?: string,
  *   table?: object, today?: string}} opts the passes to merge, the destination, and, for a test,
@@ -92,18 +138,7 @@ function merge(opts = {}) {
     .map((s) => s + " " + ((before[s] || 0) + (added[s] || 0)))
     .join(", ");
   const js =
-    "// bendang world tile names: the place each tile outside Indonesia carries, and the source it came\n" +
-    "// from. Built by tools/build_world_names.js from " +
-    (table.source || "GeoNames") +
-    ", then merged by\n" +
-    "// tools/build_world_names_merge.js on " +
-    today +
-    " with the Wikidata and invented passes.\n" +
-    "// Sources: " +
-    sources +
-    ". A tile with no documented place anywhere takes an invented\n" +
-    "// name, labelled invented, and the game shows that label where a player meets it. Do not edit by\n" +
-    "// hand.\n" +
+    headOf({ built: today, source: table.source, sources }) +
     "globalThis.WORLD_NAMES = " +
     JSON.stringify({
       built: today,
@@ -117,6 +152,14 @@ function merge(opts = {}) {
 }
 
 if (require.main === module) {
+  const fromJson = arg("from-json", null);
+  if (fromJson) {
+    const w = wrap(fromJson, outPath(arg("out", null)));
+    console.log(
+      JSON.stringify({ tiles: w.tiles, bytes: w.js.length, wrapped: w.out }),
+    );
+    return;
+  }
   const r = merge({
     wikidata: arg("wikidata", null),
     invented: arg("invented", null),
@@ -133,4 +176,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { merge, outPath, tablePath };
+module.exports = { merge, headOf, wrap, outPath, tablePath };

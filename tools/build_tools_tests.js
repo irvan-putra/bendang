@@ -504,6 +504,60 @@ const noValue = spawnSync(
 );
 ok("a destination with no value is refused", noValue.status !== 0);
 
+// The JSON source (#86): the header comes from the table's own meta, and the wrap writes the table
+// back from it, so the committed file and the JSON beside it cannot drift.
+ok(
+  "the merge header names the day, the source file and the counts",
+  mergeTool
+    .headOf({
+      built: "2026-12-21",
+      source: "allCountries.txt",
+      sources: "geonames 2, invented 1",
+    })
+    .includes("on 2026-12-21 with the Wikidata and invented passes.") &&
+    mergeTool.headOf({ built: "d", sources: "s" }).includes("from GeoNames"),
+);
+const wnJson = path.join(mergeDir, "names.json");
+fs.writeFileSync(
+  wnJson,
+  JSON.stringify({
+    meta: {
+      built: "2026-12-21",
+      source: "allCountries.txt",
+      km: 35,
+      sources: "geonames 1, invented 1",
+    },
+    tiles: { 4505: ["A", 1.2, "geonames"], 4506: ["B", 0, "invented"] },
+  }),
+);
+const wnWrapped = mergeTool.wrap(wnJson, path.join(mergeDir, "names.js"));
+const wnText = fs.readFileSync(path.join(mergeDir, "names.js"), "utf8");
+ok(
+  "the wrap writes the table from its JSON source",
+  wnWrapped.tiles === 2 &&
+    wnText.includes(
+      'globalThis.WORLD_NAMES = {"built":"2026-12-21","source":"allCountries.txt","km":35,"tiles":{"4505":["A",1.2,"geonames"],"4506":["B",0,"invented"]}};',
+    ) &&
+    wnText.includes("// Sources: geonames 1, invented 1."),
+);
+const wnRun = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names_merge.js"),
+    "--from-json",
+    wnJson,
+    "--out",
+    path.join(mergeDir, "names2.js"),
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the tool wraps a JSON source when asked, and says how many tiles",
+  wnRun.status === 0 &&
+    JSON.parse(wnRun.stdout).tiles === 2 &&
+    fs.readFileSync(path.join(mergeDir, "names2.js"), "utf8") === wnText,
+);
+
 // The world name builder: the place nearest each tile within its radius, the tie broken by the
 // smaller id, a place out of range left out, and the dump's unusable rows skipped rather than
 // counted. The tiles are read from the builder's own table, so the distances are the tool's rather
