@@ -679,30 +679,38 @@ t("hexreg: the JSON source and the script carry the same table", () => {
 // compares the parsed structures, so a hand edit to either one fails here rather than at a page.
 t("borders: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
-  const text = fs.readFileSync(
-    path.join(root, "site", "data-borders.json"),
-    "utf8",
-  );
-  const doc = JSON.parse(text);
-  const src = fs.readFileSync(
-    path.join(root, "site", "data-borders.js"),
-    "utf8",
-  );
-  const at = "globalThis.BORDERS = ";
-  const payload = src.slice(src.indexOf(at) + at.length, src.lastIndexOf(";"));
-  assert.strictEqual(
-    payload,
-    text.trim(),
-    "the script carries the JSON source's own text",
-  );
-  assert.ok(doc.polities.length > 0, "no polities recorded");
-  assert.ok(doc.windows.length > 0, "no change windows recorded");
-  assert.deepStrictEqual(
-    doc.box,
-    [90, -14, 145, 24],
-    "the box it was clipped to",
-  );
-  assert.match(src, /CC BY 4\.0/, "the licence line stays on the layer");
+  // The Indonesia layer and the world layer are built by the same tool from the same release,
+  // so they are held the same way: the script carries the JSON source's own text, and the
+  // figures the page reads are the ones in the file.
+  for (const [name, globalName, box] of [
+    ["data-borders", "BORDERS", [90, -14, 145, 24]],
+    ["data-borders-world", "BORDERS_WORLD", [-180, -58, 180, 84]],
+  ]) {
+    const text = fs.readFileSync(
+      path.join(root, "site", name + ".json"),
+      "utf8",
+    );
+    const doc = JSON.parse(text);
+    const src = fs.readFileSync(path.join(root, "site", name + ".js"), "utf8");
+    const at = "globalThis." + globalName + " = ";
+    const payload = src.slice(
+      src.indexOf(at) + at.length,
+      src.lastIndexOf(";"),
+    );
+    assert.strictEqual(
+      payload,
+      text.trim(),
+      name + ": the script carries the JSON source's own text",
+    );
+    assert.ok(doc.polities.length > 0, name + ": no polities recorded");
+    assert.ok(doc.windows.length > 0, name + ": no change windows recorded");
+    assert.deepStrictEqual(doc.box, box, name + ": the box it was clipped to");
+    assert.match(
+      src,
+      /CC BY 4\.0/,
+      name + ": the licence line stays on the layer",
+    );
+  }
 });
 
 t("world yields: the JSON source and the script carry the same table", () => {
