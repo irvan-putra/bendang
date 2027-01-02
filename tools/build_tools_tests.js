@@ -1664,6 +1664,81 @@ ok(
     fs.readFileSync(mapShipped, "utf8") === mapBefore,
 );
 
+// The travel layer's JSON source (#86): two tables of the same row shape, and the one-decimal
+// coordinate the rows are written with.
+const railBuild = require("./build_rail.js");
+ok(
+  "the rail renderer writes both tables with their coordinates at one decimal",
+  railBuild
+    .render({
+      rail: [
+        [1867, 0, "Semarang to Tanggung", [110.42, -6.97], [110.5, -6.95]],
+      ],
+      road: [[1808, 0, "Post Road", [107, -6.24], [106.81, -6.13]]],
+    })
+    .includes(
+      '[1867, 0, "Semarang to Tanggung", [110.42, -6.97], [110.5, -6.95]]',
+    ) &&
+    railBuild
+      .render({
+        rail: [[1867, 0, "a", [1, 2], [3, 4]]],
+        road: [[1808, 0, "b", [107, -6.24], [106.81, -6.13]]],
+      })
+      .includes('[1808, 0, "b", [107.0, -6.24], [106.81, -6.13]]'),
+);
+const railDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-rail-"));
+const railSrc = path.join(railDir, "data-rail.json");
+fs.writeFileSync(
+  railSrc,
+  JSON.stringify({ rail: [[1867, 0, "a", [1, 2], [3, 4]]], road: [] }),
+);
+const railOut = path.join(railDir, "data-rail.js");
+const railRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_rail.js"),
+    "--source",
+    railSrc,
+    "--out",
+    railOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the rail build writes the script where it is told",
+  railRan.status === 0 &&
+    railRan.stdout.includes("1 rail segments and 0 road segments") &&
+    fs.readFileSync(railOut, "utf8").includes("const ROADSEGS = ["),
+);
+const railBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_rail.js"),
+    "--source",
+    path.join(railDir, "gone.json"),
+    "--out",
+    railOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a rail source that cannot be read is named, not thrown",
+  railBad.status === 1 && railBad.stderr.includes("rail:"),
+);
+const railShipped = path.join(__dirname, "..", "site", "data-rail.js");
+const railBefore = fs.readFileSync(railShipped, "utf8");
+const railPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_rail.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a rail run with no arguments rebuilds the shipped layer byte for byte",
+  railPlain.status === 0 &&
+    railPlain.stdout.includes("62 rail segments") &&
+    fs.readFileSync(railShipped, "utf8") === railBefore,
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

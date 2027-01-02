@@ -888,6 +888,28 @@ t("map: the JSON source and the script carry the same numbers", () => {
   );
 });
 
+t("rail: the JSON source and the script carry the same segments", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-rail.json"), "utf8"),
+  );
+  const src = fs.readFileSync(path.join(root, "site", "data-rail.js"), "utf8");
+  const layer = new vm.Script(src + "\n({ RAILSEGS, ROADSEGS })", {
+    filename: "data-rail.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer.RAILSEGS),
+    JSON.stringify(doc.rail),
+    "the rail segments",
+  );
+  assert.strictEqual(
+    JSON.stringify(layer.ROADSEGS),
+    JSON.stringify(doc.road),
+    "the roads",
+  );
+  assert.ok(doc.rail.length > 0 && doc.road.length > 0, "both tables recorded");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
