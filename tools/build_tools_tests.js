@@ -61,6 +61,7 @@ for (const [tool, file] of TOOLS) {
 // pair that ships.
 for (const [tool, file, jsonFile, key, args] of [
   ["build_yieldprov", "data-yieldprov.js", "data-yieldprov.json", "hexyp", []],
+  ["build_hexreg", "data-hexreg.js", "data-hexreg.json", "hexreg", []],
   [
     "build_archaeoglobe",
     "data-archaeoglobe.js",

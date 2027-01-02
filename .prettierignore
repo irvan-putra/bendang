@@ -36,6 +36,10 @@ site/data-archaeoglobe.json
 # same run that writes the script, and held to it by tools/data_tests.js.
 site/data-yieldprov.json
 
+# The regency table's JSON source (bendang #86), written by tools/build_hexreg.js in the same run
+# that writes the script, and held to it by tools/data_tests.js.
+site/data-hexreg.json
+
 # The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
 # the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
 # Both parse the file before they write it and fail loudly when it cannot be read, so its shape is

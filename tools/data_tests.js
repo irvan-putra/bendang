@@ -645,4 +645,33 @@ t("yieldprov: the JSON source and the script carry the same table", () => {
   );
 });
 
+// The regency table is one table in two shapes (bendang #86): site/data-hexreg.json is the source
+// another tool reads, and site/data-hexreg.js is what the page loads. This compares the parsed
+// structures, so a hand edit to either one fails here rather than at a page.
+t("hexreg: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-hexreg.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-hexreg.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\n({ HEXREG, HEXRID })", {
+    filename: "data-hexreg.js",
+  }).runInNewContext({});
+  assert.strictEqual(layer.HEXREG, doc.hexreg, "the four-digit code per hex");
+  assert.strictEqual(layer.HEXRID, doc.hexrid, "the regency index per hex");
+  assert.strictEqual(
+    doc.hexreg.length,
+    run("HEXES.length") * 4,
+    "four digits per hex",
+  );
+  assert.strictEqual(
+    doc.hexrid.length,
+    run("HEXES.length") * 3,
+    "three digits per hex",
+  );
+});
+
 process.exit(code());

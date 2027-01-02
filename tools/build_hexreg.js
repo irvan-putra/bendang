@@ -95,24 +95,58 @@ for (const [x, y] of H) {
 function outPath(out) {
   return out || path.join(__dirname, "..", "site", "data-hexreg.js");
 }
-module.exports = { outPath, areaA };
-if (require.main === module)
-  fs.writeFileSync(
-    outPath(process.env.BENDANG_BUILD_OUT),
+
+// The table as data, so a tool, a test or another data file can read it without running the page
+// (bendang #86): the four-digit code per hex and the regency index per hex. The JSON is written
+// beside the script and tools/data_tests.js holds the pair together by parsed structure.
+function data() {
+  return { hexreg: out, hexrid: rid };
+}
+
+/** The JSON source, exactly as the build writes it. */
+function jsonOf(d) {
+  return JSON.stringify(d, null, 2) + "\n";
+}
+
+/** The script the page loads, rendered from the data object alone. */
+function render(d) {
+  const { hexreg, hexrid } = d;
+  return (
     "// bendang rules core: regency data per hex, built by tools/build_hexreg.js " +
-      "(4 digits per hex: P, D, M, A).\n" +
-      'const HEXREG = "' +
-      out +
-      '";\n' +
-      "function hexReg(h) { const o = h * 4; return h == null || h " +
-      "< 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
-      "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
-      "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
-      'const HEXRID = "' +
-      rid +
-      '";\n' +
-      "function hexRid(h) { const o = h * 3; if (h == null || h < 0 " +
-      "|| o + 3 > HEXRID.length) return -1;\n" +
-      '  const t = HEXRID.slice(o, o + 3); return t === "zzz" ? -1 : parseInt(t, 36); }\n',
+    "(4 digits per hex: P, D, M, A).\n" +
+    'const HEXREG = "' +
+    hexreg +
+    '";\n' +
+    "function hexReg(h) { const o = h * 4; return h == null || h " +
+    "< 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
+    "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
+    "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
+    'const HEXRID = "' +
+    hexrid +
+    '";\n' +
+    "function hexRid(h) { const o = h * 3; if (h == null || h < 0 " +
+    "|| o + 3 > HEXRID.length) return -1;\n" +
+    '  const t = HEXRID.slice(o, o + 3); return t === "zzz" ? -1 : parseInt(t, 36); }\n'
   );
+}
+
+/**
+ * Where the JSON goes: beside the page's own file, and nowhere else. BENDANG_BUILD_JSON names
+ * another path, which is how a test writes both files into a temporary tree.
+ */
+function jsonPath(out, env = process.env) {
+  if (env.BENDANG_BUILD_JSON) return env.BENDANG_BUILD_JSON;
+  return out === path.join(__dirname, "..", "site", "data-hexreg.js")
+    ? path.join(__dirname, "..", "site", "data-hexreg.json")
+    : null;
+}
+
+module.exports = { outPath, areaA, data, jsonOf, render, jsonPath };
+if (require.main === module) {
+  const dest = outPath(process.env.BENDANG_BUILD_OUT);
+  const d = data();
+  fs.writeFileSync(dest, render(d));
+  const json = jsonPath(dest);
+  if (json) fs.writeFileSync(json, jsonOf(d));
+}
 console.log("hexes", H.length, "in a regency", hit);
