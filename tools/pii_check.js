@@ -131,7 +131,36 @@ function main(o) {
         allow,
       ),
     );
-  return { files: files.length, findings, error: null };
+  // The named skips that are actually in the tree, so a growing list is visible in the run's own
+  // line rather than only in this file.
+  const skipped = [...DATA]
+    .filter((rel) => fs.existsSync(path.join(o.root, rel)))
+    .sort();
+  return { files: files.length, skipped, findings, error: null };
+}
+
+/**
+ * The line the check prints: the findings, the files it read, and the files it skipped by name, so a
+ * growing skip list is visible in every run rather than only in this file.
+ * @param {{files: number, skipped: string[], findings: object[]}} x the run's result
+ * @returns {string} the line
+ */
+function summary(x) {
+  return (
+    x.findings.length +
+    " personal-data " +
+    (x.findings.length === 1 ? "finding" : "findings") +
+    " in " +
+    x.files +
+    " files" +
+    (x.skipped.length
+      ? ", " +
+        x.skipped.length +
+        " skipped by name (" +
+        x.skipped.join(", ") +
+        ")"
+      : "")
+  );
 }
 
 /** The report and the command line entry, in the shape every check of this kind prints. */
@@ -140,13 +169,7 @@ const { report, cli } = common.reportAndCli({
   root: ROOT,
   main,
   line: (f) => `${f.file}:${f.line}: ${f.kind} ${f.value}`,
-  summary: (x) =>
-    x.findings.length +
-    " personal-data " +
-    (x.findings.length === 1 ? "finding" : "findings") +
-    " in " +
-    x.files +
-    " files",
+  summary,
 });
 
 if (require.main === module) cli({});
@@ -155,6 +178,7 @@ module.exports = {
   main,
   cli,
   report,
+  summary,
   filesUnder,
   findingsIn,
   personalEmail,

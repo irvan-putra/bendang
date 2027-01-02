@@ -3187,6 +3187,28 @@ async function piiTests() {
   );
 
   await t(
+    "pii_check counts the files it skipped by name, and names them",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "a.md"), "text\n");
+      const allow = path.join(root, "allow.json");
+      write(allow, JSON.stringify({ allowed: {} }));
+      // A tree carrying none of the named data files: nothing is skipped, and the line says so.
+      const none = pii.main({ root, allowFile: allow });
+      assert.deepStrictEqual(none.skipped, []);
+      assert.match(pii.summary(none), /^0 personal-data findings in 2 files$/);
+      // A tree carrying one of them: the count and the file's name are in the line.
+      write(path.join(root, "site", "data-hyde.json"), "text\n");
+      const one = pii.main({ root, allowFile: allow });
+      assert.deepStrictEqual(one.skipped, ["site/data-hyde.json"]);
+      assert.match(
+        pii.summary(one),
+        /1 skipped by name \(site\/data-hyde\.json\)$/,
+      );
+    },
+  );
+
+  await t(
     "pii_check reports a finding and fails, and passes a clean tree",
     async () => {
       const root = tmp();
