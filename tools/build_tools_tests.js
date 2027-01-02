@@ -1457,6 +1457,87 @@ ok(
     fs.readFileSync(path.join(farDir, "invented.js"), "utf8") === invText,
 );
 
+// The country table's JSON source (#86): the renderer puts back the one decimal JSON drops from a
+// whole number, and the tool builds into a tree of its own rather than over the file the site loads.
+const countries = require("./build_countries.js");
+ok(
+  "the country renderer writes coordinates with the table's one decimal",
+  countries
+    .render([
+      ["China", 103, 34.5, 1],
+      [
+        "Australia",
+        134,
+        -25.5,
+        1,
+        [
+          [134, -13],
+          [131, -12],
+        ],
+      ],
+    ])
+    .includes('["China", 103.0, 34.5, 1]') &&
+    countries.coord(103) === "103.0" &&
+    countries.coord(-17.5) === "-17.5",
+);
+const countryDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-countries-"));
+const countrySrc = path.join(countryDir, "data-countries.json");
+fs.writeFileSync(countrySrc, JSON.stringify([["China", 103, 34.5, 1]]));
+const countryOut = path.join(countryDir, "data-countries.js");
+const countryRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_countries.js"),
+    "--source",
+    countrySrc,
+    "--out",
+    countryOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the country build writes the script where it is told",
+  countryRan.status === 0 &&
+    countryRan.stdout.includes("1 rows") &&
+    fs.readFileSync(countryOut, "utf8").includes('"China", 103.0, 34.5, 1'),
+);
+ok(
+  "an error with no message of its own still reads as a line",
+  countries.message(new Error("it broke")) === "it broke" &&
+    countries.message("the clock stopped") === "the clock stopped",
+);
+// No arguments at all: it rebuilds the table the site loads, from the source beside it, and the
+// table it writes is the one already committed.
+const countryShipped = path.join(__dirname, "..", "site", "data-countries.js");
+const countryBefore = fs.readFileSync(countryShipped, "utf8");
+const countryPlain = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_countries.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "a country run with no arguments rebuilds the shipped table byte for byte",
+  countryPlain.status === 0 &&
+    countryPlain.stdout.includes("33 rows") &&
+    fs.readFileSync(countryShipped, "utf8") === countryBefore,
+);
+
+const countryBad = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_countries.js"),
+    "--source",
+    path.join(countryDir, "gone.json"),
+    "--out",
+    countryOut,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a country source that cannot be read is named, not thrown",
+  countryBad.status === 1 && countryBad.stderr.includes("countries:"),
+);
+
 // The version label the Pages workflow writes into the tree it publishes: the version it reads,
 // what it writes, and the two answers a tree can give.
 const labels = require("./write_version_label.js");

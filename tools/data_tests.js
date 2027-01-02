@@ -825,6 +825,26 @@ t("invented names: the JSON source and the script carry the same table", () => {
   assert.match(src, /build_world_names_calque\.js/, "the build is named");
 });
 
+t("countries: the JSON source and the script carry the same table", () => {
+  const root = path.join(__dirname, "..");
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(root, "site", "data-countries.json"), "utf8"),
+  );
+  const src = fs.readFileSync(
+    path.join(root, "site", "data-countries.js"),
+    "utf8",
+  );
+  const layer = new vm.Script(src + "\nCOUNTRY_LABELS", {
+    filename: "data-countries.js",
+  }).runInNewContext({});
+  assert.strictEqual(
+    JSON.stringify(layer),
+    JSON.stringify(doc),
+    "the same rows",
+  );
+  assert.ok(doc.length > 0, "no countries recorded");
+});
+
 t("world yields: the JSON source and the script carry the same table", () => {
   const root = path.join(__dirname, "..");
   const doc = JSON.parse(
