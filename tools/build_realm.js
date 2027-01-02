@@ -162,12 +162,15 @@ function render(realm) {
  */
 async function build(id, o) {
   const opt = Object.assign({ log: console.log, err: console.error }, o);
+  // BENDANG_BUILD_OUT lets the drift check write a realm somewhere else and compare it with the
+  // script that ships, the way the other generators are compared (#86).
+  const dest = process.env.BENDANG_BUILD_OUT || outPath(id);
   try {
     const realm = JSON.parse(fs.readFileSync(sourcePath(id), "utf8"));
     const text = await prettier.format(render(realm), {
-      filepath: outPath(id),
+      filepath: dest,
     });
-    fs.writeFileSync(outPath(id), text);
+    fs.writeFileSync(dest, text);
     opt.log("realm " + id + ": " + text.length + " bytes");
     return 0;
   } catch (e) {

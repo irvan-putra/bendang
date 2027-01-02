@@ -341,6 +341,32 @@ async function driftTests() {
     },
   );
 
+  await t(
+    "build_drift_check hands a case's arguments to its generator",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "data.js"), "const V = 1;\n");
+      const seen = [];
+      const bad = drift.check({
+        root,
+        cases: [
+          {
+            committed: "site/data.js",
+            tool: "x.js",
+            args: ["--realm", "aceh"],
+            exprs: ["V"],
+          },
+        ],
+        run: (tool, out, r, args) => {
+          seen.push(args.join(" "));
+          write(out, "const V = 1;\n");
+        },
+      });
+      assert.strictEqual(bad, 0);
+      assert.deepStrictEqual(seen, ["--realm aceh"]);
+    },
+  );
+
   await t("build_drift_check fails when a value drifted", async () => {
     const root = tmp();
     write(path.join(root, "site", "data.js"), "const V = 1;\n");

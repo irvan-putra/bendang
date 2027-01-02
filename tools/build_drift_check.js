@@ -28,13 +28,20 @@ const load = (file, expr, extra) => {
   return c.out;
 };
 
-/** Run one generator with BENDANG_BUILD_OUT pointing at a file; throw when it does not run. */
-const run = (tool, out, root) => {
-  const r = spawnSync(process.execPath, [path.join(root, "tools", tool)], {
-    cwd: root,
-    encoding: "utf8",
-    env: { ...process.env, BENDANG_BUILD_OUT: out },
-  });
+/**
+ * Run one generator with BENDANG_BUILD_OUT pointing at a file, plus the arguments its case names;
+ * throw when it does not run.
+ */
+const run = (tool, out, root, args = []) => {
+  const r = spawnSync(
+    process.execPath,
+    [path.join(root, "tools", tool), ...args],
+    {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, BENDANG_BUILD_OUT: out },
+    },
+  );
   if (r.status !== 0)
     throw new Error(
       tool + " did not run: " + (r.stderr || r.stdout).slice(0, 800),
@@ -77,6 +84,21 @@ const cases = [
     tool: "build_world_tiles.js",
     exprs: ["JSON.stringify(WORLD_TILES)"],
   },
+  // The realms: each script is written from site/data-realm-<id>.json, and the build formats it
+  // with prettier itself, so the comparison is byte for byte (#86). The list is the committed
+  // scripts rather than the JSON sources, so a script whose JSON went missing fails here instead of
+  // being a case nobody lists.
+  ...fs
+    .readdirSync(path.join(ROOT, "site"))
+    .filter((f) => /^data-realm-.+\.js$/.test(f))
+    .map((f) => f.replace(/^data-realm-/, "").replace(/\.js$/, ""))
+    .sort()
+    .map((id) => ({
+      committed: "site/data-realm-" + id + ".js",
+      tool: "build_realm.js",
+      args: ["--realm", id],
+      bytes: true,
+    })),
   {
     // The walkthrough is a page per realm plus the index, so the whole directory is compared:
     // every page the generator writes, and nothing committed that it no longer writes.
@@ -106,7 +128,7 @@ function check(opts) {
   for (const c of o.cases) {
     const out = path.join(o.tmp, path.basename(c.committed));
     try {
-      o.run(c.tool, out, o.root);
+      o.run(c.tool, out, o.root, c.args);
     } catch (e) {
       bad++;
       console.log("[FAIL] " + c.committed + ": " + e.message);
